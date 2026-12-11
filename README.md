@@ -57,8 +57,13 @@ Oil Pump (also reassigned there - Harmony).
 
 ### Natural gas
 
-A new fluid product distinct from vanilla Fuel Gas: Fuel Gas is refined (`CrudeOil → ... →
+A fluid product distinct from vanilla Fuel Gas: Fuel Gas is refined (`CrudeOil → ... →
 FuelGas`), Natural Gas is the raw, unrefined gas as extracted from the ground.
+
+The product itself is `CommunityProducts.CP_NaturalGas`, provided by the
+[Community Products](https://github.com/Kayser1444/CoI_CommunityProducts) library, so other mods
+can produce and consume the same gas. This mod adds the deposits, wells, pumps, recipes, and
+research around it. See [Migrating from 1.5.x](#migrating-from-15x) for existing saves.
 
 - **Deposits** co-located with every crude oil deposit, on all six built-in maps, on
   custom/downloaded maps, in the map editor, and retrofitted into existing saves (Harmony) —
@@ -130,7 +135,9 @@ more likely than the rest of the mod to break on a game update.
 
 ## Requirements
 
-- Captain of Industry, version 0.8.6 or later.
+- Captain of Industry, version 0.8.8 or later.
+- [Community Products](https://github.com/Kayser1444/CoI_CommunityProducts) 0.1.6 or later,
+  which provides the Natural Gas product. It is a required manifest dependency.
 - .NET Framework 4.8 SDK (for building from source).
 
 [Harmony](https://github.com/pardeike/Harmony) (`0Harmony.dll`) is bundled in `Libs/`; no
@@ -147,8 +154,10 @@ Mods/
     GeologyReservoirEngineering.dll
     0Harmony.dll
     Translations/
-    AssetBundles/
 ```
+
+If you are upgrading an existing install, delete its old `AssetBundles/` folder: 1.6.0 no longer
+ships one.
 
 The folder name must match the mod's manifest `id` (`GeologyReservoirEngineering`).
 
@@ -158,9 +167,11 @@ The folder name must match the mod's manifest `id` (`GeologyReservoirEngineering
    or create an `Options.user` file in the project root overriding `GameDir`.
 2. Build with `dotnet build -c Release`, or open the project in your IDE of choice.
 
-The build automatically deploys the compiled DLL, `Libs/0Harmony.dll`, `manifest.json`,
-`Translations/`, and `AssetBundles/` to
-`%APPDATA%\Captain of Industry\Mods\GeologyReservoirEngineering\`.
+The build automatically deploys the compiled DLL, `Libs/0Harmony.dll`, `manifest.json`, and
+`Translations/` to `%APPDATA%\Captain of Industry\Mods\GeologyReservoirEngineering\`, and
+removes the Natural Gas icon bundle that builds before 1.6.0 deployed there. The game assemblies
+are only needed at build time; no reference to Community Products' DLL is needed, since the
+product is looked up by ID.
 
 ## Project structure
 
@@ -170,6 +181,7 @@ Source/
   ModIds.cs                           Prototype IDs owned by this mod
   Data/
     ProductsData.cs                   Geothermal/Natural Gas deposit registration
+    LegacyNaturalGasMigration.cs      Loads 1.5.x saves' Natural Gas as the Community Products one
     ToolbarCategoriesData.cs          Toolbar subcategories
     VanillaCategoryFixupData.cs       Reassigns vanilla machines' categories (Harmony, reflection)
     ShipFuelData.cs                   Adds Fuel Gas/Natural Gas as cargo ship fuel (Harmony, reflection)
@@ -185,9 +197,7 @@ Source/
 Translations/
   it.json, fr.json, es.json, de.json, pt.json
 Assets/Geothermal/
-  NaturalGas.png                      Source icon (see "Custom assets")
-AssetBundles/
-  geothermal_54ee, geothermal_54ee.manifest, mafi_bundles.manifest
+  NaturalGasEngine-512-albedo.png     Unused generator texture, kept for future art
 Libs/
   0Harmony.dll
 manifest.json
@@ -196,19 +206,28 @@ LICENSE
 
 ## Custom assets
 
-Natural Gas uses a custom icon — a recolored, hue-shifted variant of the vanilla Fuel Gas icon.
-A custom icon only resolves at runtime through a built Unity AssetBundle, not a loose file on
-disk.
+This mod ships no AssetBundle. Natural Gas's icon (a recolored variant of the vanilla Fuel Gas
+icon) moved to Community Products together with the product. To add custom icons or models in
+the future, follow the "Assets creation" section of the official modding guide (Unity Editor
+required), put the built bundle in `AssetBundles/` with its name listed in
+`mafi_bundles.manifest`; the `.csproj` deploys that folder automatically when it exists.
 
-- `Assets/Geothermal/NaturalGas.png` — source PNG, kept for reference and future rebuilds.
-- `AssetBundles/geothermal_54ee` + `.manifest` — the built bundle (Unity 6000.0.66f1), containing
-  that PNG at the exact path `Assets/Geothermal/NaturalGas.png`, which must match
-  `ProductsData.cs`'s `customIconPath` exactly.
-- `AssetBundles/mafi_bundles.manifest` — lists which bundles this mod ships.
+## Migrating from 1.5.x
 
-The `.csproj` copies `AssetBundles/` to the deployed mod directory automatically. To add more
-custom icons or models, follow the "Assets creation" section of the official modding guide
-(Unity Editor required) and add the resulting bundle's name to `mafi_bundles.manifest`.
+Up to 1.5.x this mod registered its own Natural Gas product as `NaturalGasProduct`. From 1.6.0 it
+uses `CommunityProducts.CP_NaturalGas` instead.
+
+1. Install Community Products 0.1.6 or later.
+2. Open the save's **Mods & DLCs** screen, enable Community Products, and load the save.
+3. Save the game. Keep Community Products enabled from then on.
+
+While a save loads, the mod temporarily redirects the old ID to the Community Products product,
+so gas already in pipes, tanks, machine buffers, and ship fuel settings carries over (see
+`Source/Data/LegacyNaturalGasMigration.cs`). The game has no supported way to rename a product,
+so this reaches into a private field of the prototype database, like the other mechanisms in
+[How this mod uses Harmony](#how-this-mod-uses-harmony). **Back up your save before loading it
+with this version.** Mods that referenced `NaturalGasProduct` directly should switch to
+`CommunityProducts.CP_NaturalGas`.
 
 ## Localization
 
@@ -264,9 +283,11 @@ with every string ID of the mod. Copy it to `<language-code>.json` and translate
 
 ## Compatibility
 
-This mod has no dependencies. It's intended to be declared as a `mod_dependencies` entry by
-mods that build on its deposits, machines, or research nodes — prototype IDs are in
-`Source/ModIds.cs`.
+This mod depends on [Community Products](https://github.com/Kayser1444/CoI_CommunityProducts)
+(`CommunityProducts >= 0.1.6`) for the Natural Gas product. It's intended to be declared as a
+`mod_dependencies` entry by mods that build on its deposits, machines, or research nodes —
+prototype IDs are in `Source/ModIds.cs`. Mods that only need the Natural Gas product can depend
+on Community Products alone.
 
 `manifest.json`'s `primary_dlls` lists `0Harmony.dll` before the mod's own DLL, ensuring this
 mod's bundled Harmony instance initializes deterministically regardless of mod load order.

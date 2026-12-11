@@ -23,7 +23,9 @@ namespace GeologyReservoirEngineering;
 /// co-locating Natural Gas deposits with existing crude oil at map/feature generation time (two
 /// genuine method patches, see <see cref="Data.NaturalGasMapPatch"/>); and retrofitting Natural
 /// Gas into already-loaded saves whose map predates this mechanism (live-state reflection, also
-/// in <see cref="Data.NaturalGasMapPatch"/>).
+/// in <see cref="Data.NaturalGasMapPatch"/>). Separately, and without Harmony, saves made
+/// before Natural Gas moved to Community Products are migrated by reflection on the prototype
+/// database (see <see cref="Data.LegacyNaturalGasMigration"/>).
 /// </summary>
 public sealed class GeologyReservoirEngineeringMod : IMod {
 
@@ -76,7 +78,17 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
         NaturalGasMapPatch.Apply(m_harmony);
     }
 
-    public void RegisterDependencies(DependencyResolverBuilder depBuilder, ProtosDb protosDb, bool gameWasLoaded) { }
+    /// <summary>
+    /// Runs after every mod's prototypes are registered and the database is locked, and before
+    /// a save's world state is read. When loading a save, redirects this mod's old Natural Gas
+    /// product ID to the shared Community Products one for the duration of the load - see
+    /// <see cref="LegacyNaturalGasMigration"/>.
+    /// </summary>
+    public void RegisterDependencies(DependencyResolverBuilder depBuilder, ProtosDb protosDb, bool gameWasLoaded) {
+        if (gameWasLoaded) {
+            LegacyNaturalGasMigration.BeginLoad(protosDb);
+        }
+    }
 
     public void EarlyInit(DependencyResolver resolver) { }
 
@@ -87,6 +99,9 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
     /// save) via <see cref="NaturalGasMapPatch.RetrofitExistingSave"/>.
     /// </summary>
     public void Initialize(DependencyResolver resolver, bool gameWasLoaded) {
+        // The save has been fully read by now; drop the temporary old-ID redirect.
+        LegacyNaturalGasMigration.EndLoad();
+
         IEntitiesManager entitiesManager = resolver.Resolve<IEntitiesManager>();
         IVirtualResourceManager virtualResourceManager = resolver.Resolve<IVirtualResourceManager>();
         ISimLoopEvents simLoopEvents = resolver.Resolve<ISimLoopEvents>();

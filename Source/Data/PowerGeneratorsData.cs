@@ -34,8 +34,8 @@ namespace GeologyReservoirEngineering.Data;
 /// prefab's texture exists as a source asset in this project
 /// (<c>Assets/Geothermal/NaturalGasEngine-512-albedo.png</c>), but using it in-game would
 /// require building and shipping a Unity AssetBundle containing a new prefab/material that
-/// references it - the same asset pipeline already used for the Natural Gas product icon (see
-/// "Custom assets" in the README) - which hasn't been done for this texture, so both generators
+/// references it (see "Custom assets" in the README) - which hasn't been done for this
+/// texture, so both generators
 /// currently look identical to the vanilla machine they're built from.
 ///
 /// Both are listed under this mod's own "Electric generators" toolbar subcategory (see
