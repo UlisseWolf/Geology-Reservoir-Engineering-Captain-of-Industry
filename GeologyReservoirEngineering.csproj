@@ -89,6 +89,9 @@
          natively); remove a stale copy left in the deployed folder by older builds. -->
     <Delete Files="$(COI_MODS)\$(TargetName)\Translations\en.json" />
     <Copy SourceFiles="@(_DeployedTranslations)" DestinationFiles="@(_DeployedTranslationsDest)" SkipUnchangedFiles="true" Condition="Exists('$(ProjectDir)Translations')" />
+    <!-- 1.6.0 moved Natural Gas and its icon to Community Products, so this mod no longer
+         ships an AssetBundle; remove the stale Natural Gas icon bundle left by older builds. -->
+    <Delete Files="$(COI_MODS)\$(TargetName)\AssetBundles\geothermal_54ee;$(COI_MODS)\$(TargetName)\AssetBundles\geothermal_54ee.manifest;$(COI_MODS)\$(TargetName)\AssetBundles\mafi_bundles.manifest" />
     <Copy SourceFiles="@(AssetBundles)" DestinationFolder="$(COI_MODS)\$(TargetName)\AssetBundles" Condition="'@(AssetBundles)' != ''" />
     <Message Text="[GeologyReservoirEngineering] Deployed to $(COI_MODS)\$(TargetName)\" Importance="high" />
   </Target>
