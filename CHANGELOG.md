@@ -47,6 +47,13 @@ sets the same version in `manifest.json`.
 
 ### Fixed
 
+- The geothermal wells, the natural gas well and the three injection pumps now
+  play the Groundwater pump's animation while working. They reused its model
+  but declared no animation, so they stood still. They no longer use
+  semi-instanced rendering, whose animations need data baked by the game's
+  developers, so the game plays the model's own Animator instead. Existing
+  saves load unchanged: the game rebuilds animations from the prototype when
+  loading.
 - The Portuguese translation was never loaded: the game reads `pt_BR.json`,
   not `pt.json`.
 - The reserve-panel texts of the geothermal and natural gas wells were English
