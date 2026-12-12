@@ -3,15 +3,17 @@ using System;
 namespace GeologyReservoirEngineering.Logic;
 
 /// <summary>
-/// The colours of the mod's seven machines, worked out on plain pixel arrays so that they can be
-/// tested without the game. All seven reuse the vanilla Groundwater Pump model, whose single
-/// texture (<c>LandWaterPump-512-albedo</c>, game 0.8.8) has blue paint and a sign with a water
-/// drop on top of the tower. <c>Visuals/MachinePainter</c> copies that texture while the game runs,
-/// passes its pixels here, and gives each machine its own copy:
+/// The colours of the mod's machines, worked out on plain pixel arrays so that they can be
+/// tested without the game. The machines reuse two vanilla models, each with a single texture
+/// and blue paint: the Groundwater Pump (<c>LandWaterPump-512-albedo</c>, game 0.8.8), which also
+/// has a sign with a water drop on top of the tower, and the Diesel Generator II
+/// (<c>CombustionEngine-512-albedo</c>). <c>Visuals/MachinePainter</c> copies the texture while
+/// the game runs, passes its pixels here, and gives each machine its own copy:
 /// <list type="bullet">
 /// <item><see cref="RepaintBlue"/> turns the blue paint into another colour, keeping its
-/// shading, and leaves every other colour of the texture alone;</item>
-/// <item><see cref="DrawSignIcon"/> replaces the water drop on the sign with an icon.</item>
+/// shading, and leaves every other colour of the texture alone. The paint's values differ from
+/// one texture to the other, so they come in a <see cref="PaintProfile"/>;</item>
+/// <item><see cref="DrawSignIcon"/> replaces the water drop on the pump's sign with an icon.</item>
 /// </list>
 ///
 /// Pixels are RGBA floats from 0 to 1, four per pixel, rows from the bottom of the texture up
@@ -22,13 +24,9 @@ namespace GeologyReservoirEngineering.Logic;
 internal static class MachinePaint {
 
     // ---- The blue paint ---------------------------------------------------------------------
-    // Measured on LandWaterPump-512-albedo (game 0.8.8): among pixels with a saturation above
-    // 0.15, the paint is the large group of hues between 190° and 230° (57,561 of 262,144
-    // pixels); the next colours are the green motor (about 120°) and the yellow and rust parts
-    // (10° to 50°). Its median saturation is 0.39 and its median brightness 0.50. In that hue
-    // range the saturations form two groups: grey metal with a slight blue cast, up to about
-    // 0.15 (the texture's compression adds it in small blocks), and paint, from about 0.26
-    // up; few pixels lie between.
+    // Both textures paint in hues between 190° and 230°; their other saturated colours are far
+    // from it (green, yellow, red and rust, below 130°, and red parts at 340° to 360°). How
+    // saturated and bright the paint is differs: see PaintProfile.
 
     /// <summary>Lowest hue of the blue paint, in degrees.</summary>
     public const double PAINT_HUE_MIN = 190;
@@ -39,18 +37,6 @@ internal static class MachinePaint {
     /// <summary>Width of the soft edge on each side of the hue range, in degrees.</summary>
     public const double HUE_FEATHER = 5;
 
-    /// <summary>Up to this saturation a pixel is grey metal, not paint.</summary>
-    public const double PAINT_SATURATION_MIN = 0.18;
-
-    /// <summary>From this saturation up, a blue pixel is fully paint.</summary>
-    public const double PAINT_SATURATION_FULL = 0.26;
-
-    /// <summary>Median saturation of the paint: a pixel this saturated gets the target's saturation.</summary>
-    public const double REFERENCE_SATURATION = 0.39;
-
-    /// <summary>Median brightness of the paint: a pixel this bright gets the target's brightness.</summary>
-    public const double REFERENCE_VALUE = 0.50;
-
     /// <summary>
     /// Repaints the blue paint of <paramref name="rgba"/> with the colour
     /// (<paramref name="red"/>, <paramref name="green"/>, <paramref name="blue"/>), in place.
@@ -60,19 +46,19 @@ internal static class MachinePaint {
     /// does not flatten the highlights into one solid colour. Scratches, shadows and highlights
     /// stay. Pixels near the edges of the paint's range are blended, and alpha is never changed.
     /// </summary>
-    public static void RepaintBlue(float[] rgba, double red, double green, double blue) {
+    public static void RepaintBlue(float[] rgba, PaintProfile paint, double red, double green, double blue) {
         checkPixels(rgba);
         RgbToHsv(red, green, blue, out double targetHue, out double targetSaturation, out double targetValue);
         for (int i = 0; i < rgba.Length; i += 4) {
             RgbToHsv(rgba[i], rgba[i + 1], rgba[i + 2], out double hue, out double saturation, out double value);
-            double weight = PaintWeight(hue, saturation);
+            double weight = PaintWeight(hue, saturation, paint);
             if (weight <= 0) {
                 continue;
             }
             HsvToRgb(
                 targetHue,
-                MapAround(saturation, REFERENCE_SATURATION, targetSaturation),
-                MapAround(value, REFERENCE_VALUE, targetValue),
+                MapAround(saturation, paint.ReferenceSaturation, targetSaturation),
+                MapAround(value, paint.ReferenceValue, targetValue),
                 out double r, out double g, out double b);
             rgba[i] = lerp(rgba[i], r, weight);
             rgba[i + 1] = lerp(rgba[i + 1], g, weight);
@@ -96,10 +82,10 @@ internal static class MachinePaint {
     /// How much a pixel of this hue (degrees) and saturation belongs to the blue paint: 1 inside
     /// the paint's range, 0 outside, and in between over the soft edges.
     /// </summary>
-    public static double PaintWeight(double hue, double saturation) {
+    public static double PaintWeight(double hue, double saturation, PaintProfile paint) {
         double hueWeight = smoothStep(PAINT_HUE_MIN - HUE_FEATHER, PAINT_HUE_MIN, hue)
             * (1 - smoothStep(PAINT_HUE_MAX, PAINT_HUE_MAX + HUE_FEATHER, hue));
-        return hueWeight * smoothStep(PAINT_SATURATION_MIN, PAINT_SATURATION_FULL, saturation);
+        return hueWeight * smoothStep(paint.SaturationMin, paint.SaturationFull, saturation);
     }
 
     // ---- The sign on top of the tower ---------------------------------------------------------
@@ -258,6 +244,48 @@ internal static class MachinePaint {
         if (width <= 0 || height <= 0 || rgba.Length != width * height * 4) {
             throw new ArgumentException($"expected {width} × {height} pixels", nameof(rgba));
         }
+    }
+}
+
+/// <summary>
+/// How the blue paint of one texture looks: where grey metal ends and paint begins, and the
+/// paint's median shade, which becomes exactly the target colour.
+/// </summary>
+internal readonly struct PaintProfile {
+
+    /// <summary>
+    /// LandWaterPump-512-albedo (game 0.8.8): 57,561 paint pixels, median saturation 0.39 and
+    /// brightness 0.50. In the paint's hue range, grey metal with a slight blue cast from the
+    /// texture's compression reaches about 0.15 and paint starts at about 0.26.
+    /// </summary>
+    public static readonly PaintProfile GroundwaterPump = new(0.18, 0.26, 0.39, 0.50);
+
+    /// <summary>
+    /// CombustionEngine-512-albedo (game 0.8.8), the Diesel Generator II. Its paint is worn: on the
+    /// large blue panels a quarter of the paint pixels are below a saturation of 0.18 and the
+    /// palest reach about 0.09, while the grey metal parts stay below about 0.10 (three quarters
+    /// below 0.07 to 0.10, measured on three grey areas). Median of the paint pixels with a
+    /// saturation of 0.15 or more: saturation 0.31, brightness 0.42.
+    /// </summary>
+    public static readonly PaintProfile DieselGeneratorT2 = new(0.09, 0.15, 0.31, 0.42);
+
+    /// <summary>Up to this saturation a pixel is grey metal, not paint.</summary>
+    public readonly double SaturationMin;
+
+    /// <summary>From this saturation up, a blue pixel is fully paint.</summary>
+    public readonly double SaturationFull;
+
+    /// <summary>Median saturation of the paint: a pixel this saturated gets the target's saturation.</summary>
+    public readonly double ReferenceSaturation;
+
+    /// <summary>Median brightness of the paint: a pixel this bright gets the target's brightness.</summary>
+    public readonly double ReferenceValue;
+
+    public PaintProfile(double saturationMin, double saturationFull, double referenceSaturation, double referenceValue) {
+        SaturationMin = saturationMin;
+        SaturationFull = saturationFull;
+        ReferenceSaturation = referenceSaturation;
+        ReferenceValue = referenceValue;
     }
 }
 

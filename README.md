@@ -38,6 +38,7 @@ The numbers behind each feature, with where each value comes from, are in [docs/
 | Deposit panels in the injection pump and well windows | Not yet tested in game |
 | Rain refills the geothermal deposits | Not yet tested in game |
 | Machine colours and sign icons | Not yet tested in game |
+| Gas generators: animation and colour | Not yet tested in game |
 
 
 ### Geothermal energy
@@ -140,8 +141,9 @@ more and pollutes more (140%), reflecting untreated gas burning less cleanly.
 
 ### Power generation
 
-Two electricity generators reusing the vanilla Diesel Generator II's model and stats — one
-burning Fuel Gas, one burning Natural Gas (30% more fuel, 30% more pollution). Listed under a
+Two electricity generators reusing the vanilla Diesel Generator II's model, animation and stats —
+one burning Fuel Gas, one burning Natural Gas (30% more fuel, 30% more pollution), each painted
+in the colour of its fuel. Listed under a
 new "Electric generators" subcategory alongside the vanilla Diesel Generator, also moved there
 (Harmony).
 
@@ -289,15 +291,13 @@ Source/
     PumpPanels.cs, WellPanels.cs      The panels of the injection pumps and of the natural gas well
     DepositPanelTexts.cs              Their translatable texts
   Visuals/
-    MachinePainter.cs                 Paint colour and sign icon of the seven machines
+    MachinePainter.cs                 Paint colour of the machines, sign icon of the pumps
     TexturePixels.cs                  Reads and writes texture pixels for it
   Logic/                              Game-independent rules (rates, ledger, pump status), tested
 tests/LogicTests/                     Tests for Source/Logic: `dotnet run --project tests/LogicTests`
 docs/                                 One page per feature: values, their source, game code relied on
 Translations/
   it.json, fr.json, es.json, de.json, pt.json
-Assets/Geothermal/
-  NaturalGasEngine-512-albedo.png     Unused generator texture, kept for future art
 Libs/
   0Harmony.dll
 manifest.json
