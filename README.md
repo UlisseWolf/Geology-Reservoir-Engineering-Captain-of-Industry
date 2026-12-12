@@ -317,9 +317,16 @@ required), put the built bundle in `AssetBundles/` with its name listed in
 Up to 1.5.x this mod registered its own Natural Gas product as `NaturalGasProduct`. From 1.6.0 it
 uses `CommunityProducts.CP_NaturalGas` instead.
 
-1. Install Community Products 0.1.6 or later.
-2. Open the save's **Mods & DLCs** screen, enable Community Products, and load the save.
-3. Save the game. Keep Community Products enabled from then on.
+1. Install Community Products 0.1.6 or later and Procedural Research Tree 1.1.2 or later.
+2. Open the save's **Mods & DLCs** screen and enable both, then load the save.
+3. Save the game. Keep both enabled from then on.
+
+Both are required dependencies from 1.6.0. Until they are enabled, the screen shows "Is missing a
+dependency: Geology & Reservoir Engineering" and the save does not load. **Do not untick Geology &
+Reservoir Engineering to get past it**: the save then loads without this mod and fails with
+`CorruptedSaveException … __PHANTOM__FAILED_TO_LOAD__…` (for example `NaturalGasRig`). Unticking
+and ticking this mod again should tick its installed dependencies for you (read from the game
+code, not tested in game).
 
 While a save loads, the mod temporarily redirects the old ID to the Community Products product,
 so gas already in pipes, tanks, machine buffers, and ship fuel settings carries over (see

@@ -53,7 +53,17 @@ can be removed from a save. The player can pick another layout (*Vanilla*,
 
 This mod does not call any Procedural Research Tree code; it has no public API.
 The dependency is declared only in `manifest.json`, so the game makes players
-install it. It is required, not optional, because the maintainer asked for it;
+install it.
+
+**Existing saves.** When a save is loaded, the game selects the mods the save
+was made with. The mod selection (`ModUiContextExtensions.IsModValid`,
+Mafi.Unity 0.8.8) marks a mod whose required dependency is not selected as
+invalid ("Is missing a dependency: …") and blocks the load. A save made without
+Procedural Research Tree therefore loads only after the player enables it
+there; its manifest allows adding it to a saved game. Unticking this mod
+instead loads the save without it and fails with `CorruptedSaveException:
+Failed cast loaded proto '__PHANTOM__FAILED_TO_LOAD__NaturalGasRig'`. The README
+section *Migrating from 1.5.x* tells players what to do. It is required, not optional, because the maintainer asked for it;
 the nodes' positions already clear vanilla research without it, so moving it to
 `optional_mod_dependencies` would not break anything in this mod. With the default layout, a node of this mod moves only if another
 mod puts research where this mod's nodes are.
