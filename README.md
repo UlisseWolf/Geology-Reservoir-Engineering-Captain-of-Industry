@@ -89,7 +89,7 @@ All three injection pumps follow the same rules.
   position. An oil injection pump and a natural gas injection pump on the same site each recharge
   their own deposit at its full rate.
 - **A pump must be built over a deposit it can recharge.** Placing one elsewhere is refused. A
-  pump that already stands where there is no such deposit (built before 1.6.0) shows
+  pump that already stands where there is no such deposit (built before 2.0.0) shows
   **Invalid placement** and does not run its recipe, so it consumes nothing.
 - **A pump stops when every deposit it can recharge is full**, and starts again once one has
   room.
@@ -171,8 +171,8 @@ All 22 languages of the game. See [Localization](#localization) below.
 | Languages | Translated by |
 |---|---|
 | English | the text in the code |
-| Italian, French, Spanish, German | the author, before 1.6.0 (new 1.6.0 texts machine translated) |
-| Catalan, Czech, Estonian, Hungarian, Japanese, Korean, Norwegian Bokmål, Dutch, Polish, Brazilian Portuguese, Russian, Swedish, Turkish, Ukrainian, Simplified Chinese, Traditional Chinese | **machine translated** in 1.6.0, using the game's own terms for vanilla products and buildings |
+| Italian, French, Spanish, German | the author, before 2.0.0 (new 2.0.0 texts machine translated) |
+| Catalan, Czech, Estonian, Hungarian, Japanese, Korean, Norwegian Bokmål, Dutch, Polish, Brazilian Portuguese, Russian, Swedish, Turkish, Ukrainian, Simplified Chinese, Traditional Chinese | **machine translated** in 2.0.0, using the game's own terms for vanilla products and buildings |
 
 Corrections from native speakers are welcome: edit `Translations/<language>.json`.
 
@@ -245,7 +245,7 @@ Mods/
     Translations/
 ```
 
-If you are upgrading an existing install, delete its old `AssetBundles/` folder: 1.6.0 no longer
+If you are upgrading an existing install, delete its old `AssetBundles/` folder: 2.0.0 no longer
 ships one.
 
 The folder name must match the mod's manifest `id` (`GeologyReservoirEngineering`).
@@ -258,7 +258,7 @@ The folder name must match the mod's manifest `id` (`GeologyReservoirEngineering
 
 The build automatically deploys the compiled DLL, `Libs/0Harmony.dll`, `manifest.json`, and
 `Translations/` to `%APPDATA%\Captain of Industry\Mods\GeologyReservoirEngineering\`, and
-removes the Natural Gas icon bundle that builds before 1.6.0 deployed there. The game assemblies
+removes the Natural Gas icon bundle that builds before 2.0.0 deployed there. The game assemblies
 are only needed at build time (`Mafi`, `Mafi.Core`, `Mafi.Base`, `Mafi.Unity`, and the two
 Unity modules `UnityEngine.CoreModule` and `UnityEngine.UIElementsModule` that `Mafi.Unity`'s
 public types build on); no reference to Community Products' DLL is needed, since the product is
@@ -319,7 +319,7 @@ required), put the built bundle in `AssetBundles/` with its name listed in
 
 ## Migrating from 1.5.x
 
-Up to 1.5.x this mod registered its own Natural Gas product as `NaturalGasProduct`. From 1.6.0 it
+Up to 1.5.x this mod registered its own Natural Gas product as `NaturalGasProduct`. From 2.0.0 it
 uses `CommunityProducts.CP_NaturalGas` instead.
 
 1. Install Community Products 0.1.6 or later.
@@ -346,7 +346,7 @@ placement error, use IDs prefixed with the mod ID, e.g.
 
 The game loads only the file names of its own languages (`ca`, `cs`, `de`, `es`, `et`, `fr`,
 `hu`, `it`, `ja`, `ko`, `nb_NO`, `nl`, `pl`, `pt_BR`, `ru`, `sv`, `tr`, `uk`, `zh_Hans`,
-`zh_Hant`); before 1.6.0 the Portuguese file was named `pt.json` and was never loaded.
+`zh_Hant`); before 2.0.0 the Portuguese file was named `pt.json` and was never loaded.
 `.github/scripts/check_translations.py`, run by CI, checks that every file has every ID, that
 placeholders such as `{0}` match, and that no file is missing or misnamed.
 

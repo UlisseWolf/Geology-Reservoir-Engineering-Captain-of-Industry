@@ -4,7 +4,7 @@ Changes on `staging` that are not released yet are listed under *Unreleased*.
 The maintainer gives the section its version number and date at release and
 sets the same version in `manifest.json`.
 
-## Unreleased (1.6.0)
+## Unreleased (2.0.0)
 
 ### Changed
 

@@ -22,7 +22,7 @@ semi-instanced rendering, so the game plays the model's own Animator (see
 |---|---|
 | Maximum per deposit: geothermal 1200/month, Groundwater 133/month, crude oil and natural gas 30/month | `Source/Logic/RechargeRates.cs` |
 | One credit per deposit per tick, however many pumps or recipes work on it | `RechargeLedger` |
-| A deposit is its position **and** resource type, so oil and its associated gas are recharged separately (fixed in 1.6.0) | `GeologyRegenManager` |
+| A deposit is its position **and** resource type, so oil and its associated gas are recharged separately (fixed in 2.0.0) | `GeologyRegenManager` |
 | A pump recharges on every tick it works; recipe length does not matter | `GeologyRegenManager` |
 | No compatible deposit under the pump: "Invalid placement", no recipe, nothing consumed | `InjectionPump.TryGetNewWork` |
 | Every compatible deposit full: the pump disables itself until one has room | `InjectionPump.IsEnabledNow` |
@@ -44,9 +44,9 @@ per-tick work check are game-side and are in the in-game test plan of PR #18.
 | Pump cost | 200 Steel, 2 workers each | No recorded reason |
 | Water injection recipe | 8 Water every 10 s | No recorded reason (it matches the vanilla Groundwater pump's 8 Water every 10 s) |
 
-Before 1.6.0 the rates used the game's `Fix32` and drifted from these fractions
+Before 2.0.0 the rates used the game's `Fix32` and drifted from these fractions
 (1603 instead of 1600 Groundwater units and 358 instead of 360 oil or gas units
-per year); they are exact since 1.6.0.
+per year); they are exact since 2.0.0.
 
 ## Game code relied on
 
@@ -56,5 +56,5 @@ per year); they are exact since 1.6.0.
 `IVirtualResourceManager.RetrieveAllResourcesAt`,
 `IVirtualTerrainResource.AddAsMuchAs`, `IEntityAdditionValidator<LayoutEntityAddRequest>`.
 All public or protected; no Harmony. Confidence: probable (read from the IL of
-Mafi.Core 0.8.8, not yet tested in game since 1.6.0). See
+Mafi.Core 0.8.8, not yet tested in game since 2.0.0). See
 [game-members.md](game-members.md).

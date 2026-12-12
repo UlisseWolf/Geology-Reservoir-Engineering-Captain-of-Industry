@@ -340,7 +340,7 @@ type: it may already be used, patched or documented.
 
 ## 10. Current state and known gaps
 
-These rules were adopted in version 1.6.0. Code written before them does not
+These rules were adopted in version 2.0.0. Code written before them does not
 meet all of them yet; the gaps are listed here so you know what to expect, and
 each is being closed by its own pull request. Bring a file up to these rules
 when you next change it, and remove the line here when a gap is closed.
