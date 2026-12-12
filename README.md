@@ -37,6 +37,7 @@ The numbers behind each feature, with where each value comes from, are in [docs/
 | All 22 game languages, translated well reserve texts | Not yet tested in game |
 | Deposit panels in the injection pump and well windows | Not yet tested in game |
 | Rain refills the geothermal deposits | Not yet tested in game |
+| Machine colours and sign icons | Not yet tested in game |
 
 
 ### Geothermal energy
@@ -287,6 +288,9 @@ Source/
     DepositPanels.cs                  Adds the deposit panels to the machine window (Harmony, method patch)
     PumpPanels.cs, WellPanels.cs      The panels of the injection pumps and of the natural gas well
     DepositPanelTexts.cs              Their translatable texts
+  Visuals/
+    MachinePainter.cs                 Paint colour and sign icon of the seven machines
+    TexturePixels.cs                  Reads and writes texture pixels for it
   Logic/                              Game-independent rules (rates, ledger, pump status), tested
 tests/LogicTests/                     Tests for Source/Logic: `dotnet run --project tests/LogicTests`
 docs/                                 One page per feature: values, their source, game code relied on
@@ -396,6 +400,12 @@ To list every string ID of the mod, start a game with the mod enabled and run
 - **Each injection pump is a fully dedicated machine** restricted to one deposit category at the
   entity level, rather than one shared pump with runtime restriction logic — this is what lets
   the oil and Natural Gas pumps coexist cleanly on a co-located site.
+
+- **The seven machines are repainted while the game runs**, not with textures of their own:
+  all reuse the Groundwater pump model, and the mod copies its texture in memory, repaints the
+  blue paint with the deposit's colour (wells) or the injected fluid's (pumps), and puts the
+  product's icon on the sign. The repository holds no image from the game. Details and values
+  in [docs/machine-colours.md](docs/machine-colours.md).
 
 ## Compatibility
 

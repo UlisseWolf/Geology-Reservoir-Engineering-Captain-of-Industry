@@ -250,7 +250,8 @@ Follow what the repository already does:
 - **One area per folder** under `Source/`: `Data/` registers prototypes and
   holds the load-time patches and migrations that change them, `Runtime/`
   holds entities and services, `Ui/` holds additions to the game's windows,
-  `Logic/` holds game-independent rules. The UI uses the game's own components
+  `Visuals/` holds changes to how the mod's buildings look, `Logic/` holds
+  game-independent rules. The UI uses the game's own components
   (`Mafi.Unity`), never images taken from the game.
 - **A header comment at the top of each class** that explains the game
   behaviour it relies on, the problem it solves, the game members involved and

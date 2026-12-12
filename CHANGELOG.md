@@ -42,6 +42,13 @@ sets the same version in `manifest.json`.
 - Rain refills the geothermal deposits, as it refills groundwater in the game,
   by a share of groundwater's rate: 10 % for low enthalpy, 5 % for medium, 1 %
   for high. The deposit panels count it in the balance.
+- The geothermal wells, the natural gas well and the three injection pumps have
+  their own paint colour and sign icon instead of the Groundwater pump's blue
+  and water drop. Wells take their deposit's colour (red, orange and gold for
+  high, medium and low enthalpy, light blue for natural gas) and the icon of
+  what they extract; injection pumps take the colour and icon of the fluid they
+  inject (water, carbon dioxide for the oil pump, fuel gas). The textures are
+  made in memory from the game's own; nothing is added to saves.
 - All 22 languages of the game: 16 new machine-translated languages, and the
   Portuguese translation is now Brazilian Portuguese (`pt_BR.json`).
 

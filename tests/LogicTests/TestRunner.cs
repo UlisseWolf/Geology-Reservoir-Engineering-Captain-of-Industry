@@ -39,6 +39,12 @@ internal static class Assert {
         }
     }
 
+    public static void Near(double expected, double actual, double tolerance, string what) {
+        if (Math.Abs(expected - actual) > tolerance) {
+            throw new Exception($"{what}: expected {expected} ± {tolerance}, got {actual}");
+        }
+    }
+
     public static void Throws<TException>(Action action, string what) where TException : Exception {
         try {
             action();
@@ -58,6 +64,7 @@ internal static class Program {
         AssociatedGasTests.Register(runner);
         DepositBalanceTests.Register(runner);
         RainRechargeTests.Register(runner);
+        MachinePaintTests.Register(runner);
         return runner.RunAll() == 0 ? 0 : 1;
     }
 }
