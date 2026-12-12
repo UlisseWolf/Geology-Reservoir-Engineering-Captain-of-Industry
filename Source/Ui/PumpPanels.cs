@@ -23,8 +23,6 @@ internal static class PumpPanels {
         deposits.Add(new Label(DepositPanelTexts.NoDeposit)
             .ObserveVisible(inspector.MainBody, () => state.Pump.Deposits.Count == 0));
         deposits.Add(new Label(DepositPanelTexts.MaximumPerDeposit).TinyFontSize());
-        deposits.Add(new Label(DepositPanelTexts.RainNotCounted).TinyFontSize()
-            .ObserveVisible(inspector.MainBody, () => state.Pump.HasGroundwater));
 
         inspector.AddPanelWithHeader(deposits)
             .Title(DepositPanelTexts.DepositRecharge)
@@ -55,6 +53,9 @@ internal static class PumpPanels {
         block.Add(header);
         block.Add(DepositPanels.LabelAndValue(DepositPanelTexts.ExtractedByWells,
             () => at()?.Extraction ?? LocStrFormatted.Empty, () => DisplayState.Neutral));
+        block.Add(DepositPanels.LabelAndValue(DepositPanelTexts.RainAverage,
+            () => at()?.Rain ?? LocStrFormatted.Empty, () => DisplayState.Neutral)
+            .ObserveVisible(inspector.MainBody, () => at()?.IsGroundwater ?? false));
         block.Add(DepositPanels.LabelAndValue(DepositPanelTexts.NetBalance,
             () => at()?.Net ?? LocStrFormatted.Empty, () => at()?.NetState ?? DisplayState.Neutral));
         return block.ObserveVisible(inspector.MainBody, () => at() != null);

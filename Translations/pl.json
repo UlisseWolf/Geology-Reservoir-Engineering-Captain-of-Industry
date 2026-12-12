@@ -75,5 +75,5 @@
   ["GeologyReservoirEngineering.DurationYears", "~{0} r."],
   ["GeologyReservoirEngineering.ListMore", "i {0} więcej"],
   ["GeologyReservoirEngineering.DepositDepleted", "Wyczerpane"],
-  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "Deszcz również uzupełnia wody gruntowe; nie jest to tu uwzględnione."]
+  ["GeologyReservoirEngineering.DepositRainAverage", "Deszcz (średnia z tego roku)"]
 ]

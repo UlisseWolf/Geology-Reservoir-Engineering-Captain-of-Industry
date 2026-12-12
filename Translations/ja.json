@@ -75,5 +75,5 @@
   ["GeologyReservoirEngineering.DurationYears", "約 {0} 年"],
   ["GeologyReservoirEngineering.ListMore", "他 {0} 件"],
   ["GeologyReservoirEngineering.DepositDepleted", "枯渇"],
-  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "地下水は雨でも補充されますが、ここには含まれません。"]
+  ["GeologyReservoirEngineering.DepositRainAverage", "雨（今年の平均）"]
 ]

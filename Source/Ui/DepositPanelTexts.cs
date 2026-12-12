@@ -78,9 +78,9 @@ internal static class DepositPanelTexts {
         "GeologyReservoirEngineering.DepositDepleted", "Depleted",
         "Estimated depletion when the deposit is already empty");
 
-    public static readonly LocStr RainNotCounted = Loc.Str(
-        "GeologyReservoirEngineering.GroundwaterRainNotCounted", "Rain also refills groundwater; it is not counted here.",
-        "Note under the balance of a groundwater deposit: the game refills it when it rains, which the panel does not include");
+    public static readonly LocStr RainAverage = Loc.Str(
+        "GeologyReservoirEngineering.DepositRainAverage", "Rain (this year's average)",
+        "Label: how much rain refills a groundwater deposit in an average month of this year's weather");
 
     public static readonly LocStr None = Loc.Str(
         "GeologyReservoirEngineering.ListNone", "None",

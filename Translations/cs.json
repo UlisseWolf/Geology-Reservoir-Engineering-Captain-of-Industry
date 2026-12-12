@@ -75,5 +75,5 @@
   ["GeologyReservoirEngineering.DurationYears", "~{0} r."],
   ["GeologyReservoirEngineering.ListMore", "a {0} dalších"],
   ["GeologyReservoirEngineering.DepositDepleted", "Vyčerpáno"],
-  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "Podzemní vodu doplňuje i déšť; zde se nezapočítává."]
+  ["GeologyReservoirEngineering.DepositRainAverage", "Déšť (letošní průměr)"]
 ]

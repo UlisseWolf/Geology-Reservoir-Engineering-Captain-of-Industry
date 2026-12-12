@@ -20,6 +20,8 @@ internal sealed class DepositRow {
     public LocStrFormatted Recharge = LocStrFormatted.Empty;
     public DisplayState RechargeState;
     public LocStrFormatted Extraction = LocStrFormatted.Empty;
+    public bool IsGroundwater;
+    public LocStrFormatted Rain = LocStrFormatted.Empty;
     public LocStrFormatted Net = LocStrFormatted.Empty;
     public DisplayState NetState;
 }
@@ -51,9 +53,6 @@ internal static class DepositStatus {
 
     public static bool IsWorking(Machine machine) => machine.CurrentState == Machine.State.Working;
 
-    /// <summary>The game also refills groundwater when it rains, which the balance does not include.</summary>
-    public static bool IsGroundwater(IVirtualTerrainResource deposit) => deposit.Product.Id == Mafi.Core.IdsCore.Products.Groundwater;
-
     public static DisplayState Signed(double perMonth) =>
         perMonth < 0 ? DisplayState.Warning : perMonth > 0 ? DisplayState.Positive : DisplayState.Neutral;
 }
@@ -61,7 +60,6 @@ internal static class DepositStatus {
 /// <summary>What the injection pump's panels show.</summary>
 internal sealed class PumpView {
     public static readonly PumpView Empty = new();
-    public bool HasGroundwater;
     public readonly List<DepositRow> Deposits = new();
     public readonly List<EntityRow> Wells = new();
 
@@ -69,7 +67,6 @@ internal sealed class PumpView {
         var view = new PumpView();
         foreach (IVirtualTerrainResource deposit in pump.FindAllRechargeableResources()) {
             List<WellPump> wells = survey.WellsOn(deposit);
-            view.HasGroundwater |= DepositStatus.IsGroundwater(deposit);
             view.Deposits.Add(depositRow(pump, deposit, wells, survey));
             foreach (WellPump well in wells) {
                 view.Wells.Add(wellRow(well));
@@ -89,6 +86,8 @@ internal sealed class PumpView {
             Recharge = DepositPanelTexts.PerMonth(DepositSurvey.MaxRechargePerMonth(deposit)),
             RechargeState = statusState == DisplayState.Positive ? DisplayState.Positive : DisplayState.Neutral,
             Extraction = DepositPanelTexts.PerMonth(-DepositSurvey.ExtractionPerMonth(wells)),
+            IsGroundwater = DepositSurvey.IsGroundwater(deposit),
+            Rain = DepositPanelTexts.PerMonth(survey.RainPerMonth(deposit)),
             Net = DepositPanelTexts.PerMonth(balance.NetPerMonth),
             NetState = DepositStatus.Signed(balance.NetPerMonth),
         };
@@ -114,6 +113,7 @@ internal sealed class WellView {
     public bool IsGroundwater;
     public LocStrFormatted Extraction = LocStrFormatted.Empty;
     public LocStrFormatted Recharge = LocStrFormatted.Empty;
+    public LocStrFormatted Rain = LocStrFormatted.Empty;
     public LocStrFormatted Net = LocStrFormatted.Empty;
     public DisplayState NetState;
     public LocStrFormatted Depletion = LocStrFormatted.Empty;
@@ -129,9 +129,10 @@ internal sealed class WellView {
         DepositBalanceResult balance = survey.BalanceOf(deposit, wells);
         var view = new WellView {
             HasRechargeableDeposit = true,
-            IsGroundwater = DepositStatus.IsGroundwater(deposit),
+            IsGroundwater = DepositSurvey.IsGroundwater(deposit),
             Extraction = DepositPanelTexts.PerMonth(-DepositSurvey.ExtractionPerMonth(wells)),
-            Recharge = DepositPanelTexts.PerMonth(balance.EffectiveRechargePerMonth),
+            Recharge = DepositPanelTexts.PerMonth(survey.RechargePerMonth(deposit)),
+            Rain = DepositPanelTexts.PerMonth(survey.RainPerMonth(deposit)),
             Net = DepositPanelTexts.PerMonth(balance.NetPerMonth),
             NetState = DepositStatus.Signed(balance.NetPerMonth),
             Depletion = DepositPanelTexts.Depletion(balance.MonthsToDepletion),

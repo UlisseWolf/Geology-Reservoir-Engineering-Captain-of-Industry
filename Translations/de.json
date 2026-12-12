@@ -75,5 +75,5 @@
   ["GeologyReservoirEngineering.DurationYears", "~{0} Jahre"],
   ["GeologyReservoirEngineering.ListMore", "und {0} weitere"],
   ["GeologyReservoirEngineering.DepositDepleted", "Erschöpft"],
-  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "Regen füllt das Grundwasser ebenfalls auf; das ist hier nicht eingerechnet."]
+  ["GeologyReservoirEngineering.DepositRainAverage", "Regen (Durchschnitt dieses Jahres)"]
 ]

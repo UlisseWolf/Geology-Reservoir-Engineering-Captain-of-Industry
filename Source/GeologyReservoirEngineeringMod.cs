@@ -133,7 +133,7 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
         VirtualResourceManager = virtualResourceManager;
         m_regenManager = new GeologyRegenManager(entitiesManager, virtualResourceManager, simLoopEvents);
         RegenManager = m_regenManager;
-        m_depositSurvey = new DepositSurvey(entitiesManager, virtualResourceManager);
+        m_depositSurvey = new DepositSurvey(entitiesManager, virtualResourceManager, resolver.Resolve<Mafi.Core.Environment.IWeatherManager>());
 
         NaturalGasMapPatch.RetrofitExistingSave(virtualResourceManager);
     }

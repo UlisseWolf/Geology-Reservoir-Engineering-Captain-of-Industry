@@ -75,5 +75,5 @@
   ["GeologyReservoirEngineering.DurationYears", "약 {0}년"],
   ["GeologyReservoirEngineering.ListMore", "외 {0}개"],
   ["GeologyReservoirEngineering.DepositDepleted", "고갈됨"],
-  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "비도 지하수를 보충하지만 여기에는 포함되지 않습니다."]
+  ["GeologyReservoirEngineering.DepositRainAverage", "비 (올해 평균)"]
 ]

@@ -75,5 +75,5 @@
   ["GeologyReservoirEngineering.DurationYears", "~{0} г."],
   ["GeologyReservoirEngineering.ListMore", "и ещё {0}"],
   ["GeologyReservoirEngineering.DepositDepleted", "Истощено"],
-  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "Дождь тоже пополняет грунтовые воды; здесь это не учитывается."]
+  ["GeologyReservoirEngineering.DepositRainAverage", "Дождь (в среднем за этот год)"]
 ]

@@ -75,5 +75,5 @@
   ["GeologyReservoirEngineering.DurationYears", "~{0} år"],
   ["GeologyReservoirEngineering.ListMore", "og {0} til"],
   ["GeologyReservoirEngineering.DepositDepleted", "Tømt"],
-  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "Regn fyller også på grunnvannet; det er ikke regnet med her."]
+  ["GeologyReservoirEngineering.DepositRainAverage", "Regn (gjennomsnitt i år)"]
 ]

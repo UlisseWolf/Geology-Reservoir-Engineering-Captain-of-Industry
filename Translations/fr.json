@@ -75,5 +75,5 @@
   ["GeologyReservoirEngineering.DurationYears", "~{0} ans"],
   ["GeologyReservoirEngineering.ListMore", "et {0} de plus"],
   ["GeologyReservoirEngineering.DepositDepleted", "Épuisé"],
-  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "La pluie recharge aussi la nappe phréatique ; ce n'est pas compté ici."]
+  ["GeologyReservoirEngineering.DepositRainAverage", "Pluie (moyenne de cette année)"]
 ]

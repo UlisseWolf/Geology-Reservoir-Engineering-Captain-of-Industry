@@ -18,6 +18,12 @@ public static class DepositBalance {
 
     private const int MONTHS_PER_YEAR = 12;
 
+    /// <summary>
+    /// Days in one weather period: the game plans each year's weather in 24 periods of 15 days
+    /// (<c>WeatherManager.onNewDay</c>, IL of Mafi.Core 0.8.8: day of year minus one, divided by 15).
+    /// </summary>
+    public const int DAYS_PER_FORTNIGHT = 15;
+
     /// <summary>Units per month of a recipe that makes <paramref name="quantity"/> every <paramref name="durationTicks"/>.</summary>
     public static double PerMonth(int quantity, int durationTicks, int ticksPerMonth) {
         if (durationTicks <= 0) {
@@ -29,6 +35,20 @@ public static class DepositBalance {
     /// <summary>The deposit's maximum recharge per month.</summary>
     public static double RechargePerMonth(RechargeRate rate, int ticksPerMonth)
         => (double)rate.UnitsPerWindow * ticksPerMonth / rate.TicksPerWindow;
+
+    /// <summary>
+    /// The rain that refills a groundwater deposit in an average month of this year.
+    /// <paramref name="dailyAtFullRain"/> is what one day of 100 % rain adds to the deposit, and
+    /// <paramref name="sumOfFortnightIntensities"/> the rain intensity of each of the year's weather
+    /// periods added up, as a fraction (1.0 for one fully rainy period). Each period lasts
+    /// <see cref="DAYS_PER_FORTNIGHT"/> days, and the game adds the day's share every day.
+    /// </summary>
+    public static double AverageRainPerMonth(double dailyAtFullRain, double sumOfFortnightIntensities) {
+        if (sumOfFortnightIntensities < 0) {
+            throw new ArgumentOutOfRangeException(nameof(sumOfFortnightIntensities), sumOfFortnightIntensities, "must not be negative");
+        }
+        return dailyAtFullRain * sumOfFortnightIntensities * DAYS_PER_FORTNIGHT / MONTHS_PER_YEAR;
+    }
 
     /// <summary>
     /// The balance of a deposit holding <paramref name="reserve"/> of <paramref name="capacity"/>.

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Mafi;
 using Mafi.Core.Entities;
+using Mafi.Core.Environment;
 using Mafi.Core.Factory.Machines;
 using Mafi.Core.Factory.Recipes;
 using Mafi.Core.Factory.WellPumps;
@@ -40,6 +41,15 @@ namespace GeologyReservoirEngineering.Runtime;
 /// (<see cref="InjectionPump"/>); <see cref="DepositBalance.Compute"/> then caps its recharge at
 /// what the wells take out.
 ///
+/// Groundwater is also refilled by rain. The game adds, every day, the deposit's configured
+/// capacity times 0.185 % times the day's rain intensity (<c>GroundWaterManager.onNewDay</c>,
+/// public <see cref="GroundWaterManager.GetDailyReplenishQuantity"/>), and plans each year's
+/// weather in advance, in 24 periods of 15 days (<c>WeatherManager</c>, public
+/// <see cref="WeatherManager.GetSumOfRainyFortnights"/>). <see cref="RainPerMonth"/> is the
+/// average month of this year's plan, so it changes on the first day of each year. A weather
+/// forced by a cheat, and the small emergency refill of an empty deposit on dry days, are not
+/// counted.
+///
 /// A well's deposit is looked up again rather than read from the well's private field, which
 /// the constructor fills from the same lookup.
 ///
@@ -56,12 +66,16 @@ internal sealed class DepositSurvey : IDisposable {
 
     private readonly IEntitiesManager m_entitiesManager;
     private readonly IVirtualResourceManager m_virtualResourceManager;
+    private readonly WeatherManager? m_weatherManager;
     private readonly List<WellPump> m_wells = new();
     private readonly List<InjectionPump> m_pumps = new();
 
-    public DepositSurvey(IEntitiesManager entitiesManager, IVirtualResourceManager virtualResourceManager) {
+    public DepositSurvey(IEntitiesManager entitiesManager, IVirtualResourceManager virtualResourceManager, IWeatherManager weatherManager) {
         m_entitiesManager = entitiesManager;
         m_virtualResourceManager = virtualResourceManager;
+        // GetSumOfRainyFortnights is on the game's WeatherManager only; another implementation
+        // (none exists in 0.8.8) would leave rain out.
+        m_weatherManager = weatherManager as WeatherManager;
 
         foreach (Machine machine in entitiesManager.GetAllEntitiesOfType<Machine>()) {
             track(machine);
@@ -188,7 +202,23 @@ internal sealed class DepositSurvey : IDisposable {
         return tier.HasValue ? DepositBalance.RechargePerMonth(RechargeRates.ForTier(tier.Value), TICKS_PER_MONTH) : 0;
     }
 
-    /// <summary>The deposit's balance with <paramref name="wells"/> (from <see cref="WellsOn"/>) and every pump recharging it.</summary>
+    /// <summary>Whether rain refills this deposit: groundwater only.</summary>
+    public static bool IsGroundwater(IVirtualTerrainResource deposit) => deposit.Product.Id == Mafi.Core.IdsCore.Products.Groundwater;
+
+    /// <summary>
+    /// The rain refill of a groundwater deposit in an average month of this year's weather;
+    /// 0 for other deposits.
+    /// </summary>
+    public double RainPerMonth(IVirtualTerrainResource deposit) {
+        if (!IsGroundwater(deposit) || m_weatherManager == null) {
+            return 0;
+        }
+        Quantity dailyAtFullRain = GroundWaterManager.GetDailyReplenishQuantity(deposit.ConfiguredCapacity, Percent.FromPercentVal(100));
+        return DepositBalance.AverageRainPerMonth(dailyAtFullRain.Value, m_weatherManager.GetSumOfRainyFortnights().ToDouble());
+    }
+
+    /// <summary>The deposit's balance with <paramref name="wells"/> (from <see cref="WellsOn"/>), every pump recharging it, and rain.</summary>
     public DepositBalanceResult BalanceOf(IVirtualTerrainResource deposit, List<WellPump> wells)
-        => DepositBalance.Compute(deposit.Quantity.Value, deposit.Capacity.Value, ExtractionPerMonth(wells), RechargePerMonth(deposit));
+        => DepositBalance.Compute(deposit.Quantity.Value, deposit.Capacity.Value, ExtractionPerMonth(wells),
+            RechargePerMonth(deposit) + RainPerMonth(deposit));
 }

@@ -75,5 +75,5 @@
   ["GeologyReservoirEngineering.DurationYears", "~{0} anys"],
   ["GeologyReservoirEngineering.ListMore", "i {0} més"],
   ["GeologyReservoirEngineering.DepositDepleted", "Esgotat"],
-  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "La pluja també recarrega l'aigua subterrània; aquí no es compta."]
+  ["GeologyReservoirEngineering.DepositRainAverage", "Pluja (mitjana d'enguany)"]
 ]

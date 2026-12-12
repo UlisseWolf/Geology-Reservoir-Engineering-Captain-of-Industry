@@ -19,11 +19,11 @@ internal static class WellPanels {
         var balance = new Column(2.pt());
         balance.Add(DepositPanels.LabelAndValue(DepositPanelTexts.ExtractedByWells, () => state.Well.Extraction, () => DisplayState.Neutral));
         balance.Add(DepositPanels.LabelAndValue(DepositPanelTexts.Recharge, () => state.Well.Recharge, () => DisplayState.Neutral));
+        balance.Add(DepositPanels.LabelAndValue(DepositPanelTexts.RainAverage, () => state.Well.Rain, () => DisplayState.Neutral)
+            .ObserveVisible(inspector.MainBody, () => state.Well.IsGroundwater));
         balance.Add(DepositPanels.LabelAndValue(DepositPanelTexts.NetBalance, () => state.Well.Net, () => state.Well.NetState));
         balance.Add(DepositPanels.LabelAndValue(DepositPanelTexts.EstimatedDepletion, () => state.Well.Depletion, () => DisplayState.Neutral));
         balance.Add(DepositPanels.LabelAndValue(DepositPanelTexts.OtherWells, () => state.Well.OtherWells, () => DisplayState.Neutral));
-        balance.Add(new Label(DepositPanelTexts.RainNotCounted).TinyFontSize()
-            .ObserveVisible(inspector.MainBody, () => state.Well.IsGroundwater));
 
         inspector.AddPanelWithHeader(balance)
             .Title(DepositPanelTexts.DepositBalance)

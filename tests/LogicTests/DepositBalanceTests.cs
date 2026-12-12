@@ -20,6 +20,8 @@ internal static class DepositBalanceTests {
         runner.Add("no depletion when the balance is zero or positive", noDepletion);
         runner.Add("an empty deposit is already depleted", emptyDeposit);
         runner.Add("depletion shown in months below two years, else in years", depletionUnits);
+        runner.Add("average rain refill per month over the year's fortnights", averageRain);
+        runner.Add("no rain, no refill", noRain);
         runner.Add("invalid inputs are rejected", invalidInputs);
     }
 
@@ -81,10 +83,23 @@ internal static class DepositBalanceTests {
         Assert.Equal((1, false), DepositBalance.MonthsOrYears(0.2), "less than a month shows one");
     }
 
+    private static void averageRain() {
+        // A 900,000 groundwater deposit gets 0.185 % of its capacity a day at full rain: 1665.
+        // A year whose 24 fortnights add up to 600 % of rain (six fully rainy fortnights) gives
+        // 1665 x 15 days x 6 = 149,850 a year, 12,487.5 a month.
+        Assert.Equal(12_487.5, DepositBalance.AverageRainPerMonth(1665, 6.0), "six rainy fortnights");
+        Assert.Equal(1040.625, DepositBalance.AverageRainPerMonth(1665, 0.5), "one fortnight at half rain");
+    }
+
+    private static void noRain() {
+        Assert.Equal(0.0, DepositBalance.AverageRainPerMonth(1665, 0), "dry year");
+    }
+
     private static void invalidInputs() {
         Assert.Throws<System.ArgumentOutOfRangeException>(() => DepositBalance.PerMonth(6, 0, TICKS_PER_MONTH), "zero duration");
         Assert.Throws<System.ArgumentOutOfRangeException>(() => DepositBalance.Compute(-1, 10, 0, 0), "negative reserve");
         Assert.Throws<System.ArgumentOutOfRangeException>(() => DepositBalance.Compute(1, 10, -1, 0), "negative extraction");
         Assert.Throws<System.ArgumentOutOfRangeException>(() => DepositBalance.Compute(1, 10, 0, -1), "negative recharge");
+        Assert.Throws<System.ArgumentOutOfRangeException>(() => DepositBalance.AverageRainPerMonth(1665, -1), "negative rain");
     }
 }

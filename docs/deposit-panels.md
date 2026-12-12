@@ -31,9 +31,9 @@ of them.
 
 These panels show on every well whose deposit injection pumps can recharge: the
 mod's natural gas well and three geothermal wells, and the game's oil pump and
-groundwater pump. On any other well they stay hidden. The game also refills
-groundwater when it rains; the balance does not include rain, and a note under
-it says so on groundwater deposits (on the pump's panel too).
+groundwater pump. On any other well they stay hidden. On groundwater, a line
+**Rain (this year's average)** shows what rain adds, see below; it also shows
+in the injection pump's block for a groundwater deposit.
 
 **Deposit balance**:
 
@@ -58,8 +58,9 @@ then "and N more", or *None*, and the note that the maximum is per deposit.
 | A well's extraction per month | recipe output × recipe multiplier × 600 ÷ recipe duration in ticks, once the well is built, while it is not paused | `MachineProto.RecipeBindings` (the multiplier scales the output as in the game's `RecipeWrapper`); 600 ticks per month is `Calendar.TICKS_PER_MONTH`. Groundwater pump: 8 every 10 s = 48. Natural gas well: 6 every 10 s = 36, the 36 per 60 s the game's recipe shows |
 | Recharge per month | the deposit's maximum, while at least one built injection pump that is not paused stands on it | `RechargeRates`, [recharge.md](recharge.md) |
 | Recharge of a full deposit | at most what the wells take out | a full deposit cannot take more |
-| Net balance | recharge − extraction | |
-| Estimated depletion | reserve ÷ (extraction − recharge) | |
+| Net balance | recharge + rain − extraction | |
+| Estimated depletion | reserve ÷ (extraction − recharge − rain) | |
+| Rain on groundwater, per month | daily refill at 100 % rain × sum of this year's rain intensities × 15 ÷ 12 | the game adds every day configured capacity × 0.185 % × rain intensity (`GroundWaterManager.onNewDay`, public `GetDailyReplenishQuantity`); each year's weather is planned in 24 periods of 15 days (`WeatherManager`, public `GetSumOfRainyFortnights`). A 900,000 deposit gets 1665 a day at full rain, checked by calling the game's function |
 
 The rates are the planned ones: a well or pump counts once it is built and while
 it is not paused,
@@ -69,6 +70,12 @@ A pump on a full deposit counts too, though the game disables it until there is
 room again: the cap above then applies. Boost and maintenance are not counted.
 Values are rounded to whole units, so groundwater's 133.3 shows as +133, and the
 depletion estimate shows at least one month.
+
+Rain is the average month of this year's planned weather: in a rainy fortnight
+the deposit fills faster, in a dry one slower, and the figure changes on the
+first day of each year. A weather forced by a cheat is not counted, nor is the
+small emergency refill the game gives an empty groundwater deposit on dry days
+(up to 200 units, while the "replenish when low" setting is on).
 
 A well belongs to the deposit the game itself gives it: the first resource of
 its mined product at its position (`IVirtualResourceManager.RetrieveResourcesAt`,

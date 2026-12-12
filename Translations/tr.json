@@ -75,5 +75,5 @@
   ["GeologyReservoirEngineering.DurationYears", "~{0} yıl"],
   ["GeologyReservoirEngineering.ListMore", "ve {0} tane daha"],
   ["GeologyReservoirEngineering.DepositDepleted", "Tükendi"],
-  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "Yağmur da yeraltı suyunu doldurur; burada hesaba katılmaz."]
+  ["GeologyReservoirEngineering.DepositRainAverage", "Yağmur (bu yılın ortalaması)"]
 ]
