@@ -80,7 +80,7 @@ internal static class DepositPanelTexts {
 
     public static readonly LocStr RainAverage = Loc.Str(
         "GeologyReservoirEngineering.DepositRainAverage", "Rain (this year's average)",
-        "Label: how much rain refills a groundwater deposit in an average month of this year's weather");
+        "Label: how much rain refills a groundwater or geothermal deposit in an average month of this year's weather");
 
     public static readonly LocStr None = Loc.Str(
         "GeologyReservoirEngineering.ListNone", "None",

@@ -20,7 +20,7 @@ internal sealed class DepositRow {
     public LocStrFormatted Recharge = LocStrFormatted.Empty;
     public DisplayState RechargeState;
     public LocStrFormatted Extraction = LocStrFormatted.Empty;
-    public bool IsGroundwater;
+    public bool HasRain;
     public LocStrFormatted Rain = LocStrFormatted.Empty;
     public LocStrFormatted Net = LocStrFormatted.Empty;
     public DisplayState NetState;
@@ -86,7 +86,7 @@ internal sealed class PumpView {
             Recharge = DepositPanelTexts.PerMonth(DepositSurvey.MaxRechargePerMonth(deposit)),
             RechargeState = statusState == DisplayState.Positive ? DisplayState.Positive : DisplayState.Neutral,
             Extraction = DepositPanelTexts.PerMonth(-DepositSurvey.ExtractionPerMonth(wells)),
-            IsGroundwater = DepositSurvey.IsGroundwater(deposit),
+            HasRain = DepositSurvey.HasRain(deposit),
             Rain = DepositPanelTexts.PerMonth(survey.RainPerMonth(deposit)),
             Net = DepositPanelTexts.PerMonth(balance.NetPerMonth),
             NetState = DepositStatus.Signed(balance.NetPerMonth),
@@ -110,7 +110,7 @@ internal sealed class PumpView {
 internal sealed class WellView {
     public static readonly WellView Empty = new();
     public bool HasRechargeableDeposit;
-    public bool IsGroundwater;
+    public bool HasRain;
     public LocStrFormatted Extraction = LocStrFormatted.Empty;
     public LocStrFormatted Recharge = LocStrFormatted.Empty;
     public LocStrFormatted Rain = LocStrFormatted.Empty;
@@ -129,7 +129,7 @@ internal sealed class WellView {
         DepositBalanceResult balance = survey.BalanceOf(deposit, wells);
         var view = new WellView {
             HasRechargeableDeposit = true,
-            IsGroundwater = DepositSurvey.IsGroundwater(deposit),
+            HasRain = DepositSurvey.HasRain(deposit),
             Extraction = DepositPanelTexts.PerMonth(-DepositSurvey.ExtractionPerMonth(wells)),
             Recharge = DepositPanelTexts.PerMonth(survey.RechargePerMonth(deposit)),
             Rain = DepositPanelTexts.PerMonth(survey.RainPerMonth(deposit)),

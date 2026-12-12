@@ -36,6 +36,7 @@ The numbers behind each feature, with where each value comes from, are in [docs/
 | Maximum recharge shown in the reserve panel | Not yet tested in game |
 | All 22 game languages, translated well reserve texts | Not yet tested in game |
 | Deposit panels in the injection pump and well windows | Not yet tested in game |
+| Rain refills the geothermal deposits | Not yet tested in game |
 
 
 ### Geothermal energy
@@ -355,6 +356,12 @@ To list every string ID of the mod, start a game with the mod enabled and run
   Groundwater recharges much slower (closer to real aquifer timescales), and oil/Natural Gas
   recharge slowest of all, reflecting a modest recovery improvement rather than an indefinite
   refill.
+- **Rain refills geothermal deposits by depth.** The game refills groundwater every day by
+  0.185 % of its capacity times the rain intensity. Geothermal deposits get a share of that:
+  10 % for low enthalpy, 5 % for medium, 1 % for high, because rain water reaches a shallow,
+  low-enthalpy reservoir far more than a deep, hot one. Shares well below groundwater's keep
+  the injection pumps the main way to sustain a geothermal field (see
+  [docs/geothermal.md](docs/geothermal.md)).
 - **Recipe duration does not affect recharge pace.** A machine is "working" on every tick a
   recipe is in progress, not just when it completes, so a 240-second recipe recharges a deposit
   just as reliably as a 10-second one provided its input never runs out. Only the rates in

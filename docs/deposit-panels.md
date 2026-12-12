@@ -31,9 +31,9 @@ of them.
 
 These panels show on every well whose deposit injection pumps can recharge: the
 mod's natural gas well and three geothermal wells, and the game's oil pump and
-groundwater pump. On any other well they stay hidden. On groundwater, a line
-**Rain (this year's average)** shows what rain adds, see below; it also shows
-in the injection pump's block for a groundwater deposit.
+groundwater pump. On any other well they stay hidden. On groundwater and the
+geothermal deposits, a line **Rain (this year's average)** shows what rain adds,
+see below; it also shows in the injection pump's block for those deposits.
 
 **Deposit balance**:
 
@@ -60,6 +60,7 @@ then "and N more", or *None*, and the note that the maximum is per deposit.
 | Recharge of a full deposit | at most what the wells take out | a full deposit cannot take more (the game's `AddAsMuchAs` stops at capacity). The Recharge and Rain lines show what pumps and rain can add; on a full deposit the net balance is capped, so the lines do not add up to it |
 | Net balance | recharge + rain − extraction | |
 | Estimated depletion | reserve ÷ (extraction − recharge − rain) | |
+| Rain on geothermal deposits, per month | the same, times 10 % (low enthalpy), 5 % (medium) or 1 % (high) | [geothermal.md](geothermal.md#rain) |
 | Rain on groundwater, per month | daily refill at 100 % rain × sum of this year's rain intensities × 15 ÷ 12 | the game adds every day configured capacity × 0.185 % × rain intensity (`GroundWaterManager.onNewDay`, public `GetDailyReplenishQuantity`); each year's weather is planned in 24 periods of 15 days (`WeatherManager`, public `GetSumOfRainyFortnights`). A 900,000 deposit gets 1665 a day at full rain, checked by calling the game's function |
 
 The rates are the planned ones: a well or pump counts once it is built and while

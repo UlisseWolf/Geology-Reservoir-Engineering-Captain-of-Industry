@@ -55,7 +55,7 @@ internal static class PumpPanels {
             () => at()?.Extraction ?? LocStrFormatted.Empty, () => DisplayState.Neutral));
         block.Add(DepositPanels.LabelAndValue(DepositPanelTexts.RainAverage,
             () => at()?.Rain ?? LocStrFormatted.Empty, () => DisplayState.Neutral)
-            .ObserveVisible(inspector.MainBody, () => at()?.IsGroundwater ?? false));
+            .ObserveVisible(inspector.MainBody, () => at()?.HasRain ?? false));
         block.Add(DepositPanels.LabelAndValue(DepositPanelTexts.NetBalance,
             () => at()?.Net ?? LocStrFormatted.Empty, () => at()?.NetState ?? DisplayState.Neutral));
         return block.ObserveVisible(inspector.MainBody, () => at() != null);

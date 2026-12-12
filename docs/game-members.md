@@ -15,6 +15,7 @@ loads (AGENTS.md section 3).
 | `WellPumpProto.ReserveDescription` (public read-only field) | reflection, write after mod translations are merged | `WellReserveTexts` | signature verified; merge order probable (IL) | translated well reserve texts |
 | `Mafi.Unity.Ui.Inspectors.MachineInspector` (internal class), its only constructor | Harmony postfix | `DepositPanels` | signature verified (type, base `BaseInspector<Machine>`, one constructor); behaviour probable | deposit panels in the machine window |
 | `GroundWaterManager.GetDailyReplenishQuantity`, `WeatherManager.GetSumOfRainyFortnights` (public) | direct call | `DepositSurvey.RainPerMonth` | probable; the daily formula verified by calling it on the real assembly | rain on groundwater in the deposit panels |
+| `ICalendar.NewDay` (non-saveable), `IWeatherManager.RainIntensity`, `VirtualResourceManager.GetAllResourcesFor`, `IVirtualTerrainResource.AddAsMuchAs` (public) | direct call | `GeothermalRainRecharge` | probable (IL: same calls as the game's `GroundWaterManager.onNewDay`) | rain refill of geothermal deposits |
 | `ProtosDb.m_protoById` (private field) | reflection, add and remove one key while a save loads | `LegacyNaturalGasMigration` | verified (serializer round trip, PR #17) | loading 1.5.x saves' Natural gas |
 
 "Signature verified" means each member was found with the expected signature

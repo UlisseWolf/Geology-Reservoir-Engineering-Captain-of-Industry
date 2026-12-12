@@ -16,6 +16,27 @@ entity cannot mine more than one product). Researched together by
 The deposits are not placed on the built-in maps by this mod; they are placed
 in the map editor like any vanilla deposit.
 
+## Rain
+
+Rain refills the geothermal deposits, as it refills groundwater in the game, by
+a share of groundwater's rate (`Source/Runtime/GeothermalRainRecharge.cs`,
+`Source/Logic/RainRecharge.cs`):
+
+| Deposit | Share of groundwater's rain | A 100,000 deposit, one day at full rain | Source |
+|---|---|---|---|
+| High enthalpy | 1 % | 1.85 | Design (README "Design notes"): deep, hot reservoirs take little rain water |
+| Medium enthalpy | 5 % | 9.25 | as above |
+| Low enthalpy | 10 % | 18.5 | as above: shallow reservoirs take the most |
+
+Groundwater's rate is the game's: every new day, configured capacity × 0.185 % ×
+the day's rain intensity, up to the deposit's capacity
+(`GroundWaterManager.onNewDay`, IL of Mafi.Core 0.8.8). The mod does the same on
+the same calendar event with the same rain, adds the whole units with
+`AddAsMuchAs` (which stops at capacity) and carries each deposit's fraction of a
+unit to the next day. Nothing is saved: a reload loses at most one unit per
+deposit. The deposit panels show the average month of this year's weather
+([deposit-panels.md](deposit-panels.md)).
+
 ## Wells
 
 | Value | High | Medium | Low | Source |

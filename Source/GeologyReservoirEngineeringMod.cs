@@ -40,6 +40,7 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
 
     private GeologyRegenManager? m_regenManager;
     private DepositSurvey? m_depositSurvey;
+    private GeothermalRainRecharge? m_geothermalRain;
     private readonly Harmony m_harmony = new("com.geology-reservoir-engineering.mod");
 
     /// <summary>
@@ -133,7 +134,10 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
         VirtualResourceManager = virtualResourceManager;
         m_regenManager = new GeologyRegenManager(entitiesManager, virtualResourceManager, simLoopEvents);
         RegenManager = m_regenManager;
-        m_depositSurvey = new DepositSurvey(entitiesManager, virtualResourceManager, resolver.Resolve<Mafi.Core.Environment.IWeatherManager>());
+        Mafi.Core.Environment.IWeatherManager weatherManager = resolver.Resolve<Mafi.Core.Environment.IWeatherManager>();
+        m_depositSurvey = new DepositSurvey(entitiesManager, virtualResourceManager, weatherManager);
+        m_geothermalRain = GeothermalRainRecharge.TryStart(resolver.Resolve<Mafi.Core.Simulation.ICalendar>(), weatherManager,
+            virtualResourceManager, resolver.Resolve<Mafi.Core.Prototypes.ProtosDb>());
 
         NaturalGasMapPatch.RetrofitExistingSave(virtualResourceManager);
     }
@@ -144,6 +148,8 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
         m_regenManager?.Dispose();
         m_depositSurvey?.Dispose();
         m_depositSurvey = null;
+        m_geothermalRain?.Dispose();
+        m_geothermalRain = null;
         m_regenManager = null;
         RegenManager = null;
     }

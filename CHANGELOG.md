@@ -36,9 +36,12 @@ sets the same version in `manifest.json`.
   take out, net balance) and the wells on that deposit. A well on a deposit
   that injection pumps can recharge (natural gas, geothermal, and the game's
   oil and groundwater pumps) shows its deposit's balance (extraction,
-  recharge, rain on groundwater as this year's monthly average, net balance,
-  estimated depletion, other wells) and the injection pumps that recharge it.
-  Nothing is added to saves.
+  recharge, rain on groundwater and geothermal deposits as this year's monthly
+  average, net balance, estimated depletion, other wells) and the injection
+  pumps that recharge it. Nothing is added to saves.
+- Rain refills the geothermal deposits, as it refills groundwater in the game,
+  by a share of groundwater's rate: 10 % for low enthalpy, 5 % for medium, 1 %
+  for high. The deposit panels count it in the balance.
 - All 22 languages of the game: 16 new machine-translated languages, and the
   Portuguese translation is now Brazilian Portuguese (`pt_BR.json`).
 

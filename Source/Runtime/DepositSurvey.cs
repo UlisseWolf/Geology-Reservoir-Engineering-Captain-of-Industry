@@ -41,7 +41,8 @@ namespace GeologyReservoirEngineering.Runtime;
 /// (<see cref="InjectionPump"/>); <see cref="DepositBalance.Compute"/> then caps its recharge at
 /// what the wells take out.
 ///
-/// Groundwater is also refilled by rain. The game adds, every day, the deposit's configured
+/// Groundwater is also refilled by rain, and so, by this mod, are the geothermal deposits
+/// (<see cref="GeothermalRainRecharge"/>). The game adds, every day, the deposit's configured
 /// capacity times 0.185 % times the day's rain intensity (<c>GroundWaterManager.onNewDay</c>,
 /// public <see cref="GroundWaterManager.GetDailyReplenishQuantity"/>), and plans each year's
 /// weather in advance, in 24 periods of 15 days (<c>WeatherManager</c>, public
@@ -202,19 +203,26 @@ internal sealed class DepositSurvey : IDisposable {
         return tier.HasValue ? DepositBalance.RechargePerMonth(RechargeRates.ForTier(tier.Value), TICKS_PER_MONTH) : 0;
     }
 
-    /// <summary>Whether rain refills this deposit: groundwater only.</summary>
-    public static bool IsGroundwater(IVirtualTerrainResource deposit) => deposit.Product.Id == Mafi.Core.IdsCore.Products.Groundwater;
+    /// <summary>Whether rain refills this deposit: groundwater (the game) and the geothermal deposits (this mod).</summary>
+    public static bool HasRain(IVirtualTerrainResource deposit)
+        => deposit.Product.Id == Mafi.Core.IdsCore.Products.Groundwater || GeothermalRainRecharge.TierOf(deposit.Product.Id).HasValue;
 
     /// <summary>
-    /// The rain refill of a groundwater deposit in an average month of this year's weather;
+    /// The rain refill of a deposit in an average month of this year's weather: the game's for
+    /// groundwater, this mod's share for a geothermal deposit (<see cref="GeothermalRainRecharge"/>);
     /// 0 for other deposits.
     /// </summary>
     public double RainPerMonth(IVirtualTerrainResource deposit) {
-        if (!IsGroundwater(deposit) || m_weatherManager == null) {
+        if (m_weatherManager == null) {
             return 0;
         }
-        Quantity dailyAtFullRain = GroundWaterManager.GetDailyReplenishQuantity(deposit.ConfiguredCapacity, Percent.FromPercentVal(100));
-        return DepositBalance.AverageRainPerMonth(dailyAtFullRain.Value, m_weatherManager.GetSumOfRainyFortnights().ToDouble());
+        double sumOfFortnights = m_weatherManager.GetSumOfRainyFortnights().ToDouble();
+        if (deposit.Product.Id == Mafi.Core.IdsCore.Products.Groundwater) {
+            Quantity dailyAtFullRain = GroundWaterManager.GetDailyReplenishQuantity(deposit.ConfiguredCapacity, Percent.FromPercentVal(100));
+            return DepositBalance.AverageRainPerMonth(dailyAtFullRain.Value, sumOfFortnights);
+        }
+        GeothermalTier? tier = GeothermalRainRecharge.TierOf(deposit.Product.Id);
+        return tier.HasValue ? RainRecharge.AverageMonthlyUnits(deposit.ConfiguredCapacity.Value, sumOfFortnights, tier.Value) : 0;
     }
 
     /// <summary>The deposit's balance with <paramref name="wells"/> (from <see cref="WellsOn"/>), every pump recharging it, and rain.</summary>
