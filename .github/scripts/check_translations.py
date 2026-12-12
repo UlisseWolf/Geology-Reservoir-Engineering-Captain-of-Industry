@@ -5,8 +5,14 @@
 - Each file is a JSON array of ["id", "text"] pairs without duplicate IDs.
 - Every file has the same IDs.
 - Every translation keeps the placeholders ({0}, {1}...) of the others.
-- Every Loc.Str ID in Source/ ("GeologyReservoirEngineering.<name>") is
-  translated, and no file keeps such an ID that the code no longer uses.
+- Every Loc.Str / Loc.StrN text in Source/ ("GeologyReservoirEngineering.<name>")
+  is translated with the placeholders of its English text, and Loc.StrN has N
+  placeholders; no file keeps such an ID that the code no longer uses.
+
+Limits: prototype names and descriptions (<id>__name, <id>__desc) are built by
+the game from the prototype ID, so they are only checked to be present in every
+language, not against the code; Loc.Str IDs must be written as a plain string
+literal followed by the English text as a plain literal.
 
 Run from the repository root: python3 .github/scripts/check_translations.py
 """
@@ -26,10 +32,11 @@ PLACEHOLDER = re.compile(r"\{\d+\}")
 
 def load(path: pathlib.Path, errors: list) -> dict:
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        # The game reads the files with File.ReadAllText, which accepts a BOM.
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
     except (ValueError, UnicodeDecodeError) as e:
         errors.append(f"{path}: not valid UTF-8 JSON ({e}).")
-        return {}
+        return None
     entries = {}
     for i, entry in enumerate(data if isinstance(data, list) else []):
         if not (isinstance(entry, list) and len(entry) == 2 and all(isinstance(x, str) for x in entry)):
@@ -43,11 +50,21 @@ def load(path: pathlib.Path, errors: list) -> dict:
     return entries
 
 
-def code_string_ids(root: pathlib.Path) -> set:
-    ids = set()
-    for source in root.glob("Source/**/*.cs"):
-        ids.update(re.findall(r'Loc\.Str\d?\(\s*"(' + re.escape(MOD_PREFIX) + r'[^"]+)"', source.read_text(encoding="utf-8")))
-    return ids
+LOC_STR = re.compile(r'Loc\.Str(\d?)\(\s*"(' + re.escape(MOD_PREFIX) + r'[^"]+)"\s*,\s*"((?:[^"\\]|\\.)*)"')
+
+
+def code_strings(root: pathlib.Path, errors: list) -> dict:
+    """ID -> English text of every Loc.Str / Loc.StrN call in Source/, ignoring // comments."""
+    strings = {}
+    for source in sorted(root.glob("Source/**/*.cs")):
+        code = "\n".join(re.sub(r"//.*", "", line) for line in source.read_text(encoding="utf-8-sig").splitlines())
+        for arity, string_id, english in LOC_STR.findall(code):
+            placeholders = set(PLACEHOLDER.findall(english))
+            expected = {f"{{{i}}}" for i in range(int(arity or 0))}
+            if placeholders != expected:
+                errors.append(f"{source.relative_to(root)}: {string_id} is Loc.Str{arity} but its English text has {sorted(placeholders)}.")
+            strings[string_id] = english
+    return strings
 
 
 def main() -> int:
@@ -60,7 +77,8 @@ def main() -> int:
     for lang in sorted(GAME_LANGUAGES - set(files)):
         errors.append(f"Translations/{lang}.json: missing.")
 
-    tables = {lang: load(path, errors) for lang, path in files.items() if lang in GAME_LANGUAGES}
+    loaded = {lang: load(path, errors) for lang, path in files.items() if lang in GAME_LANGUAGES}
+    tables = {lang: t for lang, t in loaded.items() if t is not None}
     all_ids = set().union(*tables.values()) if tables else set()
 
     for lang, table in sorted(tables.items()):
@@ -72,7 +90,13 @@ def main() -> int:
         if len({tuple(v) for v in found.values()}) > 1:
             errors.append(f"{string_id}: placeholders differ between languages: {found}.")
 
-    used = code_string_ids(root)
+    english = code_strings(root, errors)
+    for string_id, text in sorted(english.items()):
+        expected = sorted(PLACEHOLDER.findall(text))
+        for lang, table in sorted(tables.items()):
+            if string_id in table and sorted(PLACEHOLDER.findall(table[string_id])) != expected:
+                errors.append(f"Translations/{lang}.json: {string_id} must keep the placeholders {expected} of the English text.")
+    used = set(english)
     for string_id in sorted(used - all_ids):
         errors.append(f"{string_id}: used in Source/ but not translated.")
     for string_id in sorted(i for i in all_ids if i.startswith(MOD_PREFIX) and i not in used):

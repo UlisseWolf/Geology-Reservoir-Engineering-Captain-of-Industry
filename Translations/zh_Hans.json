@@ -19,7 +19,7 @@
   ["NaturalGasExtractionResearch__name", "天然气开采"],
   ["NaturalGasStorageResearch__name", "地下储气"],
   ["NaturalGasInjectionPump__name", "天然气注入泵"],
-  ["NaturalGasInjectionPump__desc", "向天然气矿藏注入流体。两种配方：已处理的燃气，用于地下储存；或蒸汽（低压，由中焓地热井产出），用于热力提高采收率。不接受乏汽。只能用于天然气矿藏：请建在它要维持的矿藏范围内。"],
+  ["NaturalGasInjectionPump__desc", "向天然气矿藏注入流体。两种配方：已处理的燃气，用于地下储存；或蒸汽（低压）（由中焓地热井产出），用于热力提高采收率。不接受乏汽。只能用于天然气矿藏：请建在它要维持的矿藏范围内。"],
   ["UndergroundInjectionPump__name", "注水泵"],
   ["UndergroundInjectionPump__desc", "向地下注水，随时间补充其下方的矿藏：地热储层或地下水含水层。请建在它要维持的矿藏范围内。"],
   ["OilInjectionPump__name", "原油注入泵"],

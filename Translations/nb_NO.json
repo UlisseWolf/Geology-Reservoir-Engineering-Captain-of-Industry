@@ -19,7 +19,7 @@
   ["NaturalGasExtractionResearch__name", "Naturgassutvinning"],
   ["NaturalGasStorageResearch__name", "Underjordisk gasslagring"],
   ["NaturalGasInjectionPump__name", "Injeksjonspumpe for naturgass"],
-  ["NaturalGasInjectionPump__desc", "Injiserer en væske i en naturgassforekomst. To oppskrifter: allerede behandlet drivstoffgass til underjordisk lagring, eller lavtrykksdamp (produsert av den geotermiske brønnen med middels entalpi) til termisk økt utvinning. Uttømt damp godtas ikke. Virker bare på en naturgassforekomst: bygg den innenfor rekkevidden til forekomsten den skal støtte."],
+  ["NaturalGasInjectionPump__desc", "Injiserer gass eller damp i en naturgassforekomst. To oppskrifter: allerede behandlet drivstoffgass til underjordisk lagring, eller lavtrykksdamp (produsert av den geotermiske brønnen med middels entalpi) til termisk økt utvinning. Uttømt damp godtas ikke. Virker bare på en naturgassforekomst: bygg den innenfor rekkevidden til forekomsten den skal støtte."],
   ["UndergroundInjectionPump__name", "Injeksjonspumpe for vann"],
   ["UndergroundInjectionPump__desc", "Injiserer vann under bakken og fyller over tid opp forekomsten under seg: et geotermisk reservoar eller et grunnvannsmagasin. Bygg den innenfor rekkevidden til forekomsten den skal støtte."],
   ["OilInjectionPump__name", "Injeksjonspumpe for olje"],

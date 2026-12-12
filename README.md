@@ -164,9 +164,14 @@ All 22 languages of the game. See [Localization](#localization) below.
 
 Corrections from native speakers are welcome: edit `Translations/<language>.json`.
 
+**Polish:** the game translates Fuel gas as "Gaz ziemny", the usual Polish name of natural gas,
+and Community Products 0.1.6 uses the same name for its Natural gas. This mod calls the deposit
+"Surowy gaz ziemny" (raw natural gas) to tell them apart; the product name itself can only be
+changed in Community Products.
+
 ## How this mod uses Harmony
 
-Four independent uses:
+Five independent uses:
 
 1. **Toolbar category reassignment** (reflection only, no method patch) — the vanilla Groundwater
    Pump, Oil Pump, and Diesel Generator (both tiers) are moved into this mod's own subcategories.
@@ -182,6 +187,9 @@ Four independent uses:
    live, already-deserialized resource manager once per session and adds any missing Natural Gas
    deposits directly. This is the most invasive mechanism in the mod: **back up your save before
    loading it with this version installed.**
+5. **Translated well reserve texts** (reflection only) — `WellPumpProto.ReserveDescription` is a
+   read-only string set at registration, before the game merges mod translations, so the four
+   wells' texts are set again once translations are available.
 
 Because these reach into internal implementation details rather than documented APIs, they're
 more likely than the rest of the mod to break on a game update.

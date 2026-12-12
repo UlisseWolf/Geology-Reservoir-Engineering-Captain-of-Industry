@@ -19,7 +19,7 @@
   ["NaturalGasExtractionResearch__name", "Földgáz-kitermelés"],
   ["NaturalGasStorageResearch__name", "Föld alatti gáztárolás"],
   ["NaturalGasInjectionPump__name", "Földgáz-besajtoló szivattyú"],
-  ["NaturalGasInjectionPump__desc", "Folyadékot sajtol egy földgázlelőhelybe. Két recept: már kezelt tüzelő gáz föld alatti tárolásra, vagy gőz (A), amelyet a közepes entalpiájú geotermikus kút termel, termikus fokozott kitermelésre. Elhasznált gőzt nem fogad el. Csak földgázlelőhelyen működik: a támogatandó lelőhely hatótávolságán belül építsd meg."],
+  ["NaturalGasInjectionPump__desc", "Gázt vagy gőzt sajtol egy földgázlelőhelybe. Két recept: már kezelt tüzelő gáz föld alatti tárolásra, vagy gőz (A), amelyet a közepes entalpiájú geotermikus kút termel, termikus fokozott kitermelésre. Elhasznált gőzt nem fogad el. Csak földgázlelőhelyen működik: a támogatandó lelőhely hatótávolságán belül építsd meg."],
   ["UndergroundInjectionPump__name", "Vízbesajtoló szivattyú"],
   ["UndergroundInjectionPump__desc", "Vizet sajtol a föld alá, és idővel feltölti az alatta lévő lelőhelyet: geotermikus tározót vagy talajvízréteget. A támogatandó lelőhely hatótávolságán belül építsd meg."],
   ["OilInjectionPump__name", "Olajbesajtoló szivattyú"],

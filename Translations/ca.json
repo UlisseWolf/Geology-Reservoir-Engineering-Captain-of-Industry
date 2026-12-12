@@ -39,7 +39,7 @@
   ["NaturalGasGenerator__name", "Generador de gas natural"],
   ["NaturalGasGenerator__desc", "Crema gas natural brut per produir electricitat, sense tractar-lo abans per convertir-lo en gas combustible."],
   ["GeothermalHighEnthalpy__name", "Reservori geotèrmic (alta entalpia)"],
-  ["GeothermalHighEnthalpy__desc", "Un reservori geotèrmic calent, prou per convertir-se directament en vapor a alta pressió quan s'explota."],
+  ["GeothermalHighEnthalpy__desc", "Un reservori geotèrmic prou calent per convertir-se directament en vapor a alta pressió quan s'explota."],
   ["GeothermalMediumEnthalpy__name", "Reservori geotèrmic (entalpia mitjana)"],
   ["GeothermalMediumEnthalpy__desc", "Un reservori geotèrmic moderadament calent, que dona vapor a pressió més baixa quan s'explota."],
   ["GeothermalLowEnthalpy__name", "Reservori geotèrmic (baixa entalpia)"],

@@ -13,7 +13,7 @@
   ["HydraulicFracturingResearch__name", "水圧破砕"],
   ["oilWellsCategory__name", "油井"],
   ["NaturalGasDeposit__name", "天然ガス"],
-  ["NaturalGasDeposit__desc", "地下の天然ガス鉱床。原油と一緒に見つかることが多い。"],
+  ["NaturalGasDeposit__desc", "地下の天然ガス鉱床。原油と一緒に見つかることが多いです。"],
   ["NaturalGasWell__name", "天然ガス井"],
   ["NaturalGasWell__desc", "単独の鉱床からも、原油鉱床に付随する鉱床からも、未処理の天然ガスを採取します。同じ鉱床で石油揚油機の隣に建てれば、両方を同時に採取できます。"],
   ["NaturalGasExtractionResearch__name", "天然ガス採取"],

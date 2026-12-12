@@ -19,7 +19,7 @@
   ["NaturalGasExtractionResearch__name", "Naturgasutvinning"],
   ["NaturalGasStorageResearch__name", "Underjordisk gaslagring"],
   ["NaturalGasInjectionPump__name", "Injektionspump för naturgas"],
-  ["NaturalGasInjectionPump__desc", "Injicerar en vätska i en naturgasfyndighet. Två recept: redan behandlad bränngas för underjordisk lagring, eller lågtrycksånga (som produceras av den geotermiska brunnen med medelhög entalpi) för termiskt förbättrad utvinning. Utarmad ånga tas inte emot. Fungerar bara på en naturgasfyndighet: bygg den inom räckhåll för fyndigheten den ska stödja."],
+  ["NaturalGasInjectionPump__desc", "Injicerar gas eller ånga i en naturgasfyndighet. Två recept: redan behandlad bränngas för underjordisk lagring, eller lågtrycksånga (som produceras av den geotermiska brunnen med medelhög entalpi) för termiskt förbättrad utvinning. Utarmad ånga tas inte emot. Fungerar bara på en naturgasfyndighet: bygg den inom räckhåll för fyndigheten den ska stödja."],
   ["UndergroundInjectionPump__name", "Injektionspump för vatten"],
   ["UndergroundInjectionPump__desc", "Injicerar vatten under jord och fyller med tiden på fyndigheten under sig: en geotermisk reservoar eller en grundvattenakvifer. Bygg den inom räckhåll för fyndigheten den ska stödja."],
   ["OilInjectionPump__name", "Injektionspump för olja"],

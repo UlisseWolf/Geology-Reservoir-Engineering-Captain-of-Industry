@@ -8,7 +8,6 @@ using Mafi.Core.Factory.WellPumps;
 using Mafi.Core.Mods;
 using Mafi.Core.Products;
 using Mafi.Core.Prototypes;
-using Mafi.Localization;
 using GeologyReservoirEngineering.Runtime;
 
 namespace GeologyReservoirEngineering.Data;
@@ -48,37 +47,13 @@ namespace GeologyReservoirEngineering.Data;
 /// </summary>
 internal class MachinesData : IModData {
 
-    // Reserve-panel texts of the wells. WellPumpProto.ReserveDescription is a plain string that
-    // the game shows as is, so it is translated here, at registration, the way the vanilla
-    // wells do it (Mafi.Base passes Loc.Str("GroundReserveTooltip__Oil", ...).TranslatedString).
-    // Mod translations are registered when the mod is loaded (ModsLoader.GetOrLoadMod), before
-    // its prototypes, so the translated text is already available here. Up to 1.6.0 these
-    // texts were plain English in every language.
-    private static readonly LocStr s_highEnthalpyReserve = Loc.Str(
-        "GeologyReservoirEngineering.GeothermalWellHighEnthalpyReserve",
-        "Shows the overall status of the high enthalpy geothermal reservoir. Left un-recharged, it will slowly deplete; an injection pump built nearby will recharge it over time.",
-        "Reserve panel of the high enthalpy geothermal well");
-
-    private static readonly LocStr s_mediumEnthalpyReserve = Loc.Str(
-        "GeologyReservoirEngineering.GeothermalWellMediumEnthalpyReserve",
-        "Shows the overall status of the medium enthalpy geothermal reservoir. Left un-recharged, it will slowly deplete; an injection pump built nearby will recharge it over time.",
-        "Reserve panel of the medium enthalpy geothermal well");
-
-    private static readonly LocStr s_lowEnthalpyReserve = Loc.Str(
-        "GeologyReservoirEngineering.GeothermalWellLowEnthalpyReserve",
-        "Shows the overall status of the low enthalpy geothermal reservoir. Left un-recharged, it will slowly deplete; an injection pump built nearby will recharge it over time.",
-        "Reserve panel of the low enthalpy geothermal well");
-
-    private static readonly LocStr s_naturalGasReserve = Loc.Str(
-        "GeologyReservoirEngineering.NaturalGasWellReserve",
-        "Shows the overall status of the natural gas deposit.",
-        "Reserve panel of the natural gas well");
+    // The wells' reserve-panel texts: see WellReserveTexts for why they are set again later.
 
     public void RegisterData(ProtoRegistrator registrator) {
         registerWell(
             registrator,
             name: "Geothermal well (high enthalpy)",
-            resourceDescription: s_highEnthalpyReserve.TranslatedString,
+            resourceDescription: WellReserveTexts.HighEnthalpy.TranslatedString,
             machineId: ModIds.Machines.WellHighEnthalpy,
             minedResource: ModIds.VirtualResources.GeothermalHighEnthalpy,
             electricityKw: 220,
@@ -91,7 +66,7 @@ internal class MachinesData : IModData {
         registerWell(
             registrator,
             name: "Geothermal well (medium enthalpy)",
-            resourceDescription: s_mediumEnthalpyReserve.TranslatedString,
+            resourceDescription: WellReserveTexts.MediumEnthalpy.TranslatedString,
             machineId: ModIds.Machines.WellMediumEnthalpy,
             minedResource: ModIds.VirtualResources.GeothermalMediumEnthalpy,
             electricityKw: 160,
@@ -104,7 +79,7 @@ internal class MachinesData : IModData {
         registerWell(
             registrator,
             name: "Geothermal well (low enthalpy)",
-            resourceDescription: s_lowEnthalpyReserve.TranslatedString,
+            resourceDescription: WellReserveTexts.LowEnthalpy.TranslatedString,
             machineId: ModIds.Machines.WellLowEnthalpy,
             minedResource: ModIds.VirtualResources.GeothermalLowEnthalpy,
             electricityKw: 110,
@@ -476,7 +451,7 @@ internal class MachinesData : IModData {
         WellPumpProto well = registrator.WellPumpProtoBuilder
             .Start(
                 "Natural gas well",
-                s_naturalGasReserve.TranslatedString,
+                WellReserveTexts.NaturalGas.TranslatedString,
                 ModIds.Machines.NaturalGasWell)
             .Description("Extracts raw natural gas from an underground deposit, whether standalone or associated with a crude oil deposit. Can be built alongside an Oil Pump on the same deposit to extract both simultaneously.")
             .SetLayout(

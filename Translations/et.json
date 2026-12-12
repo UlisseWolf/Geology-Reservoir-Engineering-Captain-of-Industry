@@ -19,7 +19,7 @@
   ["NaturalGasExtractionResearch__name", "Maagaasi tootmine"],
   ["NaturalGasStorageResearch__name", "Maa-alune gaasihoidla"],
   ["NaturalGasInjectionPump__name", "Maagaasi sissepumpamise pump"],
-  ["NaturalGasInjectionPump__desc", "Pumpab vedelikku maagaasimaardlasse. Kaks retsepti: juba töödeldud kütusegaas maa-aluseks hoiustamiseks või aur (madalsurve), mida toodab keskmise entalpiaga geotermaalpuurauk, termiliseks tõhustatud tootmiseks. Survevaba auru ei võeta vastu. Töötab ainult maagaasimaardlal: ehita see toetatava maardla ulatusse."],
+  ["NaturalGasInjectionPump__desc", "Pumpab gaasi või auru maagaasimaardlasse. Kaks retsepti: juba töödeldud kütusegaas maa-aluseks hoiustamiseks või aur (madalsurve), mida toodab keskmise entalpiaga geotermaalpuurauk, termiliseks tõhustatud tootmiseks. Auru (puuduv rõhk) ei võeta vastu. Töötab ainult maagaasimaardlal: ehita see toetatava maardla ulatusse."],
   ["UndergroundInjectionPump__name", "Vee sissepumpamise pump"],
   ["UndergroundInjectionPump__desc", "Pumpab vett maa alla ja täiendab aja jooksul selle all olevat maardlat: geotermaalreservuaari või põhjaveekihti. Ehita see toetatava maardla ulatusse."],
   ["OilInjectionPump__name", "Nafta sissepumpamise pump"],

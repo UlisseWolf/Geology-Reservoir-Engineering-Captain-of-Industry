@@ -19,7 +19,7 @@
   ["NaturalGasExtractionResearch__name", "Aardgaswinning"],
   ["NaturalGasStorageResearch__name", "Ondergrondse gasopslag"],
   ["NaturalGasInjectionPump__name", "Aardgasinjectiepomp"],
-  ["NaturalGasInjectionPump__desc", "Injecteert een vloeistof in een aardgasvoorraad. Twee recepten: al behandeld brandstofgas voor ondergrondse opslag, of stoom (lagedruk), gemaakt door de geothermische put met gemiddelde enthalpie, voor thermisch verbeterde winning. Stoom (verzwakt) wordt niet geaccepteerd. Werkt alleen op een aardgasvoorraad: bouw hem binnen bereik van de voorraad die hij moet ondersteunen."],
+  ["NaturalGasInjectionPump__desc", "Injecteert gas of stoom in een aardgasvoorraad. Twee recepten: al behandeld brandstofgas voor ondergrondse opslag, of stoom (lagedruk), gemaakt door de geothermische put met gemiddelde enthalpie, voor thermisch verbeterde winning. Stoom (verzwakt) wordt niet geaccepteerd. Werkt alleen op een aardgasvoorraad: bouw hem binnen bereik van de voorraad die hij moet ondersteunen."],
   ["UndergroundInjectionPump__name", "Waterinjectiepomp"],
   ["UndergroundInjectionPump__desc", "Injecteert water in de grond en vult na verloop van tijd de voorraad eronder aan: een geothermisch reservoir of een grondwaterlaag. Bouw hem binnen bereik van de voorraad die hij moet ondersteunen."],
   ["OilInjectionPump__name", "Olie-injectiepomp"],
