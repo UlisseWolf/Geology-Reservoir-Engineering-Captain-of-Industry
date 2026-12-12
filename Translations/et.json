@@ -74,5 +74,6 @@
   ["GeologyReservoirEngineering.DurationMonths", "~{0} kuud"],
   ["GeologyReservoirEngineering.DurationYears", "~{0} aastat"],
   ["GeologyReservoirEngineering.ListMore", "ja veel {0}"],
-  ["GeologyReservoirEngineering.DepositDepleted", "Ammendunud"]
+  ["GeologyReservoirEngineering.DepositDepleted", "Ammendunud"],
+  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "Vihm täidab ka põhjavett; seda siin ei arvestata."]
 ]

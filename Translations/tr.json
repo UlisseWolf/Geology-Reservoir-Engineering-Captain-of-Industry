@@ -74,5 +74,6 @@
   ["GeologyReservoirEngineering.DurationMonths", "~{0} ay"],
   ["GeologyReservoirEngineering.DurationYears", "~{0} yıl"],
   ["GeologyReservoirEngineering.ListMore", "ve {0} tane daha"],
-  ["GeologyReservoirEngineering.DepositDepleted", "Tükendi"]
+  ["GeologyReservoirEngineering.DepositDepleted", "Tükendi"],
+  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "Yağmur da yeraltı suyunu doldurur; burada hesaba katılmaz."]
 ]

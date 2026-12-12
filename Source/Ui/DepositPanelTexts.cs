@@ -24,11 +24,11 @@ internal static class DepositPanelTexts {
 
     public static readonly LocStr DepositBalance = Loc.Str(
         "GeologyReservoirEngineering.PanelDepositBalance", "Deposit balance",
-        "Title of the natural gas well panel with what goes in and out of its deposit");
+        "Title of the well panel with what goes in and out of its deposit");
 
     public static readonly LocStr RechargedBy = Loc.Str(
         "GeologyReservoirEngineering.PanelRechargedBy", "Recharged by",
-        "Title of the natural gas well panel listing the injection pumps that recharge its deposit");
+        "Title of the well panel listing the injection pumps that recharge its deposit");
 
     public static readonly LocStr ExtractedByWells = Loc.Str(
         "GeologyReservoirEngineering.DepositExtractedByWells", "Extracted by wells",
@@ -77,6 +77,10 @@ internal static class DepositPanelTexts {
     public static readonly LocStr Depleted = Loc.Str(
         "GeologyReservoirEngineering.DepositDepleted", "Depleted",
         "Estimated depletion when the deposit is already empty");
+
+    public static readonly LocStr RainNotCounted = Loc.Str(
+        "GeologyReservoirEngineering.GroundwaterRainNotCounted", "Rain also refills groundwater; it is not counted here.",
+        "Note under the balance of a groundwater deposit: the game refills it when it rains, which the panel does not include");
 
     public static readonly LocStr None = Loc.Str(
         "GeologyReservoirEngineering.ListNone", "None",

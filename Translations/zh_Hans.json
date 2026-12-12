@@ -74,5 +74,6 @@
   ["GeologyReservoirEngineering.DurationMonths", "约 {0} 个月"],
   ["GeologyReservoirEngineering.DurationYears", "约 {0} 年"],
   ["GeologyReservoirEngineering.ListMore", "还有 {0} 个"],
-  ["GeologyReservoirEngineering.DepositDepleted", "已枯竭"]
+  ["GeologyReservoirEngineering.DepositDepleted", "已枯竭"],
+  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "降雨也会补充地下水；此处未计入。"]
 ]

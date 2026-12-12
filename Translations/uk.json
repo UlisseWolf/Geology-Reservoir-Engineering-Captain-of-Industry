@@ -74,5 +74,6 @@
   ["GeologyReservoirEngineering.DurationMonths", "~{0} міс."],
   ["GeologyReservoirEngineering.DurationYears", "~{0} р."],
   ["GeologyReservoirEngineering.ListMore", "і ще {0}"],
-  ["GeologyReservoirEngineering.DepositDepleted", "Виснажене"]
+  ["GeologyReservoirEngineering.DepositDepleted", "Виснажене"],
+  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "Дощ теж поповнює ґрунтові води; тут це не враховано."]
 ]

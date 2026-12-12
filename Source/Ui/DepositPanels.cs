@@ -22,8 +22,9 @@ namespace GeologyReservoirEngineering.Ui;
 /// <list type="bullet">
 /// <item>on an injection pump, <b>Deposit recharge</b> and <b>Wells on this deposit</b>
 /// (<see cref="PumpPanels"/>);</item>
-/// <item>on the natural gas well, <b>Deposit balance</b> and <b>Recharged by</b>
-/// (<see cref="WellPanels"/>).</item>
+/// <item>on a well extracting from a deposit that injection pumps can recharge (the mod's natural
+/// gas and geothermal wells, the game's oil pump and groundwater pump), <b>Deposit balance</b> and
+/// <b>Recharged by</b> (<see cref="WellPanels"/>).</item>
 /// </list>
 ///
 /// The game opens every machine, wells and this mod's pumps included, in one window class,
@@ -203,7 +204,7 @@ internal sealed class PanelState {
 
     public bool ShowsPump => !DepositPanels.Failed && entity is InjectionPump;
 
-    public bool ShowsNaturalGasWell => !DepositPanels.Failed && entity is WellPump well && well.Prototype.Id == ModIds.Machines.NaturalGasWell;
+    public bool ShowsWell => !DepositPanels.Failed && entity is WellPump;
 
     private void refreshIfStale() {
         Machine? current = entity;

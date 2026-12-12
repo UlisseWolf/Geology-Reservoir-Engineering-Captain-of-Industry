@@ -8,7 +8,9 @@ using Mafi.Unity.UiToolkit.Library;
 namespace GeologyReservoirEngineering.Ui;
 
 /// <summary>
-/// The two panels of the natural gas well: <b>Deposit balance</b> and <b>Recharged by</b>.
+/// The two panels of a well whose deposit injection pumps can recharge: <b>Deposit balance</b>
+/// and <b>Recharged by</b>. They show on the mod's natural gas and geothermal wells and on the
+/// game's oil pump and groundwater pump, and stay hidden on any other well.
 /// See <see cref="DepositPanels"/> for how they are added to the game's window.
 /// </summary>
 internal static class WellPanels {
@@ -20,15 +22,17 @@ internal static class WellPanels {
         balance.Add(DepositPanels.LabelAndValue(DepositPanelTexts.NetBalance, () => state.Well.Net, () => state.Well.NetState));
         balance.Add(DepositPanels.LabelAndValue(DepositPanelTexts.EstimatedDepletion, () => state.Well.Depletion, () => DisplayState.Neutral));
         balance.Add(DepositPanels.LabelAndValue(DepositPanelTexts.OtherWells, () => state.Well.OtherWells, () => DisplayState.Neutral));
+        balance.Add(new Label(DepositPanelTexts.RainNotCounted).TinyFontSize()
+            .ObserveVisible(inspector.MainBody, () => state.Well.IsGroundwater));
 
         inspector.AddPanelWithHeader(balance)
             .Title(DepositPanelTexts.DepositBalance)
-            .ObserveVisible(inspector.MainBody, () => state.ShowsNaturalGasWell && state.Well.HasDeposit);
+            .ObserveVisible(inspector.MainBody, () => state.ShowsWell && state.Well.HasRechargeableDeposit);
 
         var pumps = DepositPanels.EntityList(inspector, () => state.Well.Pumps, withRate: false);
         pumps.Add(new Label(DepositPanelTexts.MaximumPerDeposit).TinyFontSize());
         inspector.AddPanelWithHeader(pumps)
             .Title(DepositPanelTexts.RechargedBy)
-            .ObserveVisible(inspector.MainBody, () => state.ShowsNaturalGasWell && state.Well.HasDeposit);
+            .ObserveVisible(inspector.MainBody, () => state.ShowsWell && state.Well.HasRechargeableDeposit);
     }
 }

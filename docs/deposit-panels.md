@@ -27,7 +27,13 @@ working* and its extraction per month, then "and N more", or *None*. On the
 water injection pump, standing on several deposits, it lists the wells of all
 of them.
 
-## Natural gas well
+## Wells on a rechargeable deposit
+
+These panels show on every well whose deposit injection pumps can recharge: the
+mod's natural gas well and three geothermal wells, and the game's oil pump and
+groundwater pump. On any other well they stay hidden. The game also refills
+groundwater when it rains; the balance does not include rain, and a note under
+it says so on groundwater deposits (on the pump's panel too).
 
 **Deposit balance**:
 
@@ -42,8 +48,6 @@ of them.
 **Recharged by**: up to six injection pumps on the deposit with their status,
 then "and N more", or *None*, and the note that the maximum is per deposit.
 
-The panels appear only on the natural gas well, as asked. The same code can
-serve the other wells.
 
 ## How the numbers are computed
 

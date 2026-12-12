@@ -74,5 +74,6 @@
   ["GeologyReservoirEngineering.DurationMonths", "~{0} hónap"],
   ["GeologyReservoirEngineering.DurationYears", "~{0} év"],
   ["GeologyReservoirEngineering.ListMore", "és még {0}"],
-  ["GeologyReservoirEngineering.DepositDepleted", "Kimerült"]
+  ["GeologyReservoirEngineering.DepositDepleted", "Kimerült"],
+  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "Az eső is pótolja a talajvizet; ezt itt nem számoljuk."]
 ]

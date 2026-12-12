@@ -35,7 +35,7 @@ The numbers behind each feature, with where each value comes from, are in [docs/
 | Injection pump placement check and "Invalid placement" state | Not yet tested in game |
 | Maximum recharge shown in the reserve panel | Not yet tested in game |
 | All 22 game languages, translated well reserve texts | Not yet tested in game |
-| Deposit panels in the injection pump and natural gas well windows | Not yet tested in game |
+| Deposit panels in the injection pump and well windows | Not yet tested in game |
 
 
 ### Geothermal energy

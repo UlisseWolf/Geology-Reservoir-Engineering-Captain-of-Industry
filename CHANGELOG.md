@@ -33,8 +33,9 @@ sets the same version in `manifest.json`.
 
 - New panels in the machine window, after the game's own panels. An injection pump
   shows each deposit under it (status, maximum recharge, what its wells take
-  out, net balance) and the wells on that deposit. The natural gas well shows
-  its deposit's balance (extraction, recharge, net balance, estimated
+  out, net balance) and the wells on that deposit. A well on a deposit that
+  injection pumps can recharge (natural gas, geothermal, and the game's oil
+  and groundwater pumps) shows its deposit's balance (extraction, recharge, net balance, estimated
   depletion, other wells) and the injection pumps that recharge it. Nothing is
   added to saves.
 - All 22 languages of the game: 16 new machine-translated languages, and the

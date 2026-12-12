@@ -74,5 +74,6 @@
   ["GeologyReservoirEngineering.DurationMonths", "~{0} maanden"],
   ["GeologyReservoirEngineering.DurationYears", "~{0} jaar"],
   ["GeologyReservoirEngineering.ListMore", "en nog {0}"],
-  ["GeologyReservoirEngineering.DepositDepleted", "Uitgeput"]
+  ["GeologyReservoirEngineering.DepositDepleted", "Uitgeput"],
+  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "Regen vult het grondwater ook aan; dat is hier niet meegeteld."]
 ]

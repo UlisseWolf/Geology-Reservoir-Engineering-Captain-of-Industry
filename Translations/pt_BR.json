@@ -74,5 +74,6 @@
   ["GeologyReservoirEngineering.DurationMonths", "~{0} meses"],
   ["GeologyReservoirEngineering.DurationYears", "~{0} anos"],
   ["GeologyReservoirEngineering.ListMore", "e mais {0}"],
-  ["GeologyReservoirEngineering.DepositDepleted", "Esgotada"]
+  ["GeologyReservoirEngineering.DepositDepleted", "Esgotada"],
+  ["GeologyReservoirEngineering.GroundwaterRainNotCounted", "A chuva também recarrega a água subterrânea; isso não é contado aqui."]
 ]

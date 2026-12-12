@@ -23,6 +23,8 @@ internal static class PumpPanels {
         deposits.Add(new Label(DepositPanelTexts.NoDeposit)
             .ObserveVisible(inspector.MainBody, () => state.Pump.Deposits.Count == 0));
         deposits.Add(new Label(DepositPanelTexts.MaximumPerDeposit).TinyFontSize());
+        deposits.Add(new Label(DepositPanelTexts.RainNotCounted).TinyFontSize()
+            .ObserveVisible(inspector.MainBody, () => state.Pump.HasGroundwater));
 
         inspector.AddPanelWithHeader(deposits)
             .Title(DepositPanelTexts.DepositRecharge)

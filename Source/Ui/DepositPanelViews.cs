@@ -51,6 +51,9 @@ internal static class DepositStatus {
 
     public static bool IsWorking(Machine machine) => machine.CurrentState == Machine.State.Working;
 
+    /// <summary>The game also refills groundwater when it rains, which the balance does not include.</summary>
+    public static bool IsGroundwater(IVirtualTerrainResource deposit) => deposit.Product.Id == Mafi.Core.IdsCore.Products.Groundwater;
+
     public static DisplayState Signed(double perMonth) =>
         perMonth < 0 ? DisplayState.Warning : perMonth > 0 ? DisplayState.Positive : DisplayState.Neutral;
 }
@@ -58,6 +61,7 @@ internal static class DepositStatus {
 /// <summary>What the injection pump's panels show.</summary>
 internal sealed class PumpView {
     public static readonly PumpView Empty = new();
+    public bool HasGroundwater;
     public readonly List<DepositRow> Deposits = new();
     public readonly List<EntityRow> Wells = new();
 
@@ -65,6 +69,7 @@ internal sealed class PumpView {
         var view = new PumpView();
         foreach (IVirtualTerrainResource deposit in pump.FindAllRechargeableResources()) {
             List<WellPump> wells = survey.WellsOn(deposit);
+            view.HasGroundwater |= DepositStatus.IsGroundwater(deposit);
             view.Deposits.Add(depositRow(pump, deposit, wells, survey));
             foreach (WellPump well in wells) {
                 view.Wells.Add(wellRow(well));
@@ -102,10 +107,11 @@ internal sealed class PumpView {
     }
 }
 
-/// <summary>What the natural gas well's panels show.</summary>
+/// <summary>What a well's panels show; empty unless its deposit can be recharged.</summary>
 internal sealed class WellView {
     public static readonly WellView Empty = new();
-    public bool HasDeposit;
+    public bool HasRechargeableDeposit;
+    public bool IsGroundwater;
     public LocStrFormatted Extraction = LocStrFormatted.Empty;
     public LocStrFormatted Recharge = LocStrFormatted.Empty;
     public LocStrFormatted Net = LocStrFormatted.Empty;
@@ -116,13 +122,14 @@ internal sealed class WellView {
 
     public static WellView Of(WellPump well, DepositSurvey survey) {
         IVirtualTerrainResource? deposit = survey.DepositOf(well);
-        if (deposit == null) {
+        if (deposit == null || !GeologyRegenManager.TierOf(deposit.Product.Id).HasValue) {
             return Empty;
         }
         List<WellPump> wells = survey.WellsOn(deposit);
         DepositBalanceResult balance = survey.BalanceOf(deposit, wells);
         var view = new WellView {
-            HasDeposit = true,
+            HasRechargeableDeposit = true,
+            IsGroundwater = DepositStatus.IsGroundwater(deposit),
             Extraction = DepositPanelTexts.PerMonth(-DepositSurvey.ExtractionPerMonth(wells)),
             Recharge = DepositPanelTexts.PerMonth(balance.EffectiveRechargePerMonth),
             Net = DepositPanelTexts.PerMonth(balance.NetPerMonth),
