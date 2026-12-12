@@ -65,6 +65,11 @@ sets the same version in `manifest.json`.
   developers, so the game plays the model's own Animator instead. Existing
   saves load unchanged: the game rebuilds animations from the prototype when
   loading.
+- The toolbar showed the game's "Coming soon" picture instead of an icon for
+  the geothermal wells, the natural gas well, the three injection pumps and
+  the two gas generators. The game looks up a mod building's generated icon in
+  a folder that does not exist for mods; they now use the icon of the vanilla
+  building whose model they reuse (Groundwater pump, Diesel generator II).
 - The Gas generator and the Natural gas generator now play the Diesel
   generator II's animation while working. They used semi-instanced rendering,
   whose animations need data baked by the game's developers, so they stood

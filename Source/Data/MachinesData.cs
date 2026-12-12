@@ -141,6 +141,7 @@ internal class MachinesData : IModData {
         var gfx = new MachineProto.Gfx(
             "Assets/Base/Machines/Pump/LandWaterPump.prefab",
             categories,
+            customIconPath: VanillaIcons.Of(Ids.Machines.LandWaterPump),
             machineSoundPrefabPath: default,
             useSemiInstancedRendering: false,
             visualizedLayers: visualizedLayers);
@@ -234,6 +235,7 @@ internal class MachinesData : IModData {
         var gfx = new MachineProto.Gfx(
             "Assets/Base/Machines/Pump/LandWaterPump.prefab",
             categories,
+            customIconPath: VanillaIcons.Of(Ids.Machines.LandWaterPump),
             machineSoundPrefabPath: default,
             useSemiInstancedRendering: false,
             visualizedLayers: visualizedLayers);
@@ -347,6 +349,7 @@ internal class MachinesData : IModData {
         var gfx = new MachineProto.Gfx(
             "Assets/Base/Machines/Pump/LandWaterPump.prefab",
             categories,
+            customIconPath: VanillaIcons.Of(Ids.Machines.LandWaterPump),
             machineSoundPrefabPath: default,
             useSemiInstancedRendering: false,
             visualizedLayers: visualizedLayers);
@@ -443,6 +446,7 @@ internal class MachinesData : IModData {
                 "   [2][2][2]   ",
                 "   [2][2][2]   ")
             .SetPrefabPath("Assets/Base/Machines/Pump/LandWaterPump.prefab")
+            .SetCustomIconPath(VanillaIcons.Of(Ids.Machines.LandWaterPump))
             .SetAnimationParams(groundwaterPumpAnimation())
             .SetCost(EntityCostsTpl.Build.Product(steelCost, Ids.Products.Steel).Workers(workers))
             .SetElectricityConsumption(electricityKw.Kw())
@@ -482,6 +486,7 @@ internal class MachinesData : IModData {
                 "   [2][2][2]   ",
                 "   [2][2][2]   ")
             .SetPrefabPath("Assets/Base/Machines/Pump/LandWaterPump.prefab")
+            .SetCustomIconPath(VanillaIcons.Of(Ids.Machines.LandWaterPump))
             .SetAnimationParams(groundwaterPumpAnimation())
             .SetCost(EntityCostsTpl.Build.Product(200, Ids.Products.Steel).Workers(2))
             .SetElectricityConsumption(180.Kw())

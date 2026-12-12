@@ -40,6 +40,19 @@ own icon on the sign.
   the game draws product icons on dark backgrounds, and some, like steam, are
   nearly white. The sign's frame takes the paint colour.
 
+## Toolbar icons
+
+The game gives a building with no custom icon the generated icon
+`{root}/LayoutEntity/{id}.png`, and the root is "TODO" for any mod
+(`LayoutEntityProto.Gfx.Initialize` and `Proto.Gfx.GetGeneratedIconPathRoot`,
+IL of Mafi.Core 0.8.8), so the toolbar showed the "Coming soon" picture. The
+mod's buildings now use, by path, the generated icon of the vanilla building
+whose model they reuse (`Data/VanillaIcons`):
+`Assets/Unity/Generated/Icons/LayoutEntity/LandWaterPump.png` for the wells and
+injection pumps, `…/DieselGeneratorT2.png` for the generators (asset bundle
+`layoutentity_848f`). The icons keep the vanilla colours; the buildings in the
+world have the colours above.
+
 ## How it works
 
 1. When the game builds the model of one of these machines, it calls every

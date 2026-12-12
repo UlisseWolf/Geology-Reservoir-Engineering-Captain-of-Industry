@@ -86,7 +86,7 @@ internal class PowerGeneratorsData : IModData {
             // exists; entity sounds now come from the game's sound bindings).
             default,
             categories,
-            customIconPath: default,
+            customIconPath: VanillaIcons.Of(Ids.Machines.DieselGeneratorT2),
             useSemiInstancedRendering: false);
 
         db.Add(new ElectricityGeneratorFromProductProto(

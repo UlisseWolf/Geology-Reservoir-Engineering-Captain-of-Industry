@@ -39,6 +39,7 @@ The numbers behind each feature, with where each value comes from, are in [docs/
 | Rain refills the geothermal deposits | Not yet tested in game |
 | Machine colours and sign icons | Not yet tested in game |
 | Gas generators: animation and colour | Not yet tested in game |
+| Toolbar icons of the wells, injection pumps and gas generators | Not yet tested in game |
 
 
 ### Geothermal energy
@@ -279,6 +280,7 @@ Source/
     WorldMapData.cs                   Natural Gas Rig on the World Map
     MachinesData.cs                   Extraction wells and the three injection pumps
     PowerGeneratorsData.cs            Fuel Gas / Natural Gas electricity generators
+    VanillaIcons.cs                   Toolbar icons of the vanilla buildings whose models are reused
     ResearchData.cs                   Research tree nodes
   Runtime/
     GeologyRegenManager.cs            Connects the recharge logic to the game's pumps and deposits
