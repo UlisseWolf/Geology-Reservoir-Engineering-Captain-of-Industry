@@ -409,8 +409,8 @@ internal class MachinesData : IModData {
     /// Animator. A mod has no baked data there, so the machine would stay still and the log would
     /// report "Animation data not found". Without semi-instancing the game drives the prefab's
     /// Animator directly (<c>EntitiesAnimationsUpdater</c>, Mafi.Unity 0.8.8: <c>Animator.Play</c>
-    /// with the state name, speed from the machine's progress). The cost is one regular
-    /// GameObject per machine instead of instanced drawing, negligible for these buildings.
+    /// with the state name, speed from the machine's utilization). Each machine is then one
+    /// regular GameObject, as for the vanilla machines that are not semi-instanced.
     /// </summary>
     private static AnimationParams groundwaterPumpAnimation()
         => AnimationParams.Loop(speed: null, playBackwardsWhenFlipped: false, stateName: null);
