@@ -157,6 +157,20 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
             virtualResourceManager, resolver.Resolve<Mafi.Core.Prototypes.ProtosDb>());
 
         NaturalGasMapPatch.RetrofitExistingSave(virtualResourceManager);
+
+        // Before the game builds its interface, which asks for the buildings' icons.
+        try {
+            registerMachineIcons(resolver);
+        }
+        catch (Exception e) {
+            Log.Warning($"[Geology & Reservoir Engineering] Machine icons skipped: {e.GetType().Name}: {e.Message}");
+        }
+    }
+
+    /// <summary>Kept out of line so that a missing rendering type fails inside the caller's try.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void registerMachineIcons(DependencyResolver resolver) {
+        Visuals.MachineIcons.Register(resolver.Resolve<Mafi.Unity.AssetsDb>(), resolver.Resolve<Mafi.Core.Prototypes.ProtosDb>());
     }
 
     public void MigrateJsonConfig(VersionSlim savedVersion, Dict<string, object> savedValues) { }

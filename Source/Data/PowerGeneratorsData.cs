@@ -4,6 +4,7 @@ using Mafi.Base.Prototypes.Machines.PowerGenerators;
 using Mafi.Collections.ImmutableCollections;
 using Mafi.Core;
 using Mafi.Core.Entities;
+using Mafi.Core.Factory.Machines;
 using Mafi.Core.Entities.Animations;
 using Mafi.Core.Entities.Static.Layout;
 using Mafi.Core.Mods;
@@ -79,15 +80,16 @@ internal class PowerGeneratorsData : IModData {
 
         ImmutableArray<ToolbarEntryData> categories = registrator.GetCategoriesProtos(ModIds.ToolbarCategories.ElectricGenerators);
 
-        var gfx = new ElectricityGeneratorFromProductProto.Gfx(
-            "Assets/Base/Machines/PowerPlant/CombustionEngineT2.prefab",
-            ImmutableArray<ParticlesParams>.Empty,
-            // Sound prefab: obsolete since game 0.8.8 (CombustionEngine_Sound.prefab no longer
-            // exists; entity sounds now come from the game's sound bindings).
-            default,
-            categories,
-            customIconPath: VanillaIcons.Of(Ids.Machines.DieselGeneratorT2),
-            useSemiInstancedRendering: false);
+        // Each generator has its own icon (see Visuals/MachineIcons), so each needs its own Gfx.
+        ElectricityGeneratorFromProductProto.Gfx gfxWithIcon(MachineProto.ID id) => new(
+                "Assets/Base/Machines/PowerPlant/CombustionEngineT2.prefab",
+                ImmutableArray<ParticlesParams>.Empty,
+                // Sound prefab: obsolete since game 0.8.8 (CombustionEngine_Sound.prefab no longer
+                // exists; entity sounds now come from the game's sound bindings).
+                default,
+                categories,
+                customIconPath: ModIcons.Of(id),
+                useSemiInstancedRendering: false);
 
         db.Add(new ElectricityGeneratorFromProductProto(
             ModIds.Machines.GasGenerator,
@@ -106,7 +108,7 @@ internal class PowerGeneratorsData : IModData {
             20.Seconds(),
             DestroyReason.UsedAsFuel,
             ImmutableArray.Create<AnimationParams>(AnimationParams.Loop(150.Percent())),
-            gfx));
+            gfxWithIcon(ModIds.Machines.GasGenerator)));
 
         db.Add(new ElectricityGeneratorFromProductProto(
             ModIds.Machines.NaturalGasGenerator,
@@ -125,6 +127,6 @@ internal class PowerGeneratorsData : IModData {
             20.Seconds(),
             DestroyReason.UsedAsFuel,
             ImmutableArray.Create<AnimationParams>(AnimationParams.Loop(150.Percent())),
-            gfx));
+            gfxWithIcon(ModIds.Machines.NaturalGasGenerator)));
     }
 }

@@ -13,11 +13,10 @@ namespace GeologyReservoirEngineering.Data;
 /// shows the game's "Coming soon" picture instead. The game's developers generate those icons
 /// when they build the game; a mod cannot.
 ///
-/// This mod's buildings therefore use, by path, the generated icon of the vanilla building whose
-/// model they reuse. The icons are in the game's asset bundle <c>layoutentity_848f</c>; nothing is
-/// copied into this repository. The icon shows the vanilla colours, not the colours that
-/// <c>Visuals/MachinePainter</c> gives the buildings. The same icon is shown wherever the game
-/// shows the building: toolbar, research nodes that unlock it, blueprints and construction menus.
+/// <c>Visuals/MachineIcons</c> therefore starts from the generated icon of the vanilla building
+/// whose model a building of this mod reuses, read by the path given here, and repaints it in
+/// the building's colours (see <c>Data/ModIcons</c> for where the result goes). The icons are in
+/// the game's asset bundle <c>layoutentity_848f</c>; nothing is copied into this repository.
 ///
 /// The path is written out rather than read from the vanilla prototype
 /// (<c>Graphics.IconPath</c>) because the game sets a generated icon's path only in
@@ -25,9 +24,8 @@ namespace GeologyReservoirEngineering.Data;
 /// (<c>ProtosDb.LockAndInitializeProtos</c>); while this mod registers its own, the vanilla path is
 /// still empty.
 ///
-/// If a future game version moves the icons, the game falls back to the "Coming soon" picture
-/// without logging anything (<c>AssetsDb.GetSharedSprite</c> asks for the icon with errors
-/// suppressed).
+/// If a future game version moves the icons, <c>Visuals/MachineIcons</c> logs that the vanilla
+/// icon was not found, and the game shows its "Coming soon" picture.
 ///
 /// Confidence: probable (path format from the IL, files seen in the asset bundle). Not yet tested
 /// in game.

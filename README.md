@@ -280,7 +280,8 @@ Source/
     WorldMapData.cs                   Natural Gas Rig on the World Map
     MachinesData.cs                   Extraction wells and the three injection pumps
     PowerGeneratorsData.cs            Fuel Gas / Natural Gas electricity generators
-    VanillaIcons.cs                   Toolbar icons of the vanilla buildings whose models are reused
+    VanillaIcons.cs                   Paths of the vanilla icons the mod's icons start from
+    ModIcons.cs                       Icon paths of the mod's buildings that reuse a vanilla model
     ResearchData.cs                   Research tree nodes
   Runtime/
     GeologyRegenManager.cs            Connects the recharge logic to the game's pumps and deposits
@@ -293,7 +294,9 @@ Source/
     PumpPanels.cs, WellPanels.cs      The panels of the injection pumps and of the natural gas well
     DepositPanelTexts.cs              Their translatable texts
   Visuals/
+    MachineLooks.cs                   Which vanilla model and colour each repainted building has
     MachinePainter.cs                 Paint colour of the machines, sign icon of the pumps
+    MachineIcons.cs                   Icons of those buildings, repainted in their colours
     TexturePixels.cs                  Reads and writes texture pixels for it
   Logic/                              Game-independent rules (rates, ledger, pump status), tested
 tests/LogicTests/                     Tests for Source/Logic: `dotnet run --project tests/LogicTests`

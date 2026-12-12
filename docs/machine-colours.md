@@ -45,18 +45,27 @@ own icon on the sign.
 The game gives a building with no custom icon the generated icon
 `{root}/LayoutEntity/{id}.png`, and the root is "TODO" for any mod
 (`LayoutEntityProto.Gfx.Initialize` and `Proto.Gfx.GetGeneratedIconPathRoot`,
-IL of Mafi.Core 0.8.8), so the toolbar showed the "Coming soon" picture. The
-mod's buildings now use, by path, the generated icon of the vanilla building
-whose model they reuse (`Data/VanillaIcons`):
-`Assets/Unity/Generated/Icons/LayoutEntity/LandWaterPump.png` for the wells and
-injection pumps, `…/DieselGeneratorT2.png` for the generators (asset bundle
-`layoutentity_848f`). The same icon appears in the toolbar, on the research
-nodes that unlock the building, and in the blueprint and construction menus.
-The icons keep the vanilla colours, so the wells and the water injection pump
-share the Groundwater pump's icon and the generators the Diesel generator II's;
-the buildings in the world have the colours above. The path is written out
-because a vanilla building's generated icon path is only set after every mod
-has registered its prototypes (see `Data/VanillaIcons`).
+IL of Mafi.Core 0.8.8), so the toolbar showed the "Coming soon" picture.
+
+Each building now has its own icon in its own colours (`Visuals/MachineIcons`):
+
+1. Its prototype points to its own icon path,
+   `Assets/GeologyReservoirEngineering/Icons/<ID>.png` (`Data/ModIcons`), which
+   no asset bundle holds.
+2. In the mod's `Initialize`, which the game calls before it builds its
+   interface, the vanilla building's generated icon
+   (`Assets/Unity/Generated/Icons/LayoutEntity/LandWaterPump.png` or
+   `…/DieselGeneratorT2.png`, asset bundle `layoutentity_848f`) is read back,
+   its blue paint is repainted with the building's colour, and the result is
+   registered under the building's path with `AssetsDb.SetRuntimeOverride`.
+3. `AssetsDb.GetSharedSprite` checks those overrides first, so the toolbar, the
+   research nodes that unlock the building, the blueprints and the construction
+   menus show the repainted icon.
+
+The icons are made once per game run and kept, because the game caches the
+sprites it builds from them. If a building's colour is not found, its icon is
+the vanilla one; if the vanilla icon is missing, the game shows "Coming soon".
+Both are logged.
 
 ## How it works
 
@@ -103,6 +112,8 @@ animations from data baked in advance, which a mod cannot have.
 | Reference saturation and brightness, generator | 0.31 and 0.42 | Median of the paint pixels with a saturation of 0.15 or more (35,265 pixels) |
 | Sign field | x 193, y 167, 23 × 30 pixels from the bottom-left corner | Same texture: the white field inside the blue frame, scaled if the game loads the texture at another size |
 | Sign background | 12 % grey | Design: dark, like the game's own icon backgrounds |
+| Icon paint, pump | none up to 0.12, full from 0.22; reference 0.46 and 0.48 | Measured on the Groundwater pump's icon (`LandWaterPump.png`, 256 × 256): a lit render, more saturated than the texture; 6,165 paint pixels |
+| Icon paint, generator | none up to 0.12, full from 0.20; reference 0.33 and 0.36 | Measured on the Diesel generator II's icon: 3,515 paint pixels; the grey radiator reaches about 0.10 under the light, so lower thresholds colour it too |
 
 ## Game code it relies on
 
@@ -118,6 +129,8 @@ animations from data baked in advance, which a mod cannot have.
 | `LayoutEntityProto.Gfx.Initialize`, `Proto.Gfx.GetGeneratedIconPathRoot` | Generated icon path `{root}/LayoutEntity/{id}.png`, root "TODO" for a mod | Probable (IL) |
 | `customIconPath` of `MachineProto.Gfx` and `ElectricityGeneratorFromProductProto.Gfx`, `SetCustomIconPath` of the well builder (`IconIsCustom`) | The vanilla icon set by path; `Initialize` then keeps it | Probable (IL) |
 | `assets/unity/generated/icons/layoutentity/landwaterpump.png` and `dieselgeneratort2.png` (asset bundle `layoutentity_848f`) | The icons used | Read from the game's asset bundle |
+| `AssetsDb.SetRuntimeOverride`, `TryGetSharedAsset` (overrides first), `GetSharedSprite` (sprite cache by path) | The repainted icons, under the buildings' own paths | Probable (IL) |
+| `GameBuilder.initializeGame`: `InitializeModsOrThrow` before `InstantiateAllAndLock` | The icons are registered before the interface asks for them | Probable (IL) |
 | `IEntity.Prototype` | Which building a model belongs to (the generators are `LayoutEntity`, not `Machine`) | Public API |
 
 If the model has no material with that texture, or an icon is missing, the game

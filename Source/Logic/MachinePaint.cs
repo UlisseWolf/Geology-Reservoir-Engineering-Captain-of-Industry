@@ -272,6 +272,22 @@ internal readonly struct PaintProfile {
     /// </summary>
     public static readonly PaintProfile DieselGeneratorT2 = new(0.09, 0.22, 0.31, 0.42);
 
+    /// <summary>
+    /// The Groundwater Pump's toolbar icon (<c>LandWaterPump.png</c>, 256 × 256, asset bundle
+    /// layoutentity_848f, game 0.8.8): a lit render of the model, so its paint is more saturated
+    /// than the texture's. 6,165 paint pixels, median saturation 0.46 and brightness 0.48; in the
+    /// paint's hue range the grey metal reaches about 0.12 and the paint starts at about 0.20.
+    /// </summary>
+    public static readonly PaintProfile GroundwaterPumpIcon = new(0.12, 0.22, 0.46, 0.48);
+
+    /// <summary>
+    /// The Diesel Generator II's toolbar icon (<c>DieselGeneratorT2.png</c>, same bundle): 3,515
+    /// paint pixels, median saturation 0.33 and brightness 0.36. The grey radiator reaches about
+    /// 0.10 under the render's light, so lower thresholds colour it too; the engine block's worn
+    /// paint is repainted only where it is above 0.12, which looks worn like the model itself.
+    /// </summary>
+    public static readonly PaintProfile DieselGeneratorT2Icon = new(0.12, 0.20, 0.33, 0.36);
+
     /// <summary>Up to this saturation a pixel is grey metal, not paint.</summary>
     public readonly double SaturationMin;
 
