@@ -13,6 +13,7 @@ section 5: "every value is right and has a reason").
 | [natural-gas.md](natural-gas.md) | Natural gas deposits, well, recipes, storage, World Map rig, 1.5.x migration |
 | [power-and-ships.md](power-and-ships.md) | Gas generators and cargo ship fuels |
 | [deposit-panels.md](deposit-panels.md) | Deposit panels in the injection pump and well windows |
+| [machine-colours.md](machine-colours.md) | Paint colour and sign icon of the wells and injection pumps |
 | [research-tree.md](research-tree.md) | Research node positions and Procedural Research Tree |
 | [game-members.md](game-members.md) | Every Harmony patch and private member the mod reaches, with its confidence |
 

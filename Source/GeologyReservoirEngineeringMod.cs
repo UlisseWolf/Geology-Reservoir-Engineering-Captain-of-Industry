@@ -107,12 +107,29 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
         // Refuses to place an injection pump where it has nothing to recharge.
         depBuilder.RegisterDependency<InjectionPumpAdditionValidator>().AsAllInterfaces();
 
+        // Gives the mod's machines their own colour and sign icon (see Visuals/MachinePainter).
+        // The try catches a rendering type that a game update removed; it cannot catch a
+        // failure later, when the game builds its services.
+        try {
+            registerMachinePainter(depBuilder);
+        }
+        catch (Exception e) {
+            Log.Warning($"[Geology & Reservoir Engineering] Machine colours skipped: {e.GetType().Name}: {e.Message}");
+        }
+
         // Mod translations are merged only now, after every mod's RegisterPrototypes.
         WellReserveTexts.Apply(protosDb);
 
         if (gameWasLoaded) {
             LegacyNaturalGasMigration.BeginLoad(protosDb);
         }
+    }
+
+    /// <summary>Kept out of line so that a missing rendering type fails inside the caller's try.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void registerMachinePainter(DependencyResolverBuilder depBuilder) {
+        depBuilder.RegisterDependency<Visuals.MachinePainter>().AsAllInterfaces();
+        Log.Info("[Geology & Reservoir Engineering] Machine colours registered.");
     }
 
     public void EarlyInit(DependencyResolver resolver) { }
