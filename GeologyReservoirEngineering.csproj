@@ -23,7 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="Source\**\*" />
+    <Compile Include="Source\**\*.cs" />
   </ItemGroup>
 
   <ItemGroup>

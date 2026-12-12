@@ -1,0 +1,39 @@
+# Changelog
+
+Changes on `staging` that are not released yet are listed under *Unreleased*.
+The maintainer gives the section its version number and date at release and
+sets the same version in `manifest.json`.
+
+## Unreleased (1.6.0)
+
+### Changed
+
+- Natural Gas now comes from the [Community Products](https://github.com/Kayser1444/CoI_CommunityProducts)
+  library (`CommunityProducts.CP_NaturalGas`), a new required dependency
+  (`CommunityProducts >= 0.1.6`). Saves from 1.5.x are migrated when they load
+  with Community Products enabled. The mod no longer ships an asset bundle.
+- Injection pumps can only be built over a deposit they can recharge. A pump
+  that already stands where there is none shows "Invalid placement" and no
+  longer consumes its input.
+- The injection pump's reserve panel lists the maximum recharge per deposit and
+  explains that more pumps or recipes on the same deposit do not raise it.
+- Recharge totals are exact: 1600 instead of 1603 groundwater units and 360
+  instead of 358 oil or gas units per game year.
+
+### Fixed
+
+- An oil injection pump and a natural gas injection pump on the same site
+  competed for one recharge, so one of the two deposits was never recharged.
+
+### For contributors
+
+- `AGENTS.md` sets the rules for contributors and coding agents; pull requests
+  use `.github/pull_request_template.md` and are checked by the `Tests` and
+  `PR checks` workflows.
+- Game-independent rules live in `Source/Logic` and are tested in
+  `tests/LogicTests`.
+
+## 1.5.0 and earlier
+
+See the release notes in `manifest.json` (`description_long`) and the git
+history.
