@@ -16,6 +16,24 @@ Harmony — see [How this mod uses Harmony](#how-this-mod-uses-harmony).
 
 ## Features
 
+### Feature status
+
+| Feature | Status |
+|---|---|
+| Geothermal deposits and wells | Released in 1.5.0 |
+| Water injection pump (geothermal, groundwater) | Released in 1.5.0 |
+| Oil injection pump (EOR, fracturing, thermal EOR, acid) | Released in 1.5.0 |
+| Natural gas deposits, well, treatment, Flare, Boiler | Released in 1.5.0 |
+| Underground gas storage pump | Released in 1.5.0 |
+| Natural Gas Rig on the World Map | Released in 1.5.0 |
+| Fuel Gas and Natural Gas as cargo ship fuel | Released in 1.5.0 |
+| Fuel Gas and Natural Gas generators | Released in 1.5.0 |
+| Natural Gas from Community Products, 1.5.x save migration | Not yet tested in game |
+| Oil and gas recharge on the same site, exact recharge totals | Not yet tested in game |
+| Injection pump placement check and "Invalid placement" state | Not yet tested in game |
+| Maximum recharge shown in the reserve panel | Not yet tested in game |
+
+
 ### Geothermal energy
 
 Three deposit tiers — High, Medium, and Low enthalpy — each with a dedicated extraction well and
