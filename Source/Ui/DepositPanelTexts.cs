@@ -11,8 +11,8 @@ namespace GeologyReservoirEngineering.Ui;
 /// </summary>
 internal static class DepositPanelTexts {
 
-    /// <summary>The minus sign (U+2212), wider than a hyphen, as the game's own negative values.</summary>
-    private const string MINUS = "−";
+    /// <summary>The game writes negative values with an ASCII hyphen-minus (for example <c>Fix32.ToStringFractionReduced</c>).</summary>
+    private const string MINUS = "-";
 
     public static readonly LocStr DepositRecharge = Loc.Str(
         "GeologyReservoirEngineering.PanelDepositRecharge", "Deposit recharge",
@@ -84,14 +84,14 @@ internal static class DepositPanelTexts {
 
     private static readonly LocStr1 s_perMonth = Loc.Str1(
         "GeologyReservoirEngineering.PerMonth", "{0} / month",
-        "A rate per game month, {0} is a signed number such as +30 or −36");
+        "A rate per game month, {0} is a signed number such as +30 or -36");
 
     private static readonly LocStr1 s_months = Loc.Str1(
-        "GeologyReservoirEngineering.DurationMonths", "≈ {0} months",
+        "GeologyReservoirEngineering.DurationMonths", "~{0} months",
         "Estimated depletion in game months, {0} is a number");
 
     private static readonly LocStr1 s_years = Loc.Str1(
-        "GeologyReservoirEngineering.DurationYears", "≈ {0} years",
+        "GeologyReservoirEngineering.DurationYears", "~{0} years",
         "Estimated depletion in game years, {0} is a number");
 
     private static readonly LocStr1 s_more = Loc.Str1(
@@ -101,7 +101,7 @@ internal static class DepositPanelTexts {
     /// <summary>The note that the maximum is per deposit, shared with the pump's reserve panel.</summary>
     public static LocStr MaximumPerDeposit => InjectionPump.NotStackingNote;
 
-    /// <summary>"+30 / month", "−36 / month", "0 / month", rounded to whole units.</summary>
+    /// <summary>"+30 / month", "-36 / month", "0 / month", rounded to whole units.</summary>
     public static LocStrFormatted PerMonth(double value) {
         long rounded = (long)Math.Round(value, MidpointRounding.AwayFromZero);
         string number = rounded > 0 ? "+" + rounded : rounded < 0 ? MINUS + (-rounded) : "0";

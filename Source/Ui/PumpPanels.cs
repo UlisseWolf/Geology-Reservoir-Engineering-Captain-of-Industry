@@ -15,9 +15,9 @@ namespace GeologyReservoirEngineering.Ui;
 /// </summary>
 internal static class PumpPanels {
 
-    public static void Add(BaseInspector<Machine> inspector, DepositPanels.PanelState state) {
+    public static void Add(BaseInspector<Machine> inspector, PanelState state) {
         var deposits = new Column(4.pt());
-        for (int i = 0; i < DepositPanels.MaxDepositRows; i++) {
+        for (int i = 0; i < DepositPanels.MAX_DEPOSIT_ROWS; i++) {
             deposits.Add(depositBlock(inspector, state, i));
         }
         deposits.Add(new Label(DepositPanelTexts.NoDeposit)
@@ -34,9 +34,9 @@ internal static class PumpPanels {
     }
 
     /// <summary>One deposit: icon, name, status and maximum recharge; then extraction and net balance.</summary>
-    private static Column depositBlock(BaseInspector<Machine> inspector, DepositPanels.PanelState state, int index) {
-        DepositPanels.DepositRow? at() {
-            List<DepositPanels.DepositRow> list = state.Pump.Deposits;
+    private static Column depositBlock(BaseInspector<Machine> inspector, PanelState state, int index) {
+        DepositRow? at() {
+            List<DepositRow> list = state.Pump.Deposits;
             return index < list.Count ? list[index] : null;
         }
 
@@ -46,12 +46,13 @@ internal static class PumpPanels {
         header.Add(new Label(LocStrFormatted.Empty).ObserveValue(() => at()?.Name ?? LocStrFormatted.Empty).FontBold().FlexGrow(1));
         header.Add(new Display().ObserveValue(() => at()?.Status ?? LocStrFormatted.Empty)
             .ObserveState(() => at()?.StatusState ?? DisplayState.Neutral));
-        header.Add(new Display().ObserveValue(() => at()?.Recharge ?? LocStrFormatted.Empty).StatePositive());
+        header.Add(new Display().ObserveValue(() => at()?.Recharge ?? LocStrFormatted.Empty)
+            .ObserveState(() => at()?.RechargeState ?? DisplayState.Neutral));
 
         var block = new Column(2.pt());
         block.Add(header);
         block.Add(DepositPanels.LabelAndValue(DepositPanelTexts.ExtractedByWells,
-            () => at()?.Extraction ?? LocStrFormatted.Empty, () => DisplayState.Warning));
+            () => at()?.Extraction ?? LocStrFormatted.Empty, () => DisplayState.Neutral));
         block.Add(DepositPanels.LabelAndValue(DepositPanelTexts.NetBalance,
             () => at()?.Net ?? LocStrFormatted.Empty, () => at()?.NetState ?? DisplayState.Neutral));
         return block.ObserveVisible(inspector.MainBody, () => at() != null);

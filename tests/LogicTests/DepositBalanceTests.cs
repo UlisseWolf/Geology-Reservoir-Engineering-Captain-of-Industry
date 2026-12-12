@@ -78,7 +78,7 @@ internal static class DepositBalanceTests {
         Assert.Equal((23, false), DepositBalance.MonthsOrYears(23.4), "below two years");
         Assert.Equal((2, true), DepositBalance.MonthsOrYears(24), "two years");
         Assert.Equal((1912, true), DepositBalance.MonthsOrYears(22_945.3), "22945 months");
-        Assert.Equal((0, false), DepositBalance.MonthsOrYears(0.2), "less than a month");
+        Assert.Equal((1, false), DepositBalance.MonthsOrYears(0.2), "less than a month shows one");
     }
 
     private static void invalidInputs() {

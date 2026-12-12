@@ -71,7 +71,7 @@
   ["GeologyReservoirEngineering.ListNone", "Inga"],
   ["GeologyReservoirEngineering.PumpNoDeposit", "Det finns ingen fyndighet under denna pump som den kan fylla på."],
   ["GeologyReservoirEngineering.PerMonth", "{0} / månad"],
-  ["GeologyReservoirEngineering.DurationMonths", "≈ {0} månader"],
-  ["GeologyReservoirEngineering.DurationYears", "≈ {0} år"],
+  ["GeologyReservoirEngineering.DurationMonths", "~{0} månader"],
+  ["GeologyReservoirEngineering.DurationYears", "~{0} år"],
   ["GeologyReservoirEngineering.ListMore", "och {0} till"]
 ]

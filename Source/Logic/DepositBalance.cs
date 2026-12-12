@@ -54,11 +54,12 @@ public static class DepositBalance {
 
     /// <summary>
     /// A depletion estimate rounded down for display: whole months below
-    /// <see cref="MONTHS_SHOWN_BELOW"/>, whole years from there on.
+    /// <see cref="MONTHS_SHOWN_BELOW"/> (at least one, since "0 months" reads as already empty),
+    /// whole years from there on.
     /// </summary>
     public static (int Value, bool IsYears) MonthsOrYears(double months) {
         if (months < MONTHS_SHOWN_BELOW) {
-            return ((int)months, false);
+            return (Math.Max(1, (int)months), false);
         }
         return ((int)(months / MONTHS_PER_YEAR), true);
     }

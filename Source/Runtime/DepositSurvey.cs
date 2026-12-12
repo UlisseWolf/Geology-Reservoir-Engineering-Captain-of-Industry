@@ -29,10 +29,18 @@ namespace GeologyReservoirEngineering.Runtime;
 /// with the simulation (<c>Observe(...).DoOnSync</c> in Mafi.Unity), so they are never read
 /// while the simulation changes them. Nothing here is saved.
 ///
-/// A well's extraction rate is nominal: its recipe output of the mined product at the recipe's
-/// duration, from <see cref="MachineProto.RecipeBindings"/>, without boost, maintenance or power
-/// shortages, and only while the well is enabled. The game shows the same number in the
-/// well's recipe (36 natural gas per 60 s for the natural gas well).
+/// Rates are the planned ones: every well and pump counts while it is not paused, whether or not
+/// it is working at this moment (waiting for power, output space or input), so the balance does
+/// not flicker. A well's rate is its recipe output of the mined product, times the recipe's
+/// multiplier, at the recipe's duration (<see cref="MachineProto.RecipeBindings"/>, as
+/// <c>RecipeWrapper</c> scales them in the IL), without boost or maintenance: the number the game
+/// shows in the well's recipe (36 natural gas per 60 s for the natural gas well). An injection
+/// pump on a full deposit counts too, though the game disables it until there is room again
+/// (<see cref="InjectionPump"/>); <see cref="DepositBalance.Compute"/> then caps its recharge at
+/// what the wells take out.
+///
+/// A well's deposit is looked up again rather than read from the well's private field, which
+/// the constructor fills from the same lookup.
 ///
 /// Confidence: probable. The members were read from the IL of Mafi.Core 0.8.8; not yet tested
 /// in game.
@@ -124,12 +132,16 @@ internal sealed class DepositSurvey : IDisposable {
         return pumps;
     }
 
-    /// <summary>The well's nominal extraction per month; 0 while it is disabled (paused, unpowered, broken).</summary>
-    public static double ExtractionPerMonth(WellPump well) {
-        if (!well.IsEnabled) {
-            return 0;
+    /// <summary>The well's planned extraction per month; 0 while the player has paused it.</summary>
+    public static double ExtractionPerMonth(WellPump well) => well.IsPaused ? 0 : NominalPerMonth(well);
+
+    /// <summary>The planned extraction per month of all these wells.</summary>
+    public static double ExtractionPerMonth(List<WellPump> wells) {
+        double total = 0;
+        foreach (WellPump well in wells) {
+            total += ExtractionPerMonth(well);
         }
-        return NominalPerMonth(well);
+        return total;
     }
 
     /// <summary>The well's recipe output of its mined product per month, enabled or not.</summary>
@@ -138,7 +150,7 @@ internal sealed class DepositSurvey : IDisposable {
         foreach (MachineRecipeBinding binding in well.Prototype.RecipeBindings) {
             foreach (RecipeOutput output in binding.Recipe.AllOutputs) {
                 if (output.Product == mined) {
-                    return DepositBalance.PerMonth(output.Quantity.Value, binding.Duration.Ticks, TICKS_PER_MONTH);
+                    return DepositBalance.PerMonth(output.Quantity.Value * binding.Multiplier, binding.Duration.Ticks, TICKS_PER_MONTH);
                 }
             }
         }
@@ -146,8 +158,8 @@ internal sealed class DepositSurvey : IDisposable {
     }
 
     /// <summary>
-    /// The deposit's maximum recharge per month while at least one enabled injection pump
-    /// recharges it, else 0. The maximum is per deposit, however many pumps there are.
+    /// The deposit's maximum recharge per month while at least one injection pump that is not
+    /// paused stands on it, else 0. The maximum is per deposit, however many pumps there are.
     /// </summary>
     public double RechargePerMonth(IVirtualTerrainResource deposit) {
         RechargeTier? tier = GeologyRegenManager.TierOf(deposit.Product.Id);
@@ -155,7 +167,7 @@ internal sealed class DepositSurvey : IDisposable {
             return 0;
         }
         foreach (InjectionPump pump in PumpsOn(deposit)) {
-            if (pump.IsEnabled) {
+            if (!pump.IsPaused) {
                 return DepositBalance.RechargePerMonth(RechargeRates.ForTier(tier.Value), TICKS_PER_MONTH);
             }
         }
@@ -168,12 +180,7 @@ internal sealed class DepositSurvey : IDisposable {
         return tier.HasValue ? DepositBalance.RechargePerMonth(RechargeRates.ForTier(tier.Value), TICKS_PER_MONTH) : 0;
     }
 
-    /// <summary>The deposit's balance with every well on it and every pump recharging it.</summary>
-    public DepositBalanceResult BalanceOf(IVirtualTerrainResource deposit) {
-        double extraction = 0;
-        foreach (WellPump well in WellsOn(deposit)) {
-            extraction += ExtractionPerMonth(well);
-        }
-        return DepositBalance.Compute(deposit.Quantity.Value, deposit.Capacity.Value, extraction, RechargePerMonth(deposit));
-    }
+    /// <summary>The deposit's balance with <paramref name="wells"/> (from <see cref="WellsOn"/>) and every pump recharging it.</summary>
+    public DepositBalanceResult BalanceOf(IVirtualTerrainResource deposit, List<WellPump> wells)
+        => DepositBalance.Compute(deposit.Quantity.Value, deposit.Capacity.Value, ExtractionPerMonth(wells), RechargePerMonth(deposit));
 }

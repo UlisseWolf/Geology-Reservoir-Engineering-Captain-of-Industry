@@ -71,7 +71,7 @@
   ["GeologyReservoirEngineering.ListNone", "Yok"],
   ["GeologyReservoirEngineering.PumpNoDeposit", "Bu pompanın altında doldurabileceği bir yatak yok."],
   ["GeologyReservoirEngineering.PerMonth", "{0} / ay"],
-  ["GeologyReservoirEngineering.DurationMonths", "≈ {0} ay"],
-  ["GeologyReservoirEngineering.DurationYears", "≈ {0} yıl"],
+  ["GeologyReservoirEngineering.DurationMonths", "~{0} ay"],
+  ["GeologyReservoirEngineering.DurationYears", "~{0} yıl"],
   ["GeologyReservoirEngineering.ListMore", "ve {0} tane daha"]
 ]

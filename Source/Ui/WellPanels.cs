@@ -13,10 +13,10 @@ namespace GeologyReservoirEngineering.Ui;
 /// </summary>
 internal static class WellPanels {
 
-    public static void Add(BaseInspector<Machine> inspector, DepositPanels.PanelState state) {
+    public static void Add(BaseInspector<Machine> inspector, PanelState state) {
         var balance = new Column(2.pt());
-        balance.Add(DepositPanels.LabelAndValue(DepositPanelTexts.ExtractedByWells, () => state.Well.Extraction, () => DisplayState.Warning));
-        balance.Add(DepositPanels.LabelAndValue(DepositPanelTexts.Recharge, () => state.Well.Recharge, () => DisplayState.Positive));
+        balance.Add(DepositPanels.LabelAndValue(DepositPanelTexts.ExtractedByWells, () => state.Well.Extraction, () => DisplayState.Neutral));
+        balance.Add(DepositPanels.LabelAndValue(DepositPanelTexts.Recharge, () => state.Well.Recharge, () => DisplayState.Neutral));
         balance.Add(DepositPanels.LabelAndValue(DepositPanelTexts.NetBalance, () => state.Well.Net, () => state.Well.NetState));
         balance.Add(DepositPanels.LabelAndValue(DepositPanelTexts.EstimatedDepletion, () => state.Well.Depletion, () => DisplayState.Neutral));
         balance.Add(DepositPanels.LabelAndValue(DepositPanelTexts.OtherWells, () => state.Well.OtherWells, () => DisplayState.Neutral));

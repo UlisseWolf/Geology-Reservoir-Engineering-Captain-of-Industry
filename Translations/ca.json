@@ -71,7 +71,7 @@
   ["GeologyReservoirEngineering.ListNone", "Cap"],
   ["GeologyReservoirEngineering.PumpNoDeposit", "No hi ha cap jaciment que aquesta bomba pugui recarregar a sota."],
   ["GeologyReservoirEngineering.PerMonth", "{0} / mes"],
-  ["GeologyReservoirEngineering.DurationMonths", "≈ {0} mesos"],
-  ["GeologyReservoirEngineering.DurationYears", "≈ {0} anys"],
+  ["GeologyReservoirEngineering.DurationMonths", "~{0} mesos"],
+  ["GeologyReservoirEngineering.DurationYears", "~{0} anys"],
   ["GeologyReservoirEngineering.ListMore", "i {0} més"]
 ]

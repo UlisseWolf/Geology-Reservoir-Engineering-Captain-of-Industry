@@ -71,7 +71,7 @@
   ["GeologyReservoirEngineering.ListNone", "Немає"],
   ["GeologyReservoirEngineering.PumpNoDeposit", "Під цією помпою немає родовища, яке вона може поповнювати."],
   ["GeologyReservoirEngineering.PerMonth", "{0} / міс."],
-  ["GeologyReservoirEngineering.DurationMonths", "≈ {0} міс."],
-  ["GeologyReservoirEngineering.DurationYears", "≈ {0} років"],
+  ["GeologyReservoirEngineering.DurationMonths", "~{0} міс."],
+  ["GeologyReservoirEngineering.DurationYears", "~{0} р."],
   ["GeologyReservoirEngineering.ListMore", "і ще {0}"]
 ]

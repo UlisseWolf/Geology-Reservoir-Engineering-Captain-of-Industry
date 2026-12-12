@@ -71,7 +71,7 @@
   ["GeologyReservoirEngineering.ListNone", "Žádné"],
   ["GeologyReservoirEngineering.PumpNoDeposit", "Pod tímto čerpadlem není žádné ložisko, které by mohlo doplňovat."],
   ["GeologyReservoirEngineering.PerMonth", "{0} / měsíc"],
-  ["GeologyReservoirEngineering.DurationMonths", "≈ {0} měsíců"],
-  ["GeologyReservoirEngineering.DurationYears", "≈ {0} let"],
+  ["GeologyReservoirEngineering.DurationMonths", "~{0} měs."],
+  ["GeologyReservoirEngineering.DurationYears", "~{0} r."],
   ["GeologyReservoirEngineering.ListMore", "a {0} dalších"]
 ]

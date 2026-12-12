@@ -71,7 +71,7 @@
   ["GeologyReservoirEngineering.ListNone", "Aucun"],
   ["GeologyReservoirEngineering.PumpNoDeposit", "Aucun gisement que cette pompe peut recharger ne se trouve dessous."],
   ["GeologyReservoirEngineering.PerMonth", "{0} / mois"],
-  ["GeologyReservoirEngineering.DurationMonths", "≈ {0} mois"],
-  ["GeologyReservoirEngineering.DurationYears", "≈ {0} ans"],
+  ["GeologyReservoirEngineering.DurationMonths", "~{0} mois"],
+  ["GeologyReservoirEngineering.DurationYears", "~{0} ans"],
   ["GeologyReservoirEngineering.ListMore", "et {0} de plus"]
 ]

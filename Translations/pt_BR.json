@@ -71,7 +71,7 @@
   ["GeologyReservoirEngineering.ListNone", "Nenhum"],
   ["GeologyReservoirEngineering.PumpNoDeposit", "Não há nenhuma jazida que esta bomba possa recarregar embaixo dela."],
   ["GeologyReservoirEngineering.PerMonth", "{0} / mês"],
-  ["GeologyReservoirEngineering.DurationMonths", "≈ {0} meses"],
-  ["GeologyReservoirEngineering.DurationYears", "≈ {0} anos"],
+  ["GeologyReservoirEngineering.DurationMonths", "~{0} meses"],
+  ["GeologyReservoirEngineering.DurationYears", "~{0} anos"],
   ["GeologyReservoirEngineering.ListMore", "e mais {0}"]
 ]

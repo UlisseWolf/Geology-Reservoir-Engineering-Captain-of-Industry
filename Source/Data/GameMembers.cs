@@ -71,12 +71,21 @@ internal static class GameMembers {
     }
 
     /// <summary>
-    /// Applies a Harmony patch to a target found by <see cref="TryGetMethod"/>; if Harmony itself
-    /// fails (for example the method cannot be patched any more), logs and returns false instead
-    /// of throwing during load.
+    /// Applies a Harmony patch to a target found by <see cref="TryGetMethod"/> or
+    /// <see cref="TryGetOnlyConstructor"/>; if Harmony itself fails (for example the method cannot
+    /// be patched any more), logs and returns false instead of throwing during load.
+    ///
+    /// The game calls <c>RegisterPrototypes</c> again for every game started or loaded in the same
+    /// run, and Harmony applies the same postfix again each time, so it would then run twice,
+    /// three times... A postfix this mod already applied to <paramref name="original"/> is
+    /// therefore not applied again (returns true: the patch is in place).
     /// </summary>
     public static bool TryPatch(Harmony harmony, MethodBase original, HarmonyMethod postfix, string feature) {
         try {
+            Patches? existing = Harmony.GetPatchInfo(original);
+            if (existing != null && existing.Postfixes.Any(p => p.owner == harmony.Id && p.PatchMethod == postfix.method)) {
+                return true;
+            }
             harmony.Patch(original, postfix: postfix);
             return true;
         }
@@ -86,10 +95,11 @@ internal static class GameMembers {
         }
     }
 
-    /// <summary>A game type by full name, for types that may disappear in a game update.</summary>
     /// <summary>
     /// The only instance constructor declared on <paramref name="type"/>. A second one means the
-    /// type changed, and patching "the" constructor would no longer be safe.
+    /// type changed, and patching "the" constructor would no longer be safe. Its parameter types
+    /// are not checked: a postfix that reads only <c>__instance</c> does not depend on them, and
+    /// one of them can be a type internal to the game that this mod cannot name.
     /// </summary>
     public static bool TryGetOnlyConstructor(Type type, string feature, out ConstructorInfo constructor) {
         ConstructorInfo[] constructors = type.GetConstructors(ANY_INSTANCE | BindingFlags.DeclaredOnly);
@@ -102,6 +112,7 @@ internal static class GameMembers {
         return true;
     }
 
+    /// <summary>A game type by full name, for types that may disappear in a game update.</summary>
     public static bool TryGetType(string fullName, string feature, out Type type) {
         type = AccessTools.TypeByName(fullName);
         if (type == null) {

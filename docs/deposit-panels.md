@@ -1,9 +1,10 @@
 # Deposit panels
 
 The game's machine window shows a deposit's reserve ("Reserve status"), but not
-what fills it and what empties it. The mod adds panels below "Reserve status",
-built with the game's own UI components, so they look like the rest of the
-window. They add nothing to saves.
+what fills it and what empties it. The mod adds panels at the end of the window,
+after the game's own panels ("Reserve status", "Global maintenance"), built with
+the game's own UI components, so they look like the rest of the window. They add
+nothing to saves.
 
 ## Injection pumps
 
@@ -14,7 +15,7 @@ pump can stand on up to four: three geothermal tiers and groundwater).
 |---|---|
 | Name, icon | The deposit type, with the icon of its product |
 | Status | *Recharging* (the pump is working and the deposit has room), *Full*, or *Not recharging* (the pump is paused, has no input or no power) |
-| Maximum recharge | The deposit's maximum per month: +1200 geothermal, +133 groundwater, +30 oil and natural gas ([recharge.md](recharge.md)) |
+| Maximum recharge | The deposit's maximum per month: +1200 geothermal, +133 groundwater, +30 oil and natural gas ([recharge.md](recharge.md)); green while recharging |
 | Extracted by wells | What all the wells on this deposit take out per month |
 | Net balance | Recharge minus extraction per month, see below |
 
@@ -22,7 +23,9 @@ A pump with no deposit under it shows a line saying so. A note repeats that the
 maximum is per deposit.
 
 **Wells on this deposit**: up to six wells, each with *Working* or *Not
-working* and its extraction per month, then "and N more", or *None*.
+working* and its extraction per month, then "and N more", or *None*. On the
+water injection pump, standing on several deposits, it lists the wells of all
+of them.
 
 ## Natural gas well
 
@@ -48,14 +51,19 @@ serve the other wells.
 
 | Number | Formula | Source |
 |---|---|---|
-| A well's extraction per month | recipe output × 600 ÷ recipe duration in ticks, while the well is enabled | `MachineProto.RecipeBindings`; 600 ticks per month is `Calendar.TICKS_PER_MONTH`. Groundwater pump: 8 every 10 s = 48. Natural gas well: 6 every 10 s = 36, the 36 per 60 s the game's recipe shows |
-| Recharge per month | the deposit's maximum, while at least one enabled injection pump stands on it | `RechargeRates`, [recharge.md](recharge.md) |
+| A well's extraction per month | recipe output × recipe multiplier × 600 ÷ recipe duration in ticks, while the well is not paused | `MachineProto.RecipeBindings` (the multiplier scales the output as in the game's `RecipeWrapper`); 600 ticks per month is `Calendar.TICKS_PER_MONTH`. Groundwater pump: 8 every 10 s = 48. Natural gas well: 6 every 10 s = 36, the 36 per 60 s the game's recipe shows |
+| Recharge per month | the deposit's maximum, while at least one injection pump that is not paused stands on it | `RechargeRates`, [recharge.md](recharge.md) |
 | Recharge of a full deposit | at most what the wells take out | a full deposit cannot take more |
 | Net balance | recharge − extraction | |
 | Estimated depletion | reserve ÷ (extraction − recharge) | |
 
-Extraction is nominal: boost, maintenance and power shortages are not counted.
-Values are rounded to whole units, so groundwater's 133.3 shows as +133.
+The rates are the planned ones: a well or pump counts while it is not paused,
+whether or not it is working at that moment (waiting for power, output space or
+input), so the balance does not flicker; its status shows what it is doing now.
+A pump on a full deposit counts too, though the game disables it until there is
+room again: the cap above then applies. Boost and maintenance are not counted.
+Values are rounded to whole units, so groundwater's 133.3 shows as +133, and the
+depletion estimate shows at least one month.
 
 A well belongs to the deposit the game itself gives it: the first resource of
 its mined product at its position (`IVirtualResourceManager.RetrieveResourcesAt`,
@@ -77,21 +85,25 @@ and from there uses only public API of `Mafi.Unity`:
 | `Label`, `Display`, `Icon`, `Row`, `Column` | the game's components: text, the dark value boxes with state colors, product icons from their prototype |
 | `ObserveValue`, `ObserveState`, `ObserveVisible` | values, colors and visibility, evaluated by the game at its synchronization point with the simulation |
 
-The game reuses one window for every machine, so the panels are added once and
-each shows or hides itself for the machine on screen. Their numbers are
+A window is reused for every machine it shows (the game builds another when one
+is pinned), so the panels are added to each window when it is built, and each
+shows or hides itself for the machine on screen. Harmony applies the postfix
+once per game run, however many games are loaded. Their numbers are
 recomputed at most every 250 ms and whenever the window shows another machine.
 
 Before patching, `GameMembers` checks that the class exists, derives from
 `BaseInspector<Machine>` and has exactly one constructor. If not, the game log
 has one line starting with `[Geology & Reservoir Engineering]` and the window
 stays as the game made it. An error while building or updating the panels is
-logged once and turns them off for the session; it never breaks the window.
+logged once and turns them off until the game is restarted; it never breaks the
+window.
 
 The mod ships no image for these panels: icons come from the products'
 prototypes, and frames, colors and fonts from the game's own components.
 
-Confidence: the patch target was verified against the real Mafi.Unity 0.8.8
-assembly (type, base class, one constructor), and every method of the mod
-compiled with the runtime's just-in-time compiler against the game's
-assemblies. How the panels look and update was read from the IL; not tested in
+Confidence: probable. The patch target was checked against the real
+Mafi.Unity 0.8.8 assembly with a throwaway program (type found, base class
+`BaseInspector<Machine>`, one constructor; every method of the built mod
+compiled by the runtime against the game's assemblies; described in the pull
+request). How the panels look and update was read from the IL; not tested in
 game.

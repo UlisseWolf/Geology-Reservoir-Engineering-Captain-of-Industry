@@ -71,7 +71,7 @@
   ["GeologyReservoirEngineering.ListNone", "Нет"],
   ["GeologyReservoirEngineering.PumpNoDeposit", "Под этим насосом нет месторождения, которое он может пополнять."],
   ["GeologyReservoirEngineering.PerMonth", "{0} / мес."],
-  ["GeologyReservoirEngineering.DurationMonths", "≈ {0} мес."],
-  ["GeologyReservoirEngineering.DurationYears", "≈ {0} лет"],
+  ["GeologyReservoirEngineering.DurationMonths", "~{0} мес."],
+  ["GeologyReservoirEngineering.DurationYears", "~{0} г."],
   ["GeologyReservoirEngineering.ListMore", "и ещё {0}"]
 ]

@@ -71,7 +71,7 @@
   ["GeologyReservoirEngineering.ListNone", "Brak"],
   ["GeologyReservoirEngineering.PumpNoDeposit", "Pod tą pompą nie ma złoża, które mogłaby uzupełniać."],
   ["GeologyReservoirEngineering.PerMonth", "{0} / miesiąc"],
-  ["GeologyReservoirEngineering.DurationMonths", "≈ {0} mies."],
-  ["GeologyReservoirEngineering.DurationYears", "≈ {0} lat"],
+  ["GeologyReservoirEngineering.DurationMonths", "~{0} mies."],
+  ["GeologyReservoirEngineering.DurationYears", "~{0} r."],
   ["GeologyReservoirEngineering.ListMore", "i {0} więcej"]
 ]

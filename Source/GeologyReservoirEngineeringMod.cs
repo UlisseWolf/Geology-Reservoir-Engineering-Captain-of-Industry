@@ -1,3 +1,4 @@
+using System;
 using GeologyReservoirEngineering.Data;
 using GeologyReservoirEngineering.Runtime;
 using HarmonyLib;
@@ -84,8 +85,14 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
         NaturalGasMapPatch.NaturalGasProto = registrator.PrototypesDb.GetOrThrow<VirtualResourceProductProto>(ModIds.VirtualResources.NaturalGas);
         NaturalGasMapPatch.Apply(m_harmony);
 
-        // Adds the deposit panels to the game's machine window (see Ui/DepositPanels).
-        Ui.DepositPanels.Apply(m_harmony);
+        // Adds the deposit panels to the game's machine window (see Ui/DepositPanels). Guarded:
+        // a game update that changes the UI types must not stop the mod from loading.
+        try {
+            Ui.DepositPanels.Apply(m_harmony);
+        }
+        catch (Exception e) {
+            Log.Warning($"[Geology & Reservoir Engineering] Deposit panels skipped: {e.GetType().Name}: {e.Message}");
+        }
     }
 
     /// <summary>
