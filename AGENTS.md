@@ -266,7 +266,7 @@ When a change adds or alters a feature, update in the same PR:
 - `CHANGELOG.md`, under *Unreleased*; the maintainer sets `manifest.json`
   `version` and dates the entry at release, so parallel PRs do not conflict;
 - the *Feature status* table in `README.md`;
-- the feature's page in `docs/`, or a new one, once `docs/` exists (section 10).
+- the feature's page in `docs/`, or a new one.
 
 ## 7. Pull requests
 
@@ -311,7 +311,7 @@ When a change adds or alters a feature, update in the same PR:
 | Where | What |
 |---|---|
 | `README.md` | features, design notes, Harmony uses, build, layout |
-| `docs/*.md` | one page per feature, with the notes on the game code it relies on (planned, section 10) |
+| `docs/*.md` | one page per feature: values with their source, and the game code it relies on |
 | `CHANGELOG.md` | what changed in each version; *Unreleased* collects the changes on `staging` |
 | class header comments under `Source/` | how each part works and which game code it touches |
 | `Source/ModIds.cs` | every prototype ID this mod owns, and the shared ones it uses |
@@ -339,7 +339,6 @@ meet all of them yet; the gaps are listed here so you know what to expect, and
 each is being closed by its own pull request. Bring a file up to these rules
 when you next change it, and remove the line here when a gap is closed.
 
-- **`docs/`** does not exist yet; features are documented in the README.
 - **Vanilla prototypes looked up with `GetOrThrow`.** Data classes look up
   vanilla prototypes by their public IDs (`Ids.Machines.OilPump`,
   `Ids.Products.Diesel`…) with `GetOrThrow`, which still throws during load if

@@ -5,7 +5,7 @@ namespace GeologyReservoirEngineering.Logic;
 /// <summary>
 /// Decides where associated Natural Gas deposits go: one at the position of every crude oil
 /// deposit that has none yet, holding 40% of that oil deposit's configured capacity. Real oil
-/// fields usually hold associated gas; 40% is a balance choice (README, Design notes), not a
+/// fields usually hold associated gas; 40% is a balance choice with no recorded reason (see docs/natural-gas.md), not a
 /// physical ratio.
 ///
 /// The same rule is applied in three places (built-in maps, generated maps and the retrofit of

@@ -41,6 +41,9 @@ sets the same version in `manifest.json`.
 
 ### For contributors
 
+- `docs/` has one page per feature with every value and its source, and a
+  table of the game members the mod reaches without a public API.
+
 - Every Harmony patch and reflective access checks its target first
   (`Source/Data/GameMembers.cs`); a game update that changes one skips that
   feature with a log line instead of stopping the mod from loading.
