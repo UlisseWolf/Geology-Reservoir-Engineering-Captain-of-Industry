@@ -221,8 +221,9 @@ For data, fidelity means **every value is right and has a reason**.
   `ca`, `cs`, `de`, `es`, `et`, `fr`, `hu`, `it`, `ja`, `ko`, `nb_NO`, `nl`,
   `pl`, `pt_BR`, `ru`, `sv`, `tr`, `uk`, `zh_Hans`, `zh_Hant`. A file with any
   other name (for example `pt.json`) is never loaded.
-- **When an English text changes, every language is updated in the same PR**
-  (every language file that exists, while some are still missing: section 10).
+- **When an English text changes, every language is updated in the same PR.**
+  `.github/scripts/check_translations.py` (run by `Tests`) fails while a
+  language misses an ID or a placeholder.
   Machine translations are allowed: keep the same numbers and placeholders
   (`{0}`, `{1}`) and the same meaning, and say in the README which languages are
   machine translated so native speakers can correct them.
@@ -341,11 +342,6 @@ when you next change it, and remove the line here when a gap is closed.
   The README's Harmony section does not list the reflection in
   `LegacyNaturalGasMigration`.
 - **Confidence levels** (section 4.3) are missing from most class headers.
-- **Languages** (section 5.1): only `de`, `es`, `fr` and `it` are loaded by the
-  game; `pt.json` is never loaded (the game loads `pt_BR.json`), and its text is
-  European Portuguese. The other 16 languages have no file yet.
-- **Untranslated texts**: the reserve-panel texts of the wells are plain
-  English strings.
 - **`docs/`** does not exist yet; features are documented in the README.
 - **Log prefix**: one log line in `GeologyReservoirEngineeringMod` does not use
   the `[Geology & Reservoir Engineering]` prefix.

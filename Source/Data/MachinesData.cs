@@ -47,11 +47,13 @@ namespace GeologyReservoirEngineering.Data;
 /// </summary>
 internal class MachinesData : IModData {
 
+    // The wells' reserve-panel texts: see WellReserveTexts for why they are set again later.
+
     public void RegisterData(ProtoRegistrator registrator) {
         registerWell(
             registrator,
             name: "Geothermal well (high enthalpy)",
-            resourceDescription: "Shows the overall status of the high enthalpy geothermal reservoir. Left un-recharged, it will slowly deplete; an injection pump built nearby will recharge it over time.",
+            resourceDescription: WellReserveTexts.HighEnthalpy.TranslatedString,
             machineId: ModIds.Machines.WellHighEnthalpy,
             minedResource: ModIds.VirtualResources.GeothermalHighEnthalpy,
             electricityKw: 220,
@@ -64,7 +66,7 @@ internal class MachinesData : IModData {
         registerWell(
             registrator,
             name: "Geothermal well (medium enthalpy)",
-            resourceDescription: "Shows the overall status of the medium enthalpy geothermal reservoir. Left un-recharged, it will slowly deplete; an injection pump built nearby will recharge it over time.",
+            resourceDescription: WellReserveTexts.MediumEnthalpy.TranslatedString,
             machineId: ModIds.Machines.WellMediumEnthalpy,
             minedResource: ModIds.VirtualResources.GeothermalMediumEnthalpy,
             electricityKw: 160,
@@ -77,7 +79,7 @@ internal class MachinesData : IModData {
         registerWell(
             registrator,
             name: "Geothermal well (low enthalpy)",
-            resourceDescription: "Shows the overall status of the low enthalpy geothermal reservoir. Left un-recharged, it will slowly deplete; an injection pump built nearby will recharge it over time.",
+            resourceDescription: WellReserveTexts.LowEnthalpy.TranslatedString,
             machineId: ModIds.Machines.WellLowEnthalpy,
             minedResource: ModIds.VirtualResources.GeothermalLowEnthalpy,
             electricityKw: 110,
@@ -449,7 +451,7 @@ internal class MachinesData : IModData {
         WellPumpProto well = registrator.WellPumpProtoBuilder
             .Start(
                 "Natural gas well",
-                "Shows the overall status of the natural gas deposit.",
+                WellReserveTexts.NaturalGas.TranslatedString,
                 ModIds.Machines.NaturalGasWell)
             .Description("Extracts raw natural gas from an underground deposit, whether standalone or associated with a crude oil deposit. Can be built alongside an Oil Pump on the same deposit to extract both simultaneously.")
             .SetLayout(

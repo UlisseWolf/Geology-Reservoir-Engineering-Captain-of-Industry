@@ -20,7 +20,17 @@ sets the same version in `manifest.json`.
 - Recharge totals are exact: 1600 instead of 1603 groundwater units and 360
   instead of 358 oil or gas units per game year.
 
+### Added
+
+- All 22 languages of the game: 16 new machine-translated languages, and the
+  Portuguese translation is now Brazilian Portuguese (`pt_BR.json`).
+
 ### Fixed
+
+- The Portuguese translation was never loaded: the game reads `pt_BR.json`,
+  not `pt.json`.
+- The reserve-panel texts of the geothermal and natural gas wells were English
+  in every language; they are now translated.
 
 - An oil injection pump and a natural gas injection pump on the same site
   competed for one recharge, so one of the two deposits was never recharged.

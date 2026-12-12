@@ -95,6 +95,9 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
         // Refuses to place an injection pump where it has nothing to recharge.
         depBuilder.RegisterDependency<InjectionPumpAdditionValidator>().AsAllInterfaces();
 
+        // Mod translations are merged only now, after every mod's RegisterPrototypes.
+        WellReserveTexts.Apply(protosDb);
+
         if (gameWasLoaded) {
             LegacyNaturalGasMigration.BeginLoad(protosDb);
         }

@@ -1,7 +1,8 @@
 name: Tests
 
-# Runs the game-independent tests in tests/LogicTests. The mod itself cannot be
-# built here: it needs the game's assemblies, which are not redistributable.
+# Runs the game-independent tests in tests/LogicTests and checks the translation
+# files. The mod itself cannot be built here: it needs the game's assemblies,
+# which are not redistributable.
 
 on:
   push:
@@ -25,3 +26,11 @@ jobs:
       - name: Run tests/LogicTests
         run: dotnet run --project tests/LogicTests/LogicTests.csproj --configuration Release
 
+  translations:
+    name: Translation files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check Translations/*.json
+        run: python3 .github/scripts/check_translations.py

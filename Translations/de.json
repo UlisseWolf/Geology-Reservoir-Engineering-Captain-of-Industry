@@ -48,5 +48,9 @@
   ["NaturalGasExtractionResearch__desc", "Schaltet die Erdgasbohrung, das Aufbereitungsrezept (Erdgas zu Brenngas), die direkte Verbrennung in der Fackel und im Gaskessel, die thermisch verbesserte Gasförderung (Niederdruckdampf-Injektion) sowie die Brenngas- und Erdgasgeneratoren frei."],
   ["GeologyReservoirEngineering.InjectionPumpMaxRate", "{0}: bis zu {1} pro Monat"],
   ["GeologyReservoirEngineering.InjectionPumpRateNotStacking", "Das Maximum gilt pro Lagerstätte: weitere Pumpen oder andere Rezepte auf derselben Lagerstätte erhöhen es nicht."],
-  ["GeologyReservoirEngineering.InjectionPumpNeedsDeposit", "Muss über einer Lagerstätte gebaut werden, die sie auffüllen kann: {0}."]
+  ["GeologyReservoirEngineering.InjectionPumpNeedsDeposit", "Muss über einer Lagerstätte gebaut werden, die sie auffüllen kann: {0}."],
+  ["GeologyReservoirEngineering.GeothermalWellHighEnthalpyReserve", "Zeigt den Gesamtzustand des geothermischen Reservoirs mit hoher Enthalpie. Ohne Auffüllen erschöpft es sich langsam; eine in der Nähe gebaute Injektionspumpe füllt es mit der Zeit wieder auf."],
+  ["GeologyReservoirEngineering.GeothermalWellMediumEnthalpyReserve", "Zeigt den Gesamtzustand des geothermischen Reservoirs mit mittlerer Enthalpie. Ohne Auffüllen erschöpft es sich langsam; eine in der Nähe gebaute Injektionspumpe füllt es mit der Zeit wieder auf."],
+  ["GeologyReservoirEngineering.GeothermalWellLowEnthalpyReserve", "Zeigt den Gesamtzustand des geothermischen Reservoirs mit niedriger Enthalpie. Ohne Auffüllen erschöpft es sich langsam; eine in der Nähe gebaute Injektionspumpe füllt es mit der Zeit wieder auf."],
+  ["GeologyReservoirEngineering.NaturalGasWellReserve", "Zeigt den Gesamtzustand der Erdgaslagerstätte."]
 ]

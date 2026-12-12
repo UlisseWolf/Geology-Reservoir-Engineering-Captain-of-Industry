@@ -32,6 +32,7 @@ Harmony — see [How this mod uses Harmony](#how-this-mod-uses-harmony).
 | Oil and gas recharge on the same site, exact recharge totals | Not yet tested in game |
 | Injection pump placement check and "Invalid placement" state | Not yet tested in game |
 | Maximum recharge shown in the reserve panel | Not yet tested in game |
+| All 22 game languages, translated well reserve texts | Not yet tested in game |
 
 
 ### Geothermal energy
@@ -153,12 +154,24 @@ new "Electric generators" subcategory alongside the vanilla Diesel Generator, al
 
 ### Languages
 
-English, Italian, French, Spanish, German, and Portuguese. See
-[Localization](#localization) below.
+All 22 languages of the game. See [Localization](#localization) below.
+
+| Languages | Translated by |
+|---|---|
+| English | the text in the code |
+| Italian, French, Spanish, German | the author, before 1.6.0 (new 1.6.0 texts machine translated) |
+| Catalan, Czech, Estonian, Hungarian, Japanese, Korean, Norwegian Bokmål, Dutch, Polish, Brazilian Portuguese, Russian, Swedish, Turkish, Ukrainian, Simplified Chinese, Traditional Chinese | **machine translated** in 1.6.0, using the game's own terms for vanilla products and buildings |
+
+Corrections from native speakers are welcome: edit `Translations/<language>.json`.
+
+**Polish:** the game translates Fuel gas as "Gaz ziemny", the usual Polish name of natural gas,
+and Community Products 0.1.6 uses the same name for its Natural gas. This mod calls the deposit
+"Surowy gaz ziemny" (raw natural gas) to tell them apart; the product name itself can only be
+changed in Community Products.
 
 ## How this mod uses Harmony
 
-Four independent uses:
+Five independent uses:
 
 1. **Toolbar category reassignment** (reflection only, no method patch) — the vanilla Groundwater
    Pump, Oil Pump, and Diesel Generator (both tiers) are moved into this mod's own subcategories.
@@ -174,6 +187,9 @@ Four independent uses:
    live, already-deserialized resource manager once per session and adds any missing Natural Gas
    deposits directly. This is the most invasive mechanism in the mod: **back up your save before
    loading it with this version installed.**
+5. **Translated well reserve texts** (reflection only) — `WellPumpProto.ReserveDescription` is a
+   read-only string set at registration, before the game merges mod translations, so the four
+   wells' texts are set again once translations are available.
 
 Because these reach into internal implementation details rather than documented APIs, they're
 more likely than the rest of the mod to break on a game update.
@@ -287,10 +303,15 @@ proto's name and description use the IDs `<protoId>__name` and `<protoId>__desc`
 placement error, use IDs prefixed with the mod ID, e.g.
 `GeologyReservoirEngineering.InjectionPumpReserveDescription`.
 
-To add a language, or to find the IDs of strings not translated yet (such as the wells'
-reserve-status descriptions), start a game with the mod enabled and run
-`export_mod_translations GeologyReservoirEngineering` in the console: it writes a `template.json`
-with every string ID of the mod. Copy it to `<language-code>.json` and translate the texts.
+The game loads only the file names of its own languages (`ca`, `cs`, `de`, `es`, `et`, `fr`,
+`hu`, `it`, `ja`, `ko`, `nb_NO`, `nl`, `pl`, `pt_BR`, `ru`, `sv`, `tr`, `uk`, `zh_Hans`,
+`zh_Hant`); before 1.6.0 the Portuguese file was named `pt.json` and was never loaded.
+`.github/scripts/check_translations.py`, run by CI, checks that every file has every ID, that
+placeholders such as `{0}` match, and that no file is missing or misnamed.
+
+To list every string ID of the mod, start a game with the mod enabled and run
+`export_mod_translations GeologyReservoirEngineering` in the console: it writes a
+`template.json`.
 
 ## Design notes and known limitations
 
