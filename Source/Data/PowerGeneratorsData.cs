@@ -35,8 +35,8 @@ namespace GeologyReservoirEngineering.Data;
 ///
 /// Semi-instanced rendering is off, unlike the vanilla Diesel Generator II. In that mode the game
 /// plays animations from data baked in advance, which it looks up under the registering mod's
-/// generated-animations folder (<c>Gfx.GetGeneratedAnimationsPathRoot</c>: "TODO" for any mod that
-/// is not the base game or a DLC), so a mod's semi-instanced machine stands still. Without it the
+/// generated-animations folder (<c>Proto.Gfx.GetGeneratedAnimationsPathRoot</c>: "TODO" for any mod that
+/// is not the base game or a DLC; <c>Proto.Gfx.GetGeneratedAnimationsPathRoot</c> in Mafi.Core), so a mod's semi-instanced machine stands still. Without it the
 /// game drives the prefab's own Animator (<c>EntitiesAnimationsUpdater</c>, Mafi.Unity 0.8.8:
 /// <c>Animator.Play</c> of the state "Main"); the prefab's controller <c>CombustionEngine</c> has
 /// the state <c>Base Layer.Main</c> with the looping clip <c>DieselGenerator-T2-withSmoke</c>

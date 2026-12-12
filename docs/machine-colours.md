@@ -18,7 +18,7 @@ own icon on the sign.
 | Underground water injection pump | Colour of Water | Vanilla product `Ids.Products.Water` | Water |
 | Oil injection pump | Colour of Carbon dioxide | Vanilla product `Ids.Products.CarbonDioxide` | Carbon dioxide |
 | Natural gas injection pump | Colour of Fuel gas | Vanilla product `Ids.Products.FuelGas` | Fuel gas |
-| Gas generator | Colour of Fuel gas | Vanilla product `Ids.Products.FuelGas`, the fuel it burns | (no sign) |
+| Gas generator | Amber `#D79636`, colour of Fuel gas | Vanilla product `Ids.Products.FuelGas`, the fuel it burns (value read from Mafi.Base 0.8.8) | (no sign) |
 | Natural gas generator | Light blue `#40BBE5`, colour of Natural gas | `CommunityProducts.CP_NaturalGas`, the fuel it burns | (no sign) |
 
 - **Wells** use the colour their deposit has on the map and in the resource list
@@ -32,6 +32,10 @@ own icon on the sign.
   it first. Design decision of the maintainer: "a colour that recalls the fluids
   that are injected".
 - **Generators** use the colour of the fuel they burn. Their model has no sign.
+  The natural gas generator's light blue is in the same family as the vanilla
+  blue, but much brighter. The generator's paint is worn and uneven, and the
+  repaint makes that unevenness stronger: the panels come out two-toned, like
+  weathered paint. Worth a look in game.
 - The **sign** gets a dark grey field (12 % brightness) instead of the white one:
   the game draws product icons on dark backgrounds, and some, like steam, are
   nearly white. The sign's frame takes the paint colour.
@@ -76,8 +80,8 @@ animations from data baked in advance, which a mod cannot have.
 | Hue range of the blue paint | 190° to 230°, 5° soft edges | Measured on `LandWaterPump-512-albedo` (game 0.8.8): 57,561 of the texture's 262,144 pixels; the other saturated colours are the green motor (about 120°) and the yellow and rust parts (10° to 50°) |
 | Saturation of paint, pump | none up to 0.18, full from 0.26 | Same texture: in the paint's hue range, grey metal with a slight blue cast from the texture compression reaches about 0.15, and paint starts at about 0.26 |
 | Reference saturation and brightness, pump | 0.39 and 0.50 | Median of the paint pixels: a pixel this shade becomes exactly the target colour. Darker or duller pixels keep their ratio to it; brighter ones share out the rest of the range up to full, so highlights are not flattened |
-| Hue range, generator | 190° to 230°, 5° soft edges | Measured on `CombustionEngine-512-albedo` (game 0.8.8): the blue paint is in this range too; the other saturated colours are red paint and rust (340° to 30°) |
-| Saturation of paint, generator | none up to 0.09, full from 0.15 | Same texture: the paint is worn, and on the large blue panels its palest pixels reach about 0.09; three grey metal areas measured stay below about 0.10 (three quarters below 0.07 to 0.10) |
+| Hue range, generator | 190° to 230°, 5° soft edges | Measured on `CombustionEngine-512-albedo` (game 0.8.8): the blue paint is in this range too; the other saturated colours are rust (0° to 30°), yellow (30° to 60°) and red paint (340° to 360°), plus compression noise in the dark background around 300° |
+| Saturation of paint, generator | none up to 0.09, full from 0.22 | Same texture: the paint is worn, and on the large blue panels its palest pixels reach about 0.09; three grey metal areas measured stay below about 0.10 (three quarters below 0.07 to 0.10). Full from 0.22 rather than 0.15 so the step from worn to full paint is soft |
 | Reference saturation and brightness, generator | 0.31 and 0.42 | Median of the paint pixels with a saturation of 0.15 or more (35,265 pixels) |
 | Sign field | x 193, y 167, 23 × 30 pixels from the bottom-left corner | Same texture: the white field inside the blue frame, scaled if the game loads the texture at another size |
 | Sign background | 12 % grey | Design: dark, like the game's own icon backgrounds |

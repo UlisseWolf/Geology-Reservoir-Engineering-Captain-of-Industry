@@ -265,9 +265,12 @@ internal readonly struct PaintProfile {
     /// large blue panels a quarter of the paint pixels are below a saturation of 0.18 and the
     /// palest reach about 0.09, while the grey metal parts stay below about 0.10 (three quarters
     /// below 0.07 to 0.10, measured on three grey areas). Median of the paint pixels with a
-    /// saturation of 0.15 or more: saturation 0.31, brightness 0.42.
+    /// saturation of 0.15 or more: saturation 0.31, brightness 0.42. The paint is full from 0.22,
+    /// not at the palest paint's 0.15, so the step from worn to full paint is soft: repainting
+    /// scales saturation about 2.4 times, which turns small differences in the worn blue into
+    /// visible steps.
     /// </summary>
-    public static readonly PaintProfile DieselGeneratorT2 = new(0.09, 0.15, 0.31, 0.42);
+    public static readonly PaintProfile DieselGeneratorT2 = new(0.09, 0.22, 0.31, 0.42);
 
     /// <summary>Up to this saturation a pixel is grey metal, not paint.</summary>
     public readonly double SaturationMin;

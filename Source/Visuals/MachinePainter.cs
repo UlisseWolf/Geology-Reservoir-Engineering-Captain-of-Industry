@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using GeologyReservoirEngineering.Logic;
 using Mafi;
 using Mafi.Base;
+using Mafi.Core.Entities;
 using Mafi.Core.Factory.WellPumps;
 using Mafi.Core.Products;
 using Mafi.Core.Prototypes;
@@ -161,7 +162,13 @@ public sealed class MachinePainter : IEntityMbInitializer, IDisposable {
     /// <summary>Kept out of line so that a missing game member fails inside the try above.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private void paintIfOurs(EntityMb entityMb) {
-        Proto proto = entityMb.Entity.Prototype;
+        // The game gives an entity whose model failed to build an empty model with no entity
+        // (EmptyEntityMb, EntityMbFactory.CreateMbFor in Mafi.Unity 0.8.8) and still runs the
+        // initializers on it, as the game's own ColorizableMaterialsInitializer notes.
+        if (entityMb.Entity is not IEntity entity) {
+            return;
+        }
+        Proto proto = entity.Prototype;
         if (!LOOKS.TryGetValue(proto.Id, out Look look)) {
             return;
         }

@@ -87,7 +87,6 @@ sets the same version in `manifest.json`.
 - Removed `Assets/Geothermal/NaturalGasEngine-512-albedo.png`, an unused
   recoloured copy of the game's generator texture: game assets are not kept in
   the repository, and the generators are now repainted while the game runs.
-
 - Harmony patches are applied once per game run. Before, every game started or
   loaded in the same run applied them again, so each postfix ran once more per
   load; the natural gas map postfixes skip deposits that already have gas, so

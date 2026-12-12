@@ -9,7 +9,7 @@ the colour of the fuel they burn (see [machine-colours.md](machine-colours.md)).
 
 They do not use semi-instanced rendering, unlike the vanilla generator: in that
 mode the game plays animations from data baked in advance, which it looks up
-under the registering mod's folder (`Gfx.GetGeneratedAnimationsPathRoot`:
+under the registering mod's folder (`Proto.Gfx.GetGeneratedAnimationsPathRoot`, Mafi.Core:
 "TODO" for a mod), so they stood still. Without it the game plays the model's
 own Animator: the controller `CombustionEngine` has the state `Base Layer.Main`
 with the looping clip `DieselGenerator-T2-withSmoke` (asset bundle

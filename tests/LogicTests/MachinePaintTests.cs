@@ -199,12 +199,15 @@ internal static class MachinePaintTests {
         float[] median = paintPixel(GENERATOR.ReferenceSaturation, GENERATOR.ReferenceValue);
         MachinePaint.RepaintBlue(median, GENERATOR, 0.9, 0.48, 0.08);
         Assert.Near(0.9, median[0], TOLERANCE, "median: red");
+        Assert.Near(0.48, median[1], TOLERANCE, "median: green");
         Assert.Near(0.08, median[2], TOLERANCE, "median: blue");
 
         float[] metal = paintPixel(0.08, 0.5);
         float[] before = (float[])metal.Clone();
         MachinePaint.RepaintBlue(metal, GENERATOR, 0.9, 0.48, 0.08);
         Assert.Equal(before[0], metal[0], "grey metal: red");
+        Assert.Equal(before[1], metal[1], "grey metal: green");
+        Assert.Equal(before[2], metal[2], "grey metal: blue");
 
         // The same worn paint is still grey metal on the pump, whose paint is more saturated.
         Assert.Equal(0.0, MachinePaint.PaintWeight(210, 0.15, PUMP), "pump: 0.15 is metal");
