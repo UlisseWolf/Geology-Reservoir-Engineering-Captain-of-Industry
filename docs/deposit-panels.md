@@ -57,7 +57,7 @@ then "and N more", or *None*, and the note that the maximum is per deposit.
 |---|---|---|
 | A well's extraction per month | recipe output × recipe multiplier × 600 ÷ recipe duration in ticks, once the well is built, while it is not paused | `MachineProto.RecipeBindings` (the multiplier scales the output as in the game's `RecipeWrapper`); 600 ticks per month is `Calendar.TICKS_PER_MONTH`. Groundwater pump: 8 every 10 s = 48. Natural gas well: 6 every 10 s = 36, the 36 per 60 s the game's recipe shows |
 | Recharge per month | the deposit's maximum, while at least one built injection pump that is not paused stands on it | `RechargeRates`, [recharge.md](recharge.md) |
-| Recharge of a full deposit | at most what the wells take out | a full deposit cannot take more |
+| Recharge of a full deposit | at most what the wells take out | a full deposit cannot take more (the game's `AddAsMuchAs` stops at capacity). The Recharge and Rain lines show what pumps and rain can add; on a full deposit the net balance is capped, so the lines do not add up to it |
 | Net balance | recharge + rain − extraction | |
 | Estimated depletion | reserve ÷ (extraction − recharge − rain) | |
 | Rain on groundwater, per month | daily refill at 100 % rain × sum of this year's rain intensities × 15 ÷ 12 | the game adds every day configured capacity × 0.185 % × rain intensity (`GroundWaterManager.onNewDay`, public `GetDailyReplenishQuantity`); each year's weather is planned in 24 periods of 15 days (`WeatherManager`, public `GetSumOfRainyFortnights`). A 900,000 deposit gets 1665 a day at full rain, checked by calling the game's function |
@@ -73,9 +73,12 @@ depletion estimate shows at least one month.
 
 Rain is the average month of this year's planned weather: in a rainy fortnight
 the deposit fills faster, in a dry one slower, and the figure changes on the
-first day of each year. A weather forced by a cheat is not counted, nor is the
+first day of each year. A forced weather (the cheat command, sandbox weather or
+the map editor) is not counted; while one is active over the first day of a year
+the game does not switch to the new year's plan, so the figure keeps the old
+year's average until it does. The
 small emergency refill the game gives an empty groundwater deposit on dry days
-(up to 200 units, while the "replenish when low" setting is on).
+(up to 200 units, while the "replenish when low" setting is on) is not counted either.
 
 A well belongs to the deposit the game itself gives it: the first resource of
 its mined product at its position (`IVirtualResourceManager.RetrieveResourcesAt`,
