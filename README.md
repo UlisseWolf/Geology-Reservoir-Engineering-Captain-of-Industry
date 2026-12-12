@@ -35,6 +35,7 @@ The numbers behind each feature, with where each value comes from, are in [docs/
 | Injection pump placement check and "Invalid placement" state | Not yet tested in game |
 | Maximum recharge shown in the reserve panel | Not yet tested in game |
 | All 22 game languages, translated well reserve texts | Not yet tested in game |
+| Deposit panels in the injection pump and natural gas well windows | Not yet tested in game |
 
 
 ### Geothermal energy
@@ -177,7 +178,7 @@ changed in Community Products.
 
 ## How this mod uses Harmony
 
-Six independent uses of Harmony or reflection:
+Seven independent uses of Harmony or reflection:
 
 1. **Toolbar category reassignment** (reflection only, no method patch) — the vanilla Groundwater
    Pump, Oil Pump, and Diesel Generator (both tiers) are moved into this mod's own subcategories.
@@ -200,6 +201,10 @@ Six independent uses of Harmony or reflection:
    product ID `NaturalGasProduct` is added as an alias to the prototype database's private ID
    table, so the save resolves it to Community Products' Natural gas (see
    [Migrating from 1.5.x](#migrating-from-15x)).
+7. **Deposit panels in the machine window** (one method patch) — the game builds its machine
+   window, `MachineInspector`, in an internal class with no hook for mods, so a postfix on its
+   constructor adds this mod's panels with the window's public `AddPanelWithHeader` and the
+   game's own UI components (see [docs/deposit-panels.md](docs/deposit-panels.md)).
 
 Because these reach into internal implementation details rather than documented APIs, they're
 more likely than the rest of the mod to break on a game update. Each one first checks that the
@@ -249,8 +254,10 @@ The folder name must match the mod's manifest `id` (`GeologyReservoirEngineering
 The build automatically deploys the compiled DLL, `Libs/0Harmony.dll`, `manifest.json`, and
 `Translations/` to `%APPDATA%\Captain of Industry\Mods\GeologyReservoirEngineering\`, and
 removes the Natural Gas icon bundle that builds before 1.6.0 deployed there. The game assemblies
-are only needed at build time; no reference to Community Products' DLL is needed, since the
-product is looked up by ID.
+are only needed at build time (`Mafi`, `Mafi.Core`, `Mafi.Base`, `Mafi.Unity`, and the two
+Unity modules `UnityEngine.CoreModule` and `UnityEngine.UIElementsModule` that `Mafi.Unity`'s
+public types build on); no reference to Community Products' DLL is needed, since the product is
+looked up by ID.
 
 ## Project structure
 
@@ -274,6 +281,11 @@ Source/
     InjectionPumpAdditionValidator.cs Refuses to place a pump with nothing to recharge
     InjectionPumpProto.cs             Custom machine prototype
     InjectionPump.cs                  Custom machine entity
+    DepositSurvey.cs                  Which wells and pumps work on a deposit, and their rates
+  Ui/
+    DepositPanels.cs                  Adds the deposit panels to the machine window (Harmony, method patch)
+    PumpPanels.cs, WellPanels.cs      The panels of the injection pumps and of the natural gas well
+    DepositPanelTexts.cs              Their translatable texts
   Logic/                              Game-independent rules (rates, ledger, pump status), tested
 tests/LogicTests/                     Tests for Source/Logic: `dotnet run --project tests/LogicTests`
 docs/                                 One page per feature: values, their source, game code relied on

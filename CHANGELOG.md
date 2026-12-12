@@ -31,6 +31,12 @@ sets the same version in `manifest.json`.
 
 ### Added
 
+- New panels in the machine window, below "Reserve status". An injection pump
+  shows each deposit under it (status, maximum recharge, what its wells take
+  out, net balance) and the wells on that deposit. The natural gas well shows
+  its deposit's balance (extraction, recharge, net balance, estimated
+  depletion, other wells) and the injection pumps that recharge it. Nothing is
+  added to saves.
 - All 22 languages of the game: 16 new machine-translated languages, and the
   Portuguese translation is now Brazilian Portuguese (`pt_BR.json`).
 

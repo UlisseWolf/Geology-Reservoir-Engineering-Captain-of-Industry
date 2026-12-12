@@ -56,6 +56,7 @@ internal static class Program {
         var runner = new TestRunner();
         RechargeTests.Register(runner);
         AssociatedGasTests.Register(runner);
+        DepositBalanceTests.Register(runner);
         return runner.RunAll() == 0 ? 0 : 1;
     }
 }

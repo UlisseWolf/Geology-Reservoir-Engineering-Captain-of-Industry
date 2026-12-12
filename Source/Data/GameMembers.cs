@@ -75,7 +75,7 @@ internal static class GameMembers {
     /// fails (for example the method cannot be patched any more), logs and returns false instead
     /// of throwing during load.
     /// </summary>
-    public static bool TryPatch(Harmony harmony, MethodInfo original, HarmonyMethod postfix, string feature) {
+    public static bool TryPatch(Harmony harmony, MethodBase original, HarmonyMethod postfix, string feature) {
         try {
             harmony.Patch(original, postfix: postfix);
             return true;
@@ -87,6 +87,21 @@ internal static class GameMembers {
     }
 
     /// <summary>A game type by full name, for types that may disappear in a game update.</summary>
+    /// <summary>
+    /// The only instance constructor declared on <paramref name="type"/>. A second one means the
+    /// type changed, and patching "the" constructor would no longer be safe.
+    /// </summary>
+    public static bool TryGetOnlyConstructor(Type type, string feature, out ConstructorInfo constructor) {
+        ConstructorInfo[] constructors = type.GetConstructors(ANY_INSTANCE | BindingFlags.DeclaredOnly);
+        if (constructors.Length != 1) {
+            warn(type, ".ctor", $"{constructors.Length} constructors found, expected exactly one", feature);
+            constructor = null!;
+            return false;
+        }
+        constructor = constructors[0];
+        return true;
+    }
+
     public static bool TryGetType(string fullName, string feature, out Type type) {
         type = AccessTools.TypeByName(fullName);
         if (type == null) {
