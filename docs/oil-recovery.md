@@ -7,7 +7,7 @@ and in which research unlocks them, not in speed.
 
 ## Recipes
 
-| Recipe (ID) | Input | Duration | Research | Source |
+| Recipe (ID) | Input | Duration | Research | Source (input, duration, research cost) |
 |---|---|---|---|---|
 | Enhanced oil recovery `EnhancedOilRecoveryRecipe` | 8 Carbon dioxide | 180 s | Enhanced oil recovery (110 months, after CO2 recycling) | No recorded reason |
 | Hydraulic fracturing `HydraulicFracturingRecipe` | 16 Seawater | 240 s | Hydraulic fracturing (75 months, after Thermal desalination) | No recorded reason |
@@ -20,7 +20,11 @@ unit of time, and reflect that these are slow processes in reality; they do
 not change the recharge rate.
 
 Two thermal recipes exist because the pump has one fluid input port, so one
-recipe cannot accept either steam grade.
+recipe cannot consume both steam grades.
+
+Each research node's parent is the vanilla node that unlocks its input (CO2
+recycling for CO2, Thermal desalination for seawater, Super heated steam for
+super steam, Sulfur processing for acid): Design, recorded in `ResearchData`.
 
 ## Known text issue
 

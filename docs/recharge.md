@@ -21,27 +21,31 @@ under them. They differ only in which deposits they accept.
 | Every compatible deposit full: the pump disables itself until one has room | `InjectionPump.IsEnabledNow` |
 | A new pump can only be placed over a compatible deposit | `InjectionPumpAdditionValidator` |
 
-The rules are tested in `tests/LogicTests/RechargeTests.cs`.
+The game-independent rules (rates, ledger, pump status) are tested in
+`tests/LogicTests/RechargeTests.cs`; placement, "Invalid placement" and the
+per-tick work check are game-side and are in the in-game test plan of PR #18.
 
 ## Values
 
 | Value | Amount | Source |
 |---|---|---|
-| Geothermal rate | 60 units per 30 ticks | Design: reinjection is fast and intentional (README *Design notes*) |
-| Groundwater rate | 20 units per 90 ticks | Design: aquifers recharge slowly |
-| Crude oil and natural gas rate | 6 units per 120 ticks | Design: recovery is a modest, bounded improvement, not a refill |
-| Enabled-state check interval | 30 ticks | Same window as the geothermal rate; the auto-stop when full does not need per-tick precision |
+| Geothermal rate | 60 units per 30 ticks | Design for the ordering (README *Design notes*: reinjection is fast and intentional); the amount: no recorded reason, unchanged since 1.4 |
+| Groundwater rate | 20 units per 90 ticks | Design for the ordering (aquifers recharge slowly); the amount: no recorded reason |
+| Crude oil and natural gas rate | 6 units per 120 ticks | Design for the ordering (a modest, bounded improvement, not a refill); the amount: no recorded reason |
+| Enabled-state check interval | 30 ticks | Design (`GeologyRegenManager`): the auto-stop when full does not need per-tick precision; 30 is inherited from the earlier sampling interval |
 | Pump power | 220 kW each | No recorded reason |
 | Pump cost | 200 Steel, 2 workers each | No recorded reason |
-| Water injection recipe | 8 Water every 10 s | No recorded reason |
+| Water injection recipe | 8 Water every 10 s | No recorded reason (it matches the vanilla Groundwater pump's 8 Water every 10 s) |
 
-Up to 1.6.0 the rates used the game's `Fix32` and drifted from these fractions
+Before 1.6.0 the rates used the game's `Fix32` and drifted from these fractions
 (1603 instead of 1600 Groundwater units and 358 instead of 360 oil or gas units
 per year); they are exact since 1.6.0.
 
 ## Game code relied on
 
 `Machine.WorkedThisTick`, `Machine.TryGetNewWork`, `Entity.IsEnabledNow`,
+`Entity.UpdateIsEnabled`, the `IEntitiesManager` entity events and
+`GetAllEntitiesOfType` (subscribed with `AddNonSaveable`),
 `IVirtualResourceManager.RetrieveAllResourcesAt`,
 `IVirtualTerrainResource.AddAsMuchAs`, `IEntityAdditionValidator<LayoutEntityAddRequest>`.
 All public or protected; no Harmony. Confidence: probable (read from the IL of

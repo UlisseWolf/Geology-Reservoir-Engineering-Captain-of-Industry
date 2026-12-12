@@ -7,17 +7,19 @@ loads (AGENTS.md section 3).
 
 | Member (game 0.8.8) | How | Used by | Confidence | Skipped feature if missing |
 |---|---|---|---|---|
-| `createVirtualResources()` on `CurlandMap`, `AlphaStaticIslandMap`, `BeachStaticIslandMap`, `GoldenPeakStaticIslandMap`, `InsulaMortis`, `YouShallNotPassStaticIslandMap` (private, returns `ImmutableArray<IVirtualTerrainResource>`) | Harmony postfix | `NaturalGasMapPatch` | verified (found with this signature in the 0.8.8 assemblies) | associated gas on that map |
-| `VirtualResourceFeatureGenerator.GenerateResources()` | Harmony postfix | `NaturalGasMapPatch` | verified | associated gas on custom and editor maps |
-| `VirtualResourceManager.m_virtualResources`, `m_virtualResourcesMap` (private fields) | reflection, read and write | `NaturalGasMapPatch.RetrofitExistingSave` | verified | associated gas added to existing saves |
-| the only `ImmutableArray<ToolbarEntryData>` instance field of `LayoutEntityProto.Gfx` (compiler-generated name) | reflection, write | `VanillaCategoryFixupData` | verified | moving vanilla machines into this mod's subcategories |
-| `CargoShipProto.AvailableFuels` (public read-only field) | reflection, write | `ShipFuelData` | verified | gas ship fuels |
-| `WellPumpProto.ReserveDescription` (public read-only field) | reflection, write after mod translations are merged | `WellReserveTexts` | verified (field found); merge order probable (IL) | translated well reserve texts |
-| `ProtosDb.m_protoById` (private field) | reflection, add and remove one key while a save loads | `LegacyNaturalGasMigration` | verified (serializer round trip) | loading 1.5.x saves' Natural gas |
+| `createVirtualResources()` on `CurlandMap`, `AlphaStaticIslandMap`, `BeachStaticIslandMap`, `GoldenPeakStaticIslandMap`, `InsulaMortis`, `YouShallNotPassStaticIslandMap` (private, returns `ImmutableArray<IVirtualTerrainResource>`) | Harmony postfix | `NaturalGasMapPatch` | signature verified; behaviour probable | associated gas on that map |
+| `VirtualResourceFeatureGenerator.GenerateResources()` | Harmony postfix | `NaturalGasMapPatch` | signature verified; behaviour probable | associated gas on custom and editor maps |
+| `VirtualResourceManager.m_virtualResources`, `m_virtualResourcesMap` (private fields) | reflection, read and write | `NaturalGasMapPatch.RetrofitExistingSave` | signature verified; behaviour probable | associated gas added to existing saves |
+| the only `ImmutableArray<ToolbarEntryData>` instance field of `LayoutEntityProto.Gfx` (compiler-generated name) | reflection, write | `VanillaCategoryFixupData` | signature verified; behaviour probable | moving vanilla machines into this mod's subcategories |
+| `CargoShipProto.AvailableFuels` (public read-only field) | reflection, write | `ShipFuelData` | signature verified; behaviour probable | gas ship fuels |
+| `WellPumpProto.ReserveDescription` (public read-only field) | reflection, write after mod translations are merged | `WellReserveTexts` | signature verified; merge order probable (IL) | translated well reserve texts |
+| `ProtosDb.m_protoById` (private field) | reflection, add and remove one key while a save loads | `LegacyNaturalGasMigration` | verified (serializer round trip, PR #17) | loading 1.5.x saves' Natural gas |
 
-"Verified" here means each member was found with the expected signature by a
-throwaway program against the real Mafi 0.8.8 assemblies, and that wrong names
-or types return false without an exception. It does not mean tested in game.
+"Signature verified" means each member was found with the expected signature
+by a throwaway program against the real Mafi 0.8.8 assemblies, and that wrong
+names or types return false without an exception (described in PR #21). What
+the game does with the change is "probable", as the class headers say: read
+from the IL, not tested in game.
 
 ## Protected members overridden (no reflection)
 

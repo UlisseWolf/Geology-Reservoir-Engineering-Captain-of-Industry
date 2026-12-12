@@ -269,6 +269,7 @@ Source/
     InjectionPump.cs                  Custom machine entity
   Logic/                              Game-independent rules (rates, ledger, pump status), tested
 tests/LogicTests/                     Tests for Source/Logic: `dotnet run --project tests/LogicTests`
+docs/                                 One page per feature: values, their source, game code relied on
 Translations/
   it.json, fr.json, es.json, de.json, pt.json
 Assets/Geothermal/

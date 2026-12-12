@@ -23,8 +23,8 @@ Each table has a *Source* column:
 - **Design** points to the reason recorded in the README *Design notes* or in
   the code.
 - **No recorded reason** means the value has been in the mod since an earlier
-  version and nobody wrote down why. These are not wrong, but a change to them
-  needs a reason (AGENTS.md section 5).
+  version and nobody wrote down why. They are not known to be wrong, but a
+  change to them needs a reason (AGENTS.md section 5).
 
 Times are in game seconds at normal speed; a game month is 600 ticks
 (`Calendar.TICKS_PER_MONTH`), 60 seconds.

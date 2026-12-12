@@ -9,9 +9,9 @@ entity cannot mine more than one product). Researched together by
 
 | Deposit (ID) | Yields | Map colour | Thickness | Source |
 |---|---|---|---|---|
-| Geothermal reservoir (high enthalpy) `GeothermalHighEnthalpy` | Steam (high) | red `#CC281E` | 6 tiles | Design: real high-enthalpy reservoirs flash into high-pressure steam; red to orange to gold, hottest to coolest |
-| Geothermal reservoir (medium enthalpy) `GeothermalMediumEnthalpy` | Steam (low) | orange `#E67A14` | 8 tiles | Design, as above |
-| Geothermal reservoir (low enthalpy) `GeothermalLowEnthalpy` | Steam (depleted) | gold `#E6BC28` | 10 tiles | Design, as above |
+| Geothermal reservoir (high enthalpy) `GeothermalHighEnthalpy` | Steam (high) | red `#CC281E` | 6 tiles | Steam grade and colour: Design (`ProductsData`: real high-enthalpy reservoirs flash into high-pressure steam; red to orange to gold, hottest to coolest). Thickness: no recorded reason |
+| Geothermal reservoir (medium enthalpy) `GeothermalMediumEnthalpy` | Steam (low) | orange `#E67A14` | 8 tiles | as above |
+| Geothermal reservoir (low enthalpy) `GeothermalLowEnthalpy` | Steam (depleted) | gold `#E6BC28` | 10 tiles | as above |
 
 The deposits are not placed on the built-in maps by this mod; they are placed
 in the map editor like any vanilla deposit.
@@ -34,7 +34,9 @@ in the map editor like any vanilla deposit.
 
 ## Game code relied on
 
-Public API only: `WellPumpProtoBuilder`, `VirtualResourceProductProto`,
-`ResearchNodeProtoBuilder`. The wells' reserve-panel text is translated at
-registration because `WellPumpProto.ReserveDescription` is a plain string
-(the vanilla wells do the same).
+`WellPumpProtoBuilder`, `VirtualResourceProductProto` and
+`ResearchNodeProtoBuilder` (public API). The wells' reserve-panel text,
+`WellPumpProto.ReserveDescription`, is a plain string: it is set at
+registration and set again by reflection once the game has merged mod
+translations, which happens after every mod's `RegisterPrototypes`
+(`WellReserveTexts`, see [game-members.md](game-members.md)).
