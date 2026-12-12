@@ -71,8 +71,8 @@ public static class AssociatedGasPlanner {
     }
 
     /// <summary>
-    /// Gas capacity for an oil deposit, rounded down. Computed in <c>float</c>, exactly as up to
-    /// 1.6.0, so existing maps get the same quantities.
+    /// Gas capacity for an oil deposit, rounded down. Computed in <c>float</c>, exactly as in 1.5.x
+    /// and earlier, so existing maps get the same quantities.
     /// </summary>
     public static int GasCapacityFor(int oilConfiguredCapacity) => (int)(oilConfiguredCapacity * GAS_CAPACITY_FRACTION);
 }

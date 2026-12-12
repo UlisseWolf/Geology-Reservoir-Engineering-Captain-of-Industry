@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Reflection;
-using HarmonyLib;
 using Mafi;
 using Mafi.Base;
 using Mafi.Collections.ImmutableCollections;
@@ -68,6 +67,9 @@ internal class ShipFuelData : IModData {
     /// <summary>Natural Gas consumes this much more than Fuel Gas per journey, for the same ship.</summary>
     private static readonly Percent NATURAL_GAS_CONSUMPTION_MULTIPLIER = 130.Percent();
 
+    /// <summary>Public read-only field of <c>CargoShipProto</c> (IL, Mafi.Core 0.8.8). A string, not nameof, so this class never references the field directly.</summary>
+    private const string AVAILABLE_FUELS_FIELD = "AvailableFuels";
+
     public void RegisterData(ProtoRegistrator registrator) {
         ProtosDb db = registrator.PrototypesDb;
 
@@ -76,14 +78,18 @@ internal class ShipFuelData : IModData {
         ResearchNodeProto gasCombustion = db.GetOrThrow<ResearchNodeProto>(Ids.Research.GasCombustion);
         ResearchNodeProto naturalGasExtraction = db.GetOrThrow<ResearchNodeProto>(ModIds.ResearchNodes.NaturalGasExtraction);
 
-        if (!GameMembers.TryGetField(typeof(CargoShipProto), nameof(CargoShipProto.AvailableFuels), typeof(ImmutableArray<CargoShipProto.FuelData>),
+        if (!GameMembers.TryGetField(typeof(CargoShipProto), AVAILABLE_FUELS_FIELD, typeof(ImmutableArray<CargoShipProto.FuelData>),
                 "Fuel Gas and Natural Gas as cargo ship fuel", out FieldInfo availableFuelsField)) {
             return;
         }
 
+        // Read the field through reflection only: a direct `ship.AvailableFuels` in this method
+        // would be resolved when the method is compiled, and throw before the check above runs
+        // if the field changed.
         foreach (CargoShipProto ship in db.All<CargoShipProto>()) {
+            var currentFuels = (ImmutableArray<CargoShipProto.FuelData>)availableFuelsField.GetValue(ship);
             CargoShipProto.FuelData? dieselEntry = null;
-            foreach (CargoShipProto.FuelData entry in ship.AvailableFuels) {
+            foreach (CargoShipProto.FuelData entry in currentFuels) {
                 if (entry.FuelProto.Id == Ids.Products.Diesel) {
                     dieselEntry = entry;
                     break;
@@ -113,7 +119,7 @@ internal class ShipFuelData : IModData {
                 140.Percent(),
                 Option<CargoShipProto.Gfx>.None);
 
-            ImmutableArray<CargoShipProto.FuelData> updatedFuels = ship.AvailableFuels.AddRange(new List<CargoShipProto.FuelData> { fuelGasEntry, naturalGasEntry });
+            ImmutableArray<CargoShipProto.FuelData> updatedFuels = currentFuels.AddRange(new List<CargoShipProto.FuelData> { fuelGasEntry, naturalGasEntry });
             availableFuelsField.SetValue(ship, updatedFuels);
         }
     }

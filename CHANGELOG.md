@@ -35,6 +35,10 @@ sets the same version in `manifest.json`.
 - An oil injection pump and a natural gas injection pump on the same site
   competed for one recharge, so one of the two deposits was never recharged.
 
+- If a game update changes one of the game's internal methods or fields this
+  mod relies on, only the feature that needs it is skipped, with a line in the
+  game log, instead of the mod failing to load.
+
 ### For contributors
 
 - Every Harmony patch and reflective access checks its target first

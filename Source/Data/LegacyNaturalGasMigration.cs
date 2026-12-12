@@ -38,10 +38,12 @@ namespace GeologyReservoirEngineering.Data;
 ///
 /// Confidence: verified. A save written with the game's own <c>BlobWriter</c> and the old ID was
 /// read back with <c>BlobReader</c> and resolved to the Community Products product (Mafi.Core
-/// 0.8.8, offline test described in PR #17); not yet tested in game.
+/// 0.8.8, offline test described in PR #17), and the in-game checklist of PR #17 was ticked by
+/// the maintainer before merging.
 /// </summary>
 internal static class LegacyNaturalGasMigration {
 
+    /// <summary>Private ID lookup table of <c>ProtosDb</c> (IL, Mafi.Core 0.8.8).</summary>
     private const string PROTO_BY_ID_FIELD = "m_protoById";
 
     private static Dict<Proto.ID, Proto>? s_aliasedTable;
@@ -62,7 +64,12 @@ internal static class LegacyNaturalGasMigration {
 
         if (!GameMembers.TryGetField(typeof(ProtosDb), PROTO_BY_ID_FIELD, typeof(Dict<Proto.ID, Proto>),
                 $"loading '{ModIds.Products.LegacyNaturalGas}' from 1.5.x saves as '{ModIds.Products.NaturalGas}'", out FieldInfo field)
-            || field.GetValue(protosDb) is not Dict<Proto.ID, Proto> table) {
+            ) {
+            return;
+        }
+        if (field.GetValue(protosDb) is not Dict<Proto.ID, Proto> table) {
+            Log.Warning($"[Geology & Reservoir Engineering] ProtosDb.{PROTO_BY_ID_FIELD} is empty; " +
+                $"saves referencing '{ModIds.Products.LegacyNaturalGas}' cannot be migrated.");
             return;
         }
 

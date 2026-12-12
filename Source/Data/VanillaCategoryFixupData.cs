@@ -1,6 +1,4 @@
-using System.Linq;
 using System.Reflection;
-using HarmonyLib;
 using Mafi.Base;
 using Mafi.Collections.ImmutableCollections;
 using Mafi.Core.Entities.Static.Layout;
@@ -26,7 +24,7 @@ namespace GeologyReservoirEngineering.Data;
 /// A machine's toolbar categories are stored in <c>LayoutEntityProto.Gfx.Categories</c>, a
 /// get-only property assigned once when the prototype is constructed by the base game. There is
 /// no supported API to change it afterward, so this class locates the property's backing field
-/// by type using Harmony's <see cref="AccessTools"/> and overwrites it directly. This is
+/// by type using Harmony's <c>AccessTools</c> and overwrites it directly. This is
 /// reflection only - it does not patch any method, unlike the genuine method patches in
 /// <see cref="NaturalGasMapPatch"/>.
 ///

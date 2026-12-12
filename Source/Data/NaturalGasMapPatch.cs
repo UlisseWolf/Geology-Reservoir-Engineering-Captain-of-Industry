@@ -105,36 +105,44 @@ internal static class NaturalGasMapPatch {
     private const string DEPOSITS_LIST_FIELD = "m_virtualResources";
     private const string DEPOSITS_BY_PRODUCT_FIELD = "m_virtualResourcesMap";
 
-    private static readonly Type[] PATCHED_MAP_TYPES = {
-        typeof(CurlandMap),
-        typeof(AlphaStaticIslandMap),
-        typeof(BeachStaticIslandMap),
-        typeof(GoldenPeakStaticIslandMap),
-        typeof(InsulaMortis),
-        typeof(YouShallNotPassStaticIslandMap),
+    /// <summary>
+    /// The built-in maps, by full name (Mafi.Base 0.8.8), so that a map removed in a game update
+    /// skips only that map instead of failing to load this class.
+    /// </summary>
+    private static readonly string[] PATCHED_MAP_TYPES = {
+        "Mafi.Base.Terrain.Maps.CurlandMap",
+        "Mafi.Base.Terrain.Maps.AlphaStaticIslandMap",
+        "Mafi.Base.Terrain.Maps.BeachStaticIslandMap",
+        "Mafi.Base.Terrain.Maps.GoldenPeakStaticIslandMap",
+        "Mafi.Base.Terrain.Maps.InsulaMortis",
+        "Mafi.Base.Terrain.Maps.YouShallNotPassStaticIslandMap",
     };
 
     public static void Apply(Harmony harmony) {
         var postfix = new HarmonyMethod(AccessTools.Method(typeof(NaturalGasMapPatch), nameof(MapPostfix)));
         int patchedMaps = 0;
-        foreach (Type mapType in PATCHED_MAP_TYPES) {
-            if (GameMembers.TryGetMethod(mapType, MAP_DEPOSITS_METHOD, Type.EmptyTypes, typeof(ImmutableArray<IVirtualTerrainResource>),
-                    $"associated natural gas on the {mapType.Name} map", out MethodInfo original)) {
-                harmony.Patch(original, postfix: postfix);
+        foreach (string mapTypeName in PATCHED_MAP_TYPES) {
+            string feature = $"associated natural gas on the {mapTypeName} map";
+            if (GameMembers.TryGetType(mapTypeName, feature, out Type mapType)
+                && GameMembers.TryGetMethod(mapType, MAP_DEPOSITS_METHOD, Type.EmptyTypes, typeof(ImmutableArray<IVirtualTerrainResource>), feature, out MethodInfo original)
+                && GameMembers.TryPatch(harmony, original, postfix, feature)) {
                 patchedMaps++;
             }
         }
 
+        const string generatorFeature = "associated natural gas on custom and editor maps";
         bool patchedGenerator = GameMembers.TryGetMethod(typeof(VirtualResourceFeatureGenerator), nameof(VirtualResourceFeatureGenerator.GenerateResources),
-            Type.EmptyTypes, typeof(ImmutableArray<IVirtualTerrainResource>), "associated natural gas on custom and editor maps", out MethodInfo generatorOriginal);
-        if (patchedGenerator) {
-            harmony.Patch(generatorOriginal, postfix: new HarmonyMethod(AccessTools.Method(typeof(NaturalGasMapPatch), nameof(GeneratorPostfix))));
-        }
+                Type.EmptyTypes, typeof(ImmutableArray<IVirtualTerrainResource>), generatorFeature, out MethodInfo generatorOriginal)
+            && GameMembers.TryPatch(harmony, generatorOriginal, new HarmonyMethod(AccessTools.Method(typeof(NaturalGasMapPatch), nameof(GeneratorPostfix))), generatorFeature);
 
         Log.Info($"[Geology & Reservoir Engineering] Associated natural gas: patched {patchedMaps} of {PATCHED_MAP_TYPES.Length} built-in maps" +
             (patchedGenerator ? " and the custom map generator." : "; the custom map generator was skipped."));
     }
 
+    /// <summary>
+    /// Runs after a built-in map's <c>createVirtualResources()</c>: adds the associated gas of every
+    /// crude oil deposit in the returned list.
+    /// </summary>
     private static void MapPostfix(ref ImmutableArray<IVirtualTerrainResource> __result) {
         if (NaturalGasProto == null) {
             return;
@@ -147,7 +155,8 @@ internal static class NaturalGasMapPatch {
 
     /// <summary>
     /// A feature generator produces the deposit of one map-editor placement. The gas goes at the
-    /// configured position with height 0 and the configured capacity and radius, as up to 1.6.0.
+    /// configured position with height 0 and the configured capacity and radius, unless the
+    /// result already has gas there, as in 1.5.x and earlier.
     /// </summary>
     private static void GeneratorPostfix(VirtualResourceFeatureGenerator __instance, ref ImmutableArray<IVirtualTerrainResource> __result) {
         if (NaturalGasProto == null) {
@@ -158,21 +167,21 @@ internal static class NaturalGasMapPatch {
             return;
         }
 
-        // The configured deposit goes first, so it is planned before any oil in the result: only
-        // gas already in the result can block it, as up to 1.6.0. Only that one is added.
         Tile3i gasPosition = config.Position.Tile2iRounded.ExtendZ(0);
-        var deposits = new List<AssociatedGasPlanner.Deposit<Tile3i>> {
-            new(gasPosition, isCrudeOil: true, isNaturalGas: false, config.ConfiguredCapacity.Value),
-        };
-        deposits.AddRange(__result.AsEnumerable().Select(asDeposit));
-
-        foreach (AssociatedGasPlanner.PlannedGas<Tile3i> gas in AssociatedGasPlanner.Plan(deposits)) {
-            if (gas.OilDepositIndex == 0) {
-                __result = __result.Add(new SimpleVirtualResource(NaturalGasProto, new Quantity(gas.GasCapacity), gasPosition, config.MaxRadius));
-            }
+        bool alreadyHasGas = __result.AsEnumerable().Any(r => r.Product.Id == NaturalGasProto.Id && r.Position == gasPosition);
+        if (alreadyHasGas) {
+            return;
         }
+
+        int gasCapacity = AssociatedGasPlanner.GasCapacityFor(config.ConfiguredCapacity.Value);
+        __result = __result.Add(new SimpleVirtualResource(NaturalGasProto, new Quantity(gasCapacity), gasPosition, config.MaxRadius));
     }
 
+    /// <summary>
+    /// Adds missing associated gas to an already-loaded world, new or restored from a save. Called
+    /// once per game session from <c>GeologyReservoirEngineeringMod.Initialize</c>; on a brand new
+    /// game the deposit list may not be populated yet, and there is then nothing to do.
+    /// </summary>
     public static void RetrofitExistingSave(IVirtualResourceManager virtualResourceManager) {
         if (NaturalGasProto == null) {
             return;

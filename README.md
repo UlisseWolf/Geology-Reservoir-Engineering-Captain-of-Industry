@@ -28,7 +28,7 @@ Harmony — see [How this mod uses Harmony](#how-this-mod-uses-harmony).
 | Natural Gas Rig on the World Map | Released in 1.5.0 |
 | Fuel Gas and Natural Gas as cargo ship fuel | Released in 1.5.0 |
 | Fuel Gas and Natural Gas generators | Released in 1.5.0 |
-| Natural Gas from Community Products, 1.5.x save migration | Not yet tested in game |
+| Natural Gas from Community Products, 1.5.x save migration | Checked in game by the maintainer (PR #17 checklist) |
 | Oil and gas recharge on the same site, exact recharge totals | Not yet tested in game |
 | Injection pump placement check and "Invalid placement" state | Not yet tested in game |
 | Maximum recharge shown in the reserve panel | Not yet tested in game |

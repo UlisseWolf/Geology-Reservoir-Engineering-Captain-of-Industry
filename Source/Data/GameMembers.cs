@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
+using HarmonyLib;
 using Mafi;
 
 namespace GeologyReservoirEngineering.Data;
@@ -22,13 +23,13 @@ internal static class GameMembers {
     /// types and this return type.
     /// </summary>
     public static bool TryGetMethod(Type type, string name, Type[] parameterTypes, Type returnType, string feature, out MethodInfo method) {
-        method = type.GetMethod(name, ANY_INSTANCE | BindingFlags.DeclaredOnly, null, parameterTypes, null)!;
+        method = type.GetMethod(name, ANY_INSTANCE | BindingFlags.DeclaredOnly | BindingFlags.ExactBinding, null, parameterTypes, null)!;
         if (method == null) {
             warn(type, name, $"method ({describe(parameterTypes)}) not found", feature);
             return false;
         }
         if (method.ReturnType != returnType) {
-            warn(type, name, $"returns {method.ReturnType.Name}, expected {returnType.Name}", feature);
+            warn(type, name, $"returns {method.ReturnType.FullDescription()}, expected {returnType.FullDescription()}", feature);
             method = null!;
             return false;
         }
@@ -48,7 +49,7 @@ internal static class GameMembers {
     public static bool TryGetOnlyFieldOfType(Type type, Type fieldType, string feature, out FieldInfo field) {
         FieldInfo[] candidates = type.GetFields(ANY_INSTANCE | BindingFlags.DeclaredOnly).Where(f => f.FieldType == fieldType).ToArray();
         if (candidates.Length != 1) {
-            warn(type, $"<field of type {fieldType.Name}>", $"{candidates.Length} candidates, expected exactly 1", feature);
+            warn(type, $"<field of type {fieldType.FullDescription()}>", $"{candidates.Length} candidates, expected exactly 1", feature);
             field = null!;
             return false;
         }
@@ -62,14 +63,40 @@ internal static class GameMembers {
             return false;
         }
         if (field.FieldType != fieldType) {
-            warn(type, name, $"has type {field.FieldType.Name}, expected {fieldType.Name}", feature);
+            warn(type, name, $"has type {field.FieldType.FullDescription()}, expected {fieldType.FullDescription()}", feature);
             field = null!;
             return false;
         }
         return true;
     }
 
-    private static string describe(Type[] types) => string.Join(", ", types.Select(t => t.Name));
+    /// <summary>
+    /// Applies a Harmony patch to a target found by <see cref="TryGetMethod"/>; if Harmony itself
+    /// fails (for example the method cannot be patched any more), logs and returns false instead
+    /// of throwing during load.
+    /// </summary>
+    public static bool TryPatch(Harmony harmony, MethodInfo original, HarmonyMethod postfix, string feature) {
+        try {
+            harmony.Patch(original, postfix: postfix);
+            return true;
+        }
+        catch (Exception e) {
+            warn(original.DeclaringType!, original.Name, $"Harmony could not patch it ({e.GetType().Name}: {e.Message})", feature);
+            return false;
+        }
+    }
+
+    /// <summary>A game type by full name, for types that may disappear in a game update.</summary>
+    public static bool TryGetType(string fullName, string feature, out Type type) {
+        type = AccessTools.TypeByName(fullName);
+        if (type == null) {
+            Log.Warning($"[Geology & Reservoir Engineering] Type {fullName} not found. Skipping: {feature}.");
+            return false;
+        }
+        return true;
+    }
+
+    private static string describe(Type[] types) => string.Join(", ", types.Select(t => t.FullDescription()));
 
     private static void warn(Type type, string member, string problem, string feature) {
         Log.Warning($"[Geology & Reservoir Engineering] {type.FullName}.{member}: {problem}. " +

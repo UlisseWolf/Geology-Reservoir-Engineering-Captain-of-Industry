@@ -53,14 +53,15 @@ internal static class AssociatedGasTests {
     }
 
     /// <summary>
-    /// The loop NaturalGasMapPatch ran up to 1.6.0, rewritten with plain types: for each oil
+    /// The loop NaturalGasMapPatch ran in 1.5.x and earlier, rewritten with plain types: for each oil
     /// deposit, skip it if gas already sits at its position or was just planned there, else
     /// plan (int)(capacity * 0.4f). AGENTS.md section 4.4.
     /// </summary>
-    private static List<(int Position, int GasCapacity)> oldLoop(List<AssociatedGasPlanner.Deposit<int>> map) {
+    private static List<(int Position, int GasCapacity, int OilIndex)> oldLoop(List<AssociatedGasPlanner.Deposit<int>> map) {
         const float GAS_CAPACITY_FRACTION = 0.4f;
-        var additions = new List<(int Position, int GasCapacity)>();
-        foreach (var resource in map) {
+        var additions = new List<(int Position, int GasCapacity, int OilIndex)>();
+        for (int index = 0; index < map.Count; index++) {
+            var resource = map[index];
             if (!resource.IsCrudeOil) {
                 continue;
             }
@@ -69,7 +70,8 @@ internal static class AssociatedGasTests {
             if (alreadyHasGas) {
                 continue;
             }
-            additions.Add((resource.Position, (int)(resource.ConfiguredCapacity * GAS_CAPACITY_FRACTION)));
+            // The old code took the radius from this same oil deposit; OilIndex stands for it.
+            additions.Add((resource.Position, (int)(resource.ConfiguredCapacity * GAS_CAPACITY_FRACTION), index));
         }
         return additions;
     }
@@ -85,7 +87,7 @@ internal static class AssociatedGasTests {
                 items.Add(new AssociatedGasPlanner.Deposit<int>(random.Next(0, 6), kind == 0, kind == 1, random.Next(0, 2_000_000)));
             }
             var expected = oldLoop(items);
-            var actual = AssociatedGasPlanner.Plan(items).Select(p => (p.Position, p.GasCapacity)).ToList();
+            var actual = AssociatedGasPlanner.Plan(items).Select(p => (p.Position, p.GasCapacity, p.OilDepositIndex)).ToList();
             if (!expected.SequenceEqual(actual)) {
                 mismatches++;
             }
