@@ -9,7 +9,9 @@ prototypes through `ProtoRegistrator`, runs services through dependency
 injection, and, where the game has no public API, uses Harmony or reflection.
 The Natural Gas product itself comes from the
 [Community Products](https://github.com/Kayser1444/CoI_CommunityProducts)
-library, a required dependency.
+library, a required dependency. The research screen is laid out by
+[Procedural Research Tree](https://coigame.com/Mod/1209/Procedural-Research-Tree),
+also a required dependency; the mod calls none of its code.
 
 Your work is judged on three things, in this order:
 
@@ -105,8 +107,8 @@ rules yet.
   (`InjectionPump.SerializeData`) without a versioned migration that reads old
   saves; prefer state that is not saved.
 - **No new dependencies** (mods, libraries, packages) without your human's
-  explicit approval. Community Products is approved; WorldGen++ is optional and
-  must stay optional.
+  explicit approval. Community Products and Procedural Research Tree are
+  approved; WorldGen++ is optional and must stay optional.
 - **Do not edit** `Libs/`, `LICENSE`, `.github/`, `GeologyReservoirEngineering.csproj`
   or `manifest.json` dependencies unless the change is explicitly about them.
   Allowed without asking: new `.cs` files under `Source/`, new tests in
