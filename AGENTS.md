@@ -9,7 +9,9 @@ prototypes through `ProtoRegistrator`, runs services through dependency
 injection, and, where the game has no public API, uses Harmony or reflection.
 The Natural Gas product itself comes from the
 [Community Products](https://github.com/Kayser1444/CoI_CommunityProducts)
-library, a required dependency.
+library, a required dependency. The research screen is laid out by
+[Procedural Research Tree](https://coigame.com/Mod/1209/Procedural-Research-Tree),
+also a required dependency; the mod calls none of its code.
 
 Your work is judged on three things, in this order:
 

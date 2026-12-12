@@ -214,6 +214,9 @@ maps were patched.
 - Captain of Industry, version 0.8.8 or later.
 - [Community Products](https://github.com/Kayser1444/CoI_CommunityProducts) 0.1.6 or later,
   which provides the Natural Gas product. It is a required manifest dependency.
+- [Procedural Research Tree](https://coigame.com/Mod/1209/Procedural-Research-Tree) 1.1.2 or
+  later, which lays out the research screen. It is a required manifest dependency, chosen by
+  the maintainer; the mod calls none of its code.
 - .NET Framework 4.8 SDK (for building from source).
 
 [Harmony](https://github.com/pardeike/Harmony) (`0Harmony.dll`) is bundled in `Libs/`; no

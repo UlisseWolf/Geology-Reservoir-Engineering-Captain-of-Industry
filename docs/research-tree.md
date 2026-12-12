@@ -34,7 +34,7 @@ all 209 vanilla positions:
 | X is a multiple of 4 | Every vanilla node has one, so each mod node sits in a vanilla column. Procedural Research Tree's column tools and Grid layouts work by column (same X). Three nodes used to be 2 units off a column. |
 | No other node is closer than 4 units in both X and Y | 4 is the smallest spacing between two vanilla nodes, in either direction. |
 | Each node is right of all its parents | Research progresses left to right in vanilla. |
-| The first two rules still hold with every vanilla node shifted 4 units right | Kayser's Pre-Industrial Era shifts the vanilla tree this way (Procedural Research Tree's changelog for 1.1.0 subtracts 4 from X for it). Underground water injection, Geothermal extraction and both natural gas nodes overlapped a vanilla node with that shift. |
+| The first two rules still hold with every vanilla node shifted 4 units right | Kayser's Pre-Industrial Era (KPIE) adds research and shifts the tree 4 units right (Procedural Research Tree's changelog for 1.1.0, and its text "compensate for Kayser's Pre-Industrial Era (+4 X)"). Whether KPIE also shifts the nodes of other mods was not checked. If it shifts only vanilla, the old positions of Underground water injection, Geothermal extraction and both natural gas nodes overlapped a vanilla node; if it shifts every node, this rule changes nothing. It is a precaution either way. |
 
 Nodes of other mods cannot be known in advance, so these rules cannot rule out
 a collision with them.
@@ -45,13 +45,17 @@ a collision with them.
 (mod ID `procedural-research-tree`, 1.1.2 or later) is a required dependency.
 It handles what the rules above cannot: its default layout, *Overlap
 Correction 1*, keeps branches that do not collide where their mod put them and
-moves colliding branches vertically, in steps of 4 grid units. It never changes
-prerequisites, costs, unlocks or research progress, and it can be removed from
-a save. Its *Vanilla (Original)* layout shows the positions in the table above.
+moves the branches that do (readme of 1.1.2). Its changelog for 0.1.0b says the
+moves are vertical, in steps of 4 grid units; the 1.1.2 readme does not repeat
+it. It never changes prerequisites, costs, unlocks or research progress, and it
+can be removed from a save. The player can pick another layout (*Vanilla*,
+*Grid 1*, *Grid 2* or a custom one); then nodes go where that layout puts them. Its *Vanilla (Original)* layout shows the positions in the table above.
 
 This mod does not call any Procedural Research Tree code; it has no public API.
 The dependency is declared only in `manifest.json`, so the game makes players
-install it. With the default layout, a node of this mod moves only if another
+install it. It is required, not optional, because the maintainer asked for it;
+the nodes' positions already clear vanilla research without it, so moving it to
+`optional_mod_dependencies` would not break anything in this mod. With the default layout, a node of this mod moves only if another
 mod puts research where this mod's nodes are.
 
 Confidence: the vanilla positions and the rules are checked against the game

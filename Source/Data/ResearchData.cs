@@ -43,8 +43,8 @@ namespace GeologyReservoirEngineering.Data;
 /// consistent with one of its two recipes consuming Super-pressurized steam — at a cost of 260,
 /// positioned at (200, 33), on the same row as "Super heated steam" (156, 33), far enough right
 /// to also clear a cluster of nodes belonging to a different, unrelated third-party mod (Fusion
-/// Horizon) that happens to occupy (124-195, 31-50) in this save's tree - the margin-check
-/// method described below only checks vanilla positions, so a collision with another mod's
+/// Horizon) that happens to occupy (124-195, 31-50) in this save's tree - the placement rules
+/// described below only check vanilla positions, so a collision with another mod's
 /// nodes isn't caught by it; there is no general way to know every other mod's node positions in
 /// advance, so a wide margin here is a mitigation, not a guarantee. Acid stimulation depends on
 /// the vanilla "Sulfur processing" node (cost 54) — consistent with its recipe consuming Acid,
@@ -81,15 +81,15 @@ namespace GeologyReservoirEngineering.Data;
 /// </item>
 /// </list>
 ///
-/// Placement rules, shared with Procedural Research Tree (a required dependency, see
-/// <c>docs/research-tree.md</c>), checked against every vanilla position set in Mafi.Base's
+/// Placement rules, chosen to suit Procedural Research Tree's column-based layouts and tools (a
+/// required dependency, see <c>docs/research-tree.md</c>), checked against every vanilla position set in Mafi.Base's
 /// <c>ResearchNodesPositionSetup</c>:
 /// <list type="bullet">
 /// <item>X is a multiple of 4, like every vanilla node, so each node sits in a vanilla column.</item>
 /// <item>No other node is closer than 4 units in both X and Y, the smallest spacing vanilla uses.</item>
 /// <item>Each node is to the right of all its parents.</item>
 /// <item>The first two rules also hold with the whole vanilla tree shifted 4 units right, as
-/// Kayser's Pre-Industrial Era does.</item>
+/// Kayser's Pre-Industrial Era does to vanilla research (an assumption, see the docs page).</item>
 /// </list>
 /// Nodes of other mods are not known in advance; Procedural Research Tree's default layout
 /// moves a colliding branch instead.

@@ -18,8 +18,8 @@ sets the same version in `manifest.json`.
 - The injection pump's reserve panel lists the maximum recharge per deposit and
   explains that more pumps or recipes on the same deposit do not raise it.
 - Procedural Research Tree (`procedural-research-tree >= 1.1.2`) is a new
-  required dependency; it lays out the research screen so the mod's nodes do
-  not overlap research of other mods.
+  required dependency. With its default layout it moves research branches that
+  collide, including collisions with research of other mods.
 - Five research nodes moved onto the vanilla research grid and out of the way
   of Kayser's Pre-Industrial Era: Underground water injection (28, 29) to
   (32, 29), Geothermal extraction (82, 33) to (84, 33), Acid stimulation
