@@ -142,7 +142,7 @@ internal class MachinesData : IModData {
             "Assets/Base/Machines/Pump/LandWaterPump.prefab",
             categories,
             machineSoundPrefabPath: default,
-            useSemiInstancedRendering: true,
+            useSemiInstancedRendering: false,
             visualizedLayers: visualizedLayers);
 
         var proto = new InjectionPumpProto(
@@ -235,7 +235,7 @@ internal class MachinesData : IModData {
             "Assets/Base/Machines/Pump/LandWaterPump.prefab",
             categories,
             machineSoundPrefabPath: default,
-            useSemiInstancedRendering: true,
+            useSemiInstancedRendering: false,
             visualizedLayers: visualizedLayers);
 
         var proto = new InjectionPumpProto(
@@ -348,7 +348,7 @@ internal class MachinesData : IModData {
             "Assets/Base/Machines/Pump/LandWaterPump.prefab",
             categories,
             machineSoundPrefabPath: default,
-            useSemiInstancedRendering: true,
+            useSemiInstancedRendering: false,
             visualizedLayers: visualizedLayers);
 
         var proto = new InjectionPumpProto(
@@ -399,8 +399,18 @@ internal class MachinesData : IModData {
     /// The animation of the vanilla Groundwater pump, whose prefab all seven machines reuse: one
     /// looping animation at normal speed, as <c>WellPumpsData</c> sets it for
     /// <c>Ids.Machines.LandWaterPump</c> (<c>AnimationParams.Loop(null, false, null)</c>, IL of
-    /// Mafi.Base 0.8.8). Without animation parameters the game never plays the prefab's
-    /// animation, so the machines stood still while working.
+    /// Mafi.Base 0.8.8). Its state name defaults to "Main", which is a state of the prefab's own
+    /// Animator controller (<c>LandWaterPump</c>, state <c>Base Layer.Main</c>).
+    ///
+    /// The seven machines do not use semi-instanced rendering, unlike the vanilla pump. With it,
+    /// the game plays animations from data baked in advance, which it looks up under the
+    /// registering mod's generated-animations folder (<c>Gfx.GetGeneratedAnimationsPathRoot</c>:
+    /// "TODO" for any mod that is not the base game or a DLC), and it removes the prefab's
+    /// Animator. A mod has no baked data there, so the machine would stay still and the log would
+    /// report "Animation data not found". Without semi-instancing the game drives the prefab's
+    /// Animator directly (<c>EntitiesAnimationsUpdater</c>, Mafi.Unity 0.8.8: <c>Animator.Play</c>
+    /// with the state name, speed from the machine's progress). The cost is one regular
+    /// GameObject per machine instead of instanced drawing, negligible for these buildings.
     /// </summary>
     private static AnimationParams groundwaterPumpAnimation()
         => AnimationParams.Loop(speed: null, playBackwardsWhenFlipped: false, stateName: null);
@@ -438,7 +448,6 @@ internal class MachinesData : IModData {
             .SetElectricityConsumption(electricityKw.Kw())
             .SetMinedProduct(minedResource)
             .SetCategories(ModIds.ToolbarCategories.Geothermal)
-            .EnableSemiInstancedRendering()
             .BuildAndAdd();
 
         registrator.RecipeProtoBuilder
@@ -478,7 +487,6 @@ internal class MachinesData : IModData {
             .SetElectricityConsumption(180.Kw())
             .SetMinedProduct(ModIds.VirtualResources.NaturalGas)
             .SetCategories(ModIds.ToolbarCategories.OilWells)
-            .EnableSemiInstancedRendering()
             .BuildAndAdd();
 
         registrator.RecipeProtoBuilder

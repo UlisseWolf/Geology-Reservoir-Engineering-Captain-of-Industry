@@ -12,7 +12,9 @@ groundwater (the game) and the geothermal deposits (this mod, see
 | Natural gas injection pump (`NaturalGasInjectionPump`) | Natural gas | see [natural-gas.md](natural-gas.md) |
 
 All three use the vanilla Groundwater pump's model (`LandWaterPump.prefab`) and
-its looping animation, which plays while the pump works.
+its looping animation, which plays while the pump works. They do not use
+semi-instanced rendering, so the game plays the model's own Animator (see
+[geothermal.md](geothermal.md)).
 
 ## Rules
 

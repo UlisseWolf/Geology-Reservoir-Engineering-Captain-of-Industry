@@ -58,7 +58,7 @@ a year.
 | Output every 10 s | 6 Steam (high) | 6 Steam (low) | 6 Steam (depleted) | No recorded reason |
 | Power | 220 kW | 160 kW | 110 kW | No recorded reason (falls with the steam grade) |
 | Cost | 220 Steel, 3 workers | 180 Steel, 2 workers | 140 Steel, 2 workers | No recorded reason (falls with the steam grade) |
-| Model, layout and animation | vanilla Groundwater pump (`LandWaterPump.prefab`, looping animation as `AnimationParams.Loop()`) | same | same | Vanilla: no dedicated model exists; the animation parameters are the ones `WellPumpsData` sets for the Groundwater pump (IL, Mafi.Base 0.8.8) |
+| Model, layout and animation | vanilla Groundwater pump (`LandWaterPump.prefab`, looping animation as `AnimationParams.Loop()`, played by the model's Animator: no semi-instanced rendering) | same | same | Vanilla: no dedicated model exists; the animation parameters are the ones `WellPumpsData` sets for the Groundwater pump (IL, Mafi.Base 0.8.8). Semi-instanced animation needs data baked by the game's developers, which a mod cannot have (see `MachinesData.groundwaterPumpAnimation`) |
 
 ## Research
 
