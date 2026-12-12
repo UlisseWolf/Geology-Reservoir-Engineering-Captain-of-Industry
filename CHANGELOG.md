@@ -17,6 +17,15 @@ sets the same version in `manifest.json`.
   longer consumes its input.
 - The injection pump's reserve panel lists the maximum recharge per deposit and
   explains that more pumps or recipes on the same deposit do not raise it.
+- Procedural Research Tree (`procedural-research-tree >= 1.1.2`) is a new
+  required dependency; it lays out the research screen so the mod's nodes do
+  not overlap research of other mods.
+- Five research nodes moved onto the vanilla research grid and out of the way
+  of Kayser's Pre-Industrial Era: Underground water injection (28, 29) to
+  (32, 29), Geothermal extraction (82, 33) to (84, 33), Acid stimulation
+  (70, 35) to (68, 35), Natural gas extraction (102, 3) to (104, 3), and
+  Underground gas storage (108, 1) to (108, 3). Prerequisites and costs are
+  unchanged.
 - Recharge totals are exact: 1600 instead of 1603 groundwater units and 360
   instead of 358 oil or gas units per game year.
 

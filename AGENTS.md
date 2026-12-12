@@ -105,8 +105,8 @@ rules yet.
   (`InjectionPump.SerializeData`) without a versioned migration that reads old
   saves; prefer state that is not saved.
 - **No new dependencies** (mods, libraries, packages) without your human's
-  explicit approval. Community Products is approved; WorldGen++ is optional and
-  must stay optional.
+  explicit approval. Community Products and Procedural Research Tree are
+  approved; WorldGen++ is optional and must stay optional.
 - **Do not edit** `Libs/`, `LICENSE`, `.github/`, `GeologyReservoirEngineering.csproj`
   or `manifest.json` dependencies unless the change is explicitly about them.
   Allowed without asking: new `.cs` files under `Source/`, new tests in

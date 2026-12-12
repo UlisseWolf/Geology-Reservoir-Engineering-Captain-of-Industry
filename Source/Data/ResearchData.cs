@@ -14,14 +14,14 @@ namespace GeologyReservoirEngineering.Data;
 /// <item>
 /// <b>Underground water injection</b> unlocks the water injection pump and its one recipe
 /// (<c>AddRecipeToUnlock(ModIds.Recipes.Injection)</c> with <c>unlockAllRecipes: false</c>). It
-/// depends on (<c>AddParents</c>) the vanilla "Groundwater pump" node, but is positioned
-/// (<c>SetGridPosition</c>) beneath "Settlement water" — the unlock dependency and the node's
-/// position in the research tree are set independently.
+/// depends on (<c>AddParents</c>) the vanilla "Groundwater pump" node (24, 25). Positioned
+/// (<c>SetGridPosition</c>) at (32, 29), beneath "Housing II" (32, 25) — the unlock dependency
+/// and the node's position in the research tree are set independently.
 /// </item>
 /// <item>
 /// <b>Geothermal extraction</b> unlocks the three geothermal wells. It depends on Underground
 /// water injection and three vanilla nodes: Power generation II, Water recovery, and Power
-/// generation III. Positioned at (82, 33), near "Power generation III" (76, 31).
+/// generation III. Positioned at (84, 33), right of "Power generation III" (76, 31).
 /// </item>
 /// <item>
 /// <b>Enhanced oil recovery</b>, <b>Hydraulic fracturing</b>, <b>Thermal enhanced oil
@@ -48,7 +48,7 @@ namespace GeologyReservoirEngineering.Data;
 /// nodes isn't caught by it; there is no general way to know every other mod's node positions in
 /// advance, so a wide margin here is a mitigation, not a guarantee. Acid stimulation depends on
 /// the vanilla "Sulfur processing" node (cost 54) — consistent with its recipe consuming Acid,
-/// itself unlocked by that same node — at a cost of 65, positioned at (70, 35).
+/// itself unlocked by that same node — at a cost of 65, positioned at (68, 35).
 /// </item>
 /// <item>
 /// <b>Natural gas extraction</b> unlocks the natural gas well and, via
@@ -66,7 +66,7 @@ namespace GeologyReservoirEngineering.Data;
 /// that node depends on this one, the recipe is never usable before its machine exists.
 /// Depends on the vanilla "Hydrogen production" node (cost 72), keeping the dependency
 /// alongside other gas-handling technologies rather than the oil-extraction branch, at a cost
-/// of 85, positioned at (102, 3), near "Hydrogen production" (88, 3).
+/// of 85, positioned at (104, 3), on the same row as "Hydrogen production" (88, 3).
 /// </item>
 /// <item>
 /// <b>Underground gas storage</b> unlocks the dedicated natural gas injection pump (a separate
@@ -77,14 +77,22 @@ namespace GeologyReservoirEngineering.Data;
 /// gated by different nodes even though they share a machine and don't interfere with each
 /// other at runtime. Depends only on Natural gas extraction, since storage is a use for
 /// already-treated gas, downstream of being able to extract/treat it at all, at a cost of 100,
-/// positioned at (108, 1).
+/// positioned at (108, 3), on the same row as Natural gas extraction.
 /// </item>
 /// </list>
 ///
-/// Every grid position above was verified to have a minimum 6-unit clearance in both X and Y
-/// from every vanilla node position registered in <c>ResearchNodesPositionSetup.cs</c> - an
-/// exact-coordinate match isn't sufficient, since two node boxes positioned only a few units
-/// apart render visually merged in-game even without sharing a coordinate.
+/// Placement rules, shared with Procedural Research Tree (a required dependency, see
+/// <c>docs/research-tree.md</c>), checked against every vanilla position set in Mafi.Base's
+/// <c>ResearchNodesPositionSetup</c>:
+/// <list type="bullet">
+/// <item>X is a multiple of 4, like every vanilla node, so each node sits in a vanilla column.</item>
+/// <item>No other node is closer than 4 units in both X and Y, the smallest spacing vanilla uses.</item>
+/// <item>Each node is to the right of all its parents.</item>
+/// <item>The first two rules also hold with the whole vanilla tree shifted 4 units right, as
+/// Kayser's Pre-Industrial Era does.</item>
+/// </list>
+/// Nodes of other mods are not known in advance; Procedural Research Tree's default layout
+/// moves a colliding branch instead.
 /// </summary>
 internal class ResearchData : IResearchNodesData, IModData {
 
@@ -94,7 +102,7 @@ internal class ResearchData : IResearchNodesData, IModData {
         registrator.ResearchNodeProtoBuilder
             .Start("Underground water injection", ModIds.ResearchNodes.SubsurfaceInjection, costMonths: 28)
             .AddParents(groundwaterPump)
-            .SetGridPosition(new Vector2i(28, 29))
+            .SetGridPosition(new Vector2i(32, 29))
             .AddMachineToUnlock(ModIds.Machines.WaterInjectionPump, unlockAllRecipes: false)
             .AddRecipeToUnlock(ModIds.Recipes.Injection)
             .BuildAndAdd();
@@ -109,7 +117,7 @@ internal class ResearchData : IResearchNodesData, IModData {
             .Start("Geothermal extraction", ModIds.ResearchNodes.GeothermalExtraction, costMonths: 90)
             .Description("Unlocks the three geothermal extraction wells, tapping high, medium, and low enthalpy reservoirs to produce steam.")
             .AddParents(subsurfaceInjection, powerGeneration2, waterRecovery, powerGeneration3)
-            .SetGridPosition(new Vector2i(82, 33))
+            .SetGridPosition(new Vector2i(84, 33))
             .AddMachineToUnlock(ModIds.Machines.WellHighEnthalpy, unlockAllRecipes: true)
             .AddMachineToUnlock(ModIds.Machines.WellMediumEnthalpy, unlockAllRecipes: true)
             .AddMachineToUnlock(ModIds.Machines.WellLowEnthalpy, unlockAllRecipes: true)
@@ -162,7 +170,7 @@ internal class ResearchData : IResearchNodesData, IModData {
             .Start("Acid stimulation", ModIds.ResearchNodes.AcidStimulation, costMonths: 65)
             .Description("Unlocks acid injection on the oil injection pump, recovering additional oil from an existing crude oil deposit.")
             .AddParents(sulfurProcessing)
-            .SetGridPosition(new Vector2i(70, 35))
+            .SetGridPosition(new Vector2i(68, 35))
             .AddMachineToUnlock(ModIds.Machines.OilInjectionPump, unlockAllRecipes: false)
             .AddRecipeToUnlock(ModIds.Recipes.AcidStimulation)
             .BuildAndAdd();
@@ -195,7 +203,7 @@ internal class ResearchData : IResearchNodesData, IModData {
             .Start("Natural gas extraction", ModIds.ResearchNodes.NaturalGasExtraction, costMonths: 85)
             .Description("Unlocks the natural gas well, the treatment recipe (Natural Gas into Fuel Gas), direct burning in the Flare and the gas-fired Boiler, thermal enhanced gas recovery (Low-pressure steam injection), and the Fuel Gas and Natural Gas generators.")
             .AddParents(hydrogenProduction)
-            .SetGridPosition(new Vector2i(102, 3))
+            .SetGridPosition(new Vector2i(104, 3))
             .AddMachineToUnlock(ModIds.Machines.NaturalGasWell, unlockAllRecipes: true)
             .AddLayoutEntityToUnlock(ModIds.Machines.GasGenerator)
             .AddLayoutEntityToUnlock(ModIds.Machines.NaturalGasGenerator)
@@ -218,7 +226,7 @@ internal class ResearchData : IResearchNodesData, IModData {
             .Start("Underground gas storage", ModIds.ResearchNodes.NaturalGasStorage, costMonths: 100)
             .Description("Unlocks the natural gas injection pump, storing already-treated Fuel Gas underground in a Natural Gas deposit for later withdrawal.")
             .AddParents(naturalGasExtraction)
-            .SetGridPosition(new Vector2i(108, 1))
+            .SetGridPosition(new Vector2i(108, 3))
             .AddMachineToUnlock(ModIds.Machines.NaturalGasInjectionPump, unlockAllRecipes: false)
             .AddRecipeToUnlock(ModIds.Recipes.NaturalGasStorage)
             .BuildAndAdd();

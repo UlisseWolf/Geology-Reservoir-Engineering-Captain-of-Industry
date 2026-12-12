@@ -12,6 +12,7 @@ section 5: "every value is right and has a reason").
 | [oil-recovery.md](oil-recovery.md) | Oil injection pump recipes |
 | [natural-gas.md](natural-gas.md) | Natural gas deposits, well, recipes, storage, World Map rig, 1.5.x migration |
 | [power-and-ships.md](power-and-ships.md) | Gas generators and cargo ship fuels |
+| [research-tree.md](research-tree.md) | Research node positions and Procedural Research Tree |
 | [game-members.md](game-members.md) | Every Harmony patch and private member the mod reaches, with its confidence |
 
 ## How values are sourced
