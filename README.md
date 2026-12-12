@@ -360,8 +360,9 @@ To list every string ID of the mod, start a game with the mod enabled and run
   0.185 % of its capacity times the rain intensity. Geothermal deposits get a share of that:
   10 % for low enthalpy, 5 % for medium, 1 % for high, because rain water reaches a shallow,
   low-enthalpy reservoir far more than a deep, hot one. Shares well below groundwater's keep
-  the injection pumps the main way to sustain a geothermal field (see
-  [docs/geothermal.md](docs/geothermal.md)).
+  the injection pumps the main way to sustain small and medium geothermal fields; a
+  low-enthalpy deposit of about 865,000 or more gets as much from rain as from one pump in a
+  rainy year (figures in [docs/geothermal.md](docs/geothermal.md)).
 - **Recipe duration does not affect recharge pace.** A machine is "working" on every tick a
   recipe is in progress, not just when it completes, so a 240-second recipe recharges a deposit
   just as reliably as a 10-second one provided its input never runs out. Only the rates in

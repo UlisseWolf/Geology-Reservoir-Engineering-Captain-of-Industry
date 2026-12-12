@@ -37,6 +37,20 @@ unit to the next day. Nothing is saved: a reload loses at most one unit per
 deposit. The deposit panels show the average month of this year's weather
 ([deposit-panels.md](deposit-panels.md)).
 
+Compared with an injection pump (at most +1200 a month on a geothermal deposit,
+[recharge.md](recharge.md)), rain gives in an average month of a year whose
+weather periods add up to 600 % of rain:
+
+| Deposit capacity | Low (10 %) | Medium (5 %) | High (1 %) |
+|---|---|---|---|
+| 100,000 | +139 / month | +69 / month | +14 / month |
+| 500,000 | +694 / month | +347 / month | +69 / month |
+| 1,000,000 | +1,388 / month | +694 / month | +139 / month |
+
+Rain stays well below a pump on small and medium deposits; a low-enthalpy
+deposit of about 865,000 or more gets as much from rain as from a pump in such
+a year.
+
 ## Wells
 
 | Value | High | Medium | Low | Source |

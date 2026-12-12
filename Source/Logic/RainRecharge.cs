@@ -88,7 +88,4 @@ public sealed class RainLedger<TKey> where TKey : notnull {
         m_pending[key] = pending - whole * RainRecharge.DENOMINATOR;
         return (int)whole;
     }
-
-    /// <summary>Forgets a deposit that no longer exists.</summary>
-    public void Forget(TKey key) => m_pending.Remove(key);
 }
