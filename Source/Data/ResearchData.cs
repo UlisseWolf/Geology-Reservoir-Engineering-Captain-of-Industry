@@ -81,8 +81,8 @@ namespace GeologyReservoirEngineering.Data;
 /// </item>
 /// </list>
 ///
-/// Placement rules, chosen to suit Procedural Research Tree's column-based layouts and tools (a
-/// required dependency, see <c>docs/research-tree.md</c>), checked against every vanilla position set in Mafi.Base's
+/// Placement rules, chosen to suit Procedural Research Tree's column-based layouts and tools (an
+/// optional dependency, see <c>docs/research-tree.md</c>), checked against every vanilla position set in Mafi.Base's
 /// <c>ResearchNodesPositionSetup</c>:
 /// <list type="bullet">
 /// <item>X is a multiple of 4, like every vanilla node, so each node sits in a vanilla column.</item>

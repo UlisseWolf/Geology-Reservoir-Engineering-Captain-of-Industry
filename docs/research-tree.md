@@ -42,7 +42,8 @@ a collision with them.
 ## Procedural Research Tree
 
 [Procedural Research Tree](https://coigame.com/Mod/1209/Procedural-Research-Tree)
-(mod ID `procedural-research-tree`, 1.1.2 or later) is an optional dependency.
+(mod ID `procedural-research-tree`, recommended 1.1.2 or later; the game does
+not check the version of an optional dependency) is an optional dependency.
 It handles what the rules above cannot: its default layout, *Overlap
 Correction 1*, keeps branches that do not collide where their mod put them and
 moves the branches that do (readme of 1.1.2). Its changelog for 0.1.0b says the
@@ -53,17 +54,20 @@ can be removed from a save. The player can pick another layout (*Vanilla*,
 
 This mod does not call any Procedural Research Tree code; it has no public API.
 The dependency is declared in `optional_mod_dependencies` in `manifest.json`:
-when Procedural Research Tree is installed, the game loads this mod after it;
+when Procedural Research Tree is enabled, the game loads this mod after it;
 without it, the nodes keep the positions in the table above, which already
 clear vanilla research. With the default layout, a node of this mod moves only
 if another mod puts research where this mod's nodes are.
 
-**Why optional.** It was first declared required, at the maintainer's request.
-That broke existing saves: when a save is loaded, the game selects the mods the
-save was made with, and the mod selection (`ModUiContextExtensions.IsModValid`,
+**Why optional.** It was first declared required, at the maintainer's request,
+during development of 1.6.0.
+That blocked existing saves: when a save is loaded, the game selects the mods
+the save was made with, and the mod selection (`ModUiContextExtensions.IsModValid`,
 Mafi.Unity 0.8.8) marks a mod whose required dependency is not selected as
-invalid ("Missing: …") and leaves it out. A save made without Procedural
-Research Tree then loaded without this mod and stopped with
+invalid ("Is missing a dependency: …") and will not load the save until the
+dependency is ticked. A save made without Procedural Research Tree could only
+load if the player enabled it; unticking this mod instead loaded the save
+without it and stopped with
 `CorruptedSaveException: Failed cast loaded proto '__PHANTOM__FAILED_TO_LOAD__NaturalGasRig'`.
 An optional dependency does not take part in that check.
 

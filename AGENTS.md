@@ -110,8 +110,11 @@ rules yet.
 - **No new dependencies** (mods, libraries, packages) without your human's
   explicit approval. Community Products is approved as required; Procedural
   Research Tree and WorldGen++ are optional and must stay optional. A required
-  dependency added after release breaks every save made without it: the game
-  drops the mod when loading such a save, and the save fails to load.
+  dependency added after release blocks every save made without it: the game
+  will not load the save with this mod until the player enables the dependency,
+  and unticking this mod instead breaks the save. Add one only when players are
+  told to enable it, as for Community Products in the README's *Migrating from
+  1.5.x*.
 - **Do not edit** `Libs/`, `LICENSE`, `.github/`, `GeologyReservoirEngineering.csproj`
   or `manifest.json` dependencies unless the change is explicitly about them.
   Allowed without asking: new `.cs` files under `Source/`, new tests in

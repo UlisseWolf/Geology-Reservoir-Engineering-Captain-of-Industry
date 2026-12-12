@@ -221,8 +221,8 @@ maps were patched.
 - Captain of Industry, version 0.8.8 or later.
 - [Community Products](https://github.com/Kayser1444/CoI_CommunityProducts) 0.1.6 or later,
   which provides the Natural Gas product. It is a required manifest dependency.
-- [Procedural Research Tree](https://coigame.com/Mod/1209/Procedural-Research-Tree) 1.1.2 or
-  later (optional, recommended), which lays out the research screen. The mod calls none of
+- [Procedural Research Tree](https://coigame.com/Mod/1209/Procedural-Research-Tree), recommended
+  1.1.2 or later (optional), which lays out the research screen. The mod calls none of
   its code and works without it.
 - .NET Framework 4.8 SDK (for building from source).
 
@@ -412,7 +412,7 @@ To list every string ID of the mod, start a game with the mod enabled and run
 This mod depends on [Community Products](https://github.com/Kayser1444/CoI_CommunityProducts)
 (`CommunityProducts >= 0.1.6`) for the Natural Gas product, and optionally on
 [Procedural Research Tree](https://coigame.com/Mod/1209/Procedural-Research-Tree)
-(`procedural-research-tree`, 1.1.2 or later) for the research screen layout. It's intended to be declared as a
+(`procedural-research-tree`, recommended 1.1.2 or later) for the research screen layout. It's intended to be declared as a
 `mod_dependencies` entry by mods that build on its deposits, machines, or research nodes —
 prototype IDs are in `Source/ModIds.cs`. Mods that only need the Natural Gas product can depend
 on Community Products alone.
