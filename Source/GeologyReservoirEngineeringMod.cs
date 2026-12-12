@@ -49,6 +49,12 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
     /// </summary>
     internal static IVirtualResourceManager? VirtualResourceManager;
 
+    /// <summary>
+    /// Set once per game session in <see cref="Initialize"/>, read by <see cref="InjectionPump"/>
+    /// for its cached status. Static for the same reason as <see cref="VirtualResourceManager"/>.
+    /// </summary>
+    internal static GeologyRegenManager? RegenManager;
+
     public GeologyReservoirEngineeringMod(ModManifest manifest) {
         Manifest = manifest;
         JsonConfig = new(this);
@@ -80,11 +86,15 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
 
     /// <summary>
     /// Runs after every mod's prototypes are registered and the database is locked, and before
-    /// a save's world state is read. When loading a save, redirects this mod's old Natural Gas
+    /// a save's world state is read. Registers the injection pump placement validator and,
+    /// when loading a save, redirects this mod's old Natural Gas
     /// product ID to the shared Community Products one for the duration of the load - see
     /// <see cref="LegacyNaturalGasMigration"/>.
     /// </summary>
     public void RegisterDependencies(DependencyResolverBuilder depBuilder, ProtosDb protosDb, bool gameWasLoaded) {
+        // Refuses to place an injection pump where it has nothing to recharge.
+        depBuilder.RegisterDependency<InjectionPumpAdditionValidator>().AsAllInterfaces();
+
         if (gameWasLoaded) {
             LegacyNaturalGasMigration.BeginLoad(protosDb);
         }
@@ -108,6 +118,7 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
 
         VirtualResourceManager = virtualResourceManager;
         m_regenManager = new GeologyRegenManager(entitiesManager, virtualResourceManager, simLoopEvents);
+        RegenManager = m_regenManager;
 
         NaturalGasMapPatch.RetrofitExistingSave(virtualResourceManager);
     }
@@ -117,5 +128,6 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
     public void Dispose() {
         m_regenManager?.Dispose();
         m_regenManager = null;
+        RegenManager = null;
     }
 }

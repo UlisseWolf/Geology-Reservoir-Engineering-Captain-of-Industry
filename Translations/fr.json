@@ -45,5 +45,8 @@
   ["GeothermalLowEnthalpy__name", "Réservoir géothermique (basse enthalpie)"],
   ["GeothermalLowEnthalpy__desc", "Un réservoir géothermique plus froid, ne produisant qu'une vapeur épuisée une fois exploité."],
   ["electricGeneratorsCategory__name", "Générateurs électriques"],
-  ["NaturalGasExtractionResearch__desc", "Débloque le puits de gaz naturel, la recette de traitement (Gaz Naturel en gaz combustible), la combustion directe à la torche et dans la chaudière à gaz, la récupération thermique assistée du gaz (injection de vapeur basse pression) et les générateurs à gaz combustible et à gaz naturel."]
+  ["NaturalGasExtractionResearch__desc", "Débloque le puits de gaz naturel, la recette de traitement (Gaz Naturel en gaz combustible), la combustion directe à la torche et dans la chaudière à gaz, la récupération thermique assistée du gaz (injection de vapeur basse pression) et les générateurs à gaz combustible et à gaz naturel."],
+  ["GeologyReservoirEngineering.InjectionPumpMaxRate", "{0} : jusqu'à {1} par mois"],
+  ["GeologyReservoirEngineering.InjectionPumpRateNotStacking", "Le maximum s'applique par gisement : d'autres pompes ou d'autres recettes sur le même gisement ne l'augmentent pas."],
+  ["GeologyReservoirEngineering.InjectionPumpNeedsDeposit", "Doit être construite sur un gisement qu'elle peut recharger : {0}."]
 ]
