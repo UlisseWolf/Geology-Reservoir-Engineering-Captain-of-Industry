@@ -1,3 +1,4 @@
+using System;
 using GeologyReservoirEngineering.Data;
 using GeologyReservoirEngineering.Runtime;
 using HarmonyLib;
@@ -38,6 +39,8 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
     public ModJsonConfig JsonConfig { get; }
 
     private GeologyRegenManager? m_regenManager;
+    private DepositSurvey? m_depositSurvey;
+    private GeothermalRainRecharge? m_geothermalRain;
     private readonly Harmony m_harmony = new("com.geology-reservoir-engineering.mod");
 
     /// <summary>
@@ -82,6 +85,15 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
         // ProductsData has added the proto to the database.
         NaturalGasMapPatch.NaturalGasProto = registrator.PrototypesDb.GetOrThrow<VirtualResourceProductProto>(ModIds.VirtualResources.NaturalGas);
         NaturalGasMapPatch.Apply(m_harmony);
+
+        // Adds the deposit panels to the game's machine window (see Ui/DepositPanels). Guarded:
+        // a game update that changes the UI types must not stop the mod from loading.
+        try {
+            Ui.DepositPanels.Apply(m_harmony);
+        }
+        catch (Exception e) {
+            Log.Warning($"[Geology & Reservoir Engineering] Deposit panels skipped: {e.GetType().Name}: {e.Message}");
+        }
     }
 
     /// <summary>
@@ -122,6 +134,10 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
         VirtualResourceManager = virtualResourceManager;
         m_regenManager = new GeologyRegenManager(entitiesManager, virtualResourceManager, simLoopEvents);
         RegenManager = m_regenManager;
+        Mafi.Core.Environment.IWeatherManager weatherManager = resolver.Resolve<Mafi.Core.Environment.IWeatherManager>();
+        m_depositSurvey = new DepositSurvey(entitiesManager, virtualResourceManager, weatherManager);
+        m_geothermalRain = GeothermalRainRecharge.TryStart(resolver.Resolve<Mafi.Core.Simulation.ICalendar>(), weatherManager,
+            virtualResourceManager, resolver.Resolve<Mafi.Core.Prototypes.ProtosDb>());
 
         NaturalGasMapPatch.RetrofitExistingSave(virtualResourceManager);
     }
@@ -130,6 +146,10 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
 
     public void Dispose() {
         m_regenManager?.Dispose();
+        m_depositSurvey?.Dispose();
+        m_depositSurvey = null;
+        m_geothermalRain?.Dispose();
+        m_geothermalRain = null;
         m_regenManager = null;
         RegenManager = null;
     }

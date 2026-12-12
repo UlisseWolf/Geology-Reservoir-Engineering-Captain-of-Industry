@@ -136,7 +136,7 @@ public sealed class InjectionPump : Machine, IVirtualResourceMiningEntity {
     /// <see cref="GeologyReservoirEngineeringMod.VirtualResourceManager"/> hasn't been set yet
     /// (before the first <c>Initialize</c> call of a session), rather than throwing.
     /// </summary>
-    private List<IVirtualTerrainResource> FindAllRechargeableResources() {
+    internal List<IVirtualTerrainResource> FindAllRechargeableResources() {
         var found = new List<IVirtualTerrainResource>();
 
         IVirtualResourceManager? virtualResourceManager = GeologyReservoirEngineeringMod.VirtualResourceManager;
@@ -177,6 +177,9 @@ public sealed class InjectionPump : Machine, IVirtualResourceMiningEntity {
         "GeologyReservoirEngineering.InjectionPumpRateNotStacking",
         "The maximum is per deposit: more pumps or other recipes on the same deposit do not raise it.",
         "Note under the maximum recharge rates in the injection pump's reserve panel");
+
+    /// <summary>The note that the maximum is per deposit, also shown in the deposit panels.</summary>
+    internal static LocStr NotStackingNote => s_notStackingNote;
 
     /// <summary>Ticks in one game month (<c>Mafi.Core.Simulation.Calendar.TICKS_PER_MONTH</c>).</summary>
     private const int TICKS_PER_MONTH = 600;

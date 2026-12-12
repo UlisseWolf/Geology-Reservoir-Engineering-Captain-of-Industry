@@ -31,6 +31,17 @@ sets the same version in `manifest.json`.
 
 ### Added
 
+- New panels in the machine window, after the game's own panels. An injection
+  pump shows each deposit under it (status, maximum recharge, what its wells
+  take out, net balance) and the wells on that deposit. A well on a deposit
+  that injection pumps can recharge (natural gas, geothermal, and the game's
+  oil and groundwater pumps) shows its deposit's balance (extraction,
+  recharge, rain on groundwater and geothermal deposits as this year's monthly
+  average, net balance, estimated depletion, other wells) and the injection
+  pumps that recharge it. Nothing is added to saves.
+- Rain refills the geothermal deposits, as it refills groundwater in the game,
+  by a share of groundwater's rate: 10 % for low enthalpy, 5 % for medium, 1 %
+  for high. The deposit panels count it in the balance.
 - All 22 languages of the game: 16 new machine-translated languages, and the
   Portuguese translation is now Brazilian Portuguese (`pt_BR.json`).
 
@@ -49,6 +60,11 @@ sets the same version in `manifest.json`.
   game log, instead of the mod failing to load.
 
 ### For contributors
+
+- Harmony patches are applied once per game run. Before, every game started or
+  loaded in the same run applied them again, so each postfix ran once more per
+  load; the natural gas map postfixes skip deposits that already have gas, so
+  this had no visible effect.
 
 - `docs/` has one page per feature with every value and its source, and a
   table of the game members the mod reaches without a public API.

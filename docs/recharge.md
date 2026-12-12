@@ -1,7 +1,9 @@
 # Injection pumps and recharge
 
 Three injection pumps put a fluid back underground and recharge the deposit
-under them. They differ only in which deposits they accept.
+under them. They differ only in which deposits they accept. Rain also refills
+groundwater (the game) and the geothermal deposits (this mod, see
+[geothermal.md](geothermal.md#rain)).
 
 | Pump | Accepts | Recipes |
 |---|---|---|

@@ -28,7 +28,8 @@ rules yet.
 
 - The mod builds with the **.NET SDK** (`dotnet build -c Release`), targeting
   .NET Framework 4.8, against the game's own assemblies `Mafi.dll`,
-  `Mafi.Core.dll` and `Mafi.Base.dll` in
+  `Mafi.Core.dll`, `Mafi.Base.dll` and `Mafi.Unity.dll` (with the Unity modules
+  `UnityEngine.CoreModule.dll` and `UnityEngine.UIElementsModule.dll`) in
   `<game>/Captain of Industry_Data/Managed`. Point `COI_ROOT` at the game
   install, or set `GameDir` in an `Options.user` file.
 - The game assemblies are **not redistributable**: never commit them, never
@@ -248,7 +249,9 @@ Follow what the repository already does:
 
 - **One area per folder** under `Source/`: `Data/` registers prototypes and
   holds the load-time patches and migrations that change them, `Runtime/`
-  holds entities and services, `Logic/` holds game-independent rules.
+  holds entities and services, `Ui/` holds additions to the game's windows,
+  `Logic/` holds game-independent rules. The UI uses the game's own components
+  (`Mafi.Unity`), never images taken from the game.
 - **A header comment at the top of each class** that explains the game
   behaviour it relies on, the problem it solves, the game members involved and
   what the code changes. Write it for a modder who has never opened the IL.

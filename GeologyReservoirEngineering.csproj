@@ -36,6 +36,11 @@
     <GameAssembly Include="Mafi" />
     <GameAssembly Include="Mafi.Core" />
     <GameAssembly Include="Mafi.Base" />
+    <!-- The game's UI: the deposit panels in the machine window (Source/Ui). The two Unity
+         modules are needed only because Mafi.Unity's public types derive from theirs. -->
+    <GameAssembly Include="Mafi.Unity" />
+    <GameAssembly Include="UnityEngine.CoreModule" />
+    <GameAssembly Include="UnityEngine.UIElementsModule" />
   </ItemGroup>
 
   <ItemGroup>
