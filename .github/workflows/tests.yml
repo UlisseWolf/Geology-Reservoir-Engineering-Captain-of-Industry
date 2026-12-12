@@ -25,3 +25,12 @@ jobs:
       - name: Run tests/LogicTests
         run: dotnet run --project tests/LogicTests/LogicTests.csproj --configuration Release
 
+
+  translations:
+    name: Translation files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check Translations/*.json
+        run: python3 .github/scripts/check_translations.py

@@ -48,5 +48,9 @@
   ["NaturalGasExtractionResearch__desc", "Desbloquea el pozo de gas natural, la receta de tratamiento (Gas Natural a gas combustible), la combustión directa en la antorcha y en la caldera de gas, la recuperación térmica mejorada de gas (inyección de vapor de baja presión) y los generadores de gas combustible y de gas natural."],
   ["GeologyReservoirEngineering.InjectionPumpMaxRate", "{0}: hasta {1} al mes"],
   ["GeologyReservoirEngineering.InjectionPumpRateNotStacking", "El máximo es por yacimiento: más bombas u otras recetas en el mismo yacimiento no lo aumentan."],
-  ["GeologyReservoirEngineering.InjectionPumpNeedsDeposit", "Debe construirse sobre un yacimiento que pueda recargar: {0}."]
+  ["GeologyReservoirEngineering.InjectionPumpNeedsDeposit", "Debe construirse sobre un yacimiento que pueda recargar: {0}."],
+  ["GeologyReservoirEngineering.GeothermalWellHighEnthalpyReserve", "Muestra el estado general del yacimiento geotérmico de alta entalpía. Si no se recarga, se agota poco a poco; una bomba de inyección construida cerca lo recarga con el tiempo."],
+  ["GeologyReservoirEngineering.GeothermalWellMediumEnthalpyReserve", "Muestra el estado general del yacimiento geotérmico de media entalpía. Si no se recarga, se agota poco a poco; una bomba de inyección construida cerca lo recarga con el tiempo."],
+  ["GeologyReservoirEngineering.GeothermalWellLowEnthalpyReserve", "Muestra el estado general del yacimiento geotérmico de baja entalpía. Si no se recarga, se agota poco a poco; una bomba de inyección construida cerca lo recarga con el tiempo."],
+  ["GeologyReservoirEngineering.NaturalGasWellReserve", "Muestra el estado general del yacimiento de gas natural."]
 ]
