@@ -37,6 +37,12 @@ sets the same version in `manifest.json`.
 
 ### For contributors
 
+- Every Harmony patch and reflective access checks its target first
+  (`Source/Data/GameMembers.cs`); a game update that changes one skips that
+  feature with a log line instead of stopping the mod from loading.
+- The associated-gas placement rule moved to `Source/Logic/AssociatedGasPlanner.cs`
+  and is tested, including a differential test against the 1.5 code.
+
 - `AGENTS.md` sets the rules for contributors and coding agents; pull requests
   use `.github/pull_request_template.md` and are checked by the `Tests` and
   `PR checks` workflows.

@@ -78,6 +78,10 @@ namespace GeologyReservoirEngineering.Runtime;
 /// generated half) - not something available to an externally-compiled mod assembly, so this
 /// class reproduces the same boilerplate by hand instead, calling only the base `Machine`
 /// implementation in both data methods, since it has nothing of its own to add.
+///
+/// Confidence: probable. <c>Machine.TryGetNewWork</c>, <c>IsEnabledNow</c> and the serialization
+/// boilerplate follow the vanilla <c>WellPump</c> as read from the IL of Mafi.Core 0.8.8. Not yet
+/// tested in game since 1.6.0.
 /// </summary>
 public sealed class InjectionPump : Machine, IVirtualResourceMiningEntity {
 

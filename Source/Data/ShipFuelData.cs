@@ -55,6 +55,13 @@ namespace GeologyReservoirEngineering.Data;
 /// No new, dedicated research node is introduced for either. Neither fuel option introduces a
 /// new engine cost or ship model - both reuse the existing Diesel entry's construction cost and
 /// the ship's default graphics, since no dedicated 3D assets exist for a gas-fueled variant.
+///
+/// <c>CargoShipProto.AvailableFuels</c> is a public read-only field, so it is overwritten by
+/// reflection after checking its type (<see cref="GameMembers.TryGetField"/>). If it changed,
+/// the gas fuels are skipped with a warning and ships keep their vanilla fuels.
+///
+/// Confidence: probable. Field read from the IL of Mafi.Core 0.8.8; not yet tested in game since
+/// the check was added.
 /// </summary>
 internal class ShipFuelData : IModData {
 
@@ -69,7 +76,10 @@ internal class ShipFuelData : IModData {
         ResearchNodeProto gasCombustion = db.GetOrThrow<ResearchNodeProto>(Ids.Research.GasCombustion);
         ResearchNodeProto naturalGasExtraction = db.GetOrThrow<ResearchNodeProto>(ModIds.ResearchNodes.NaturalGasExtraction);
 
-        FieldInfo availableFuelsField = AccessTools.Field(typeof(CargoShipProto), "AvailableFuels");
+        if (!GameMembers.TryGetField(typeof(CargoShipProto), nameof(CargoShipProto.AvailableFuels), typeof(ImmutableArray<CargoShipProto.FuelData>),
+                "Fuel Gas and Natural Gas as cargo ship fuel", out FieldInfo availableFuelsField)) {
+            return;
+        }
 
         foreach (CargoShipProto ship in db.All<CargoShipProto>()) {
             CargoShipProto.FuelData? dieselEntry = null;

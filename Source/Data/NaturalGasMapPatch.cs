@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using GeologyReservoirEngineering.Logic;
 using HarmonyLib;
 using Mafi;
 using Mafi.Base.Terrain.FeatureGenerators;
@@ -79,6 +80,15 @@ namespace GeologyReservoirEngineering.Data;
 /// <see cref="Mafi.Core.Products.VirtualResourceProductProto"/> (see <c>ProductsData.cs</c>),
 /// which alone already makes it freely placeable in the map editor, unrelated to any oil
 /// deposit. Nothing here affects that.
+///
+/// Where the gas goes and how much is decided by <see cref="AssociatedGasPlanner"/>, shared by
+/// the three mechanisms and tested in <c>tests/LogicTests</c>. Every patch target and private
+/// field is checked first (<see cref="GameMembers"/>): if the game changed it, that one
+/// mechanism logs a warning and is skipped, and the rest of the mod still loads.
+///
+/// Confidence: probable. The patched methods and private fields were read from the IL of
+/// Mafi.Base and Mafi.Core 0.8.8; the placement rule is verified by a differential test
+/// against the 1.5 code. Not yet tested in game since this rewrite.
 /// </summary>
 internal static class NaturalGasMapPatch {
 
@@ -88,8 +98,12 @@ internal static class NaturalGasMapPatch {
     /// </summary>
     internal static VirtualResourceProductProto? NaturalGasProto;
 
-    /// <summary>Natural gas quantity as a fraction of the co-located oil deposit's own capacity.</summary>
-    private const float GAS_CAPACITY_FRACTION = 0.4f;
+    /// <summary>Private method of every built-in map class that returns its deposits (IL, Mafi.Base 0.8.8).</summary>
+    private const string MAP_DEPOSITS_METHOD = "createVirtualResources";
+
+    /// <summary>Private fields of <see cref="VirtualResourceManager"/> holding every deposit (IL, Mafi.Core 0.8.8).</summary>
+    private const string DEPOSITS_LIST_FIELD = "m_virtualResources";
+    private const string DEPOSITS_BY_PRODUCT_FIELD = "m_virtualResourcesMap";
 
     private static readonly Type[] PATCHED_MAP_TYPES = {
         typeof(CurlandMap),
@@ -101,98 +115,78 @@ internal static class NaturalGasMapPatch {
     };
 
     public static void Apply(Harmony harmony) {
-        MethodInfo mapPostfix = AccessTools.Method(typeof(NaturalGasMapPatch), nameof(MapPostfix));
+        var postfix = new HarmonyMethod(AccessTools.Method(typeof(NaturalGasMapPatch), nameof(MapPostfix)));
+        int patchedMaps = 0;
         foreach (Type mapType in PATCHED_MAP_TYPES) {
-            MethodInfo original = AccessTools.Method(mapType, "createVirtualResources");
-            harmony.Patch(original, postfix: new HarmonyMethod(mapPostfix));
+            if (GameMembers.TryGetMethod(mapType, MAP_DEPOSITS_METHOD, Type.EmptyTypes, typeof(ImmutableArray<IVirtualTerrainResource>),
+                    $"associated natural gas on the {mapType.Name} map", out MethodInfo original)) {
+                harmony.Patch(original, postfix: postfix);
+                patchedMaps++;
+            }
         }
 
-        MethodInfo generatorOriginal = AccessTools.Method(typeof(VirtualResourceFeatureGenerator), nameof(VirtualResourceFeatureGenerator.GenerateResources));
-        MethodInfo generatorPostfix = AccessTools.Method(typeof(NaturalGasMapPatch), nameof(GeneratorPostfix));
-        harmony.Patch(generatorOriginal, postfix: new HarmonyMethod(generatorPostfix));
+        bool patchedGenerator = GameMembers.TryGetMethod(typeof(VirtualResourceFeatureGenerator), nameof(VirtualResourceFeatureGenerator.GenerateResources),
+            Type.EmptyTypes, typeof(ImmutableArray<IVirtualTerrainResource>), "associated natural gas on custom and editor maps", out MethodInfo generatorOriginal);
+        if (patchedGenerator) {
+            harmony.Patch(generatorOriginal, postfix: new HarmonyMethod(AccessTools.Method(typeof(NaturalGasMapPatch), nameof(GeneratorPostfix))));
+        }
+
+        Log.Info($"[Geology & Reservoir Engineering] Associated natural gas: patched {patchedMaps} of {PATCHED_MAP_TYPES.Length} built-in maps" +
+            (patchedGenerator ? " and the custom map generator." : "; the custom map generator was skipped."));
     }
 
-    /// <summary>Postfix for each built-in map's private <c>createVirtualResources()</c>.</summary>
     private static void MapPostfix(ref ImmutableArray<IVirtualTerrainResource> __result) {
         if (NaturalGasProto == null) {
             return;
         }
-
-        var additions = new List<IVirtualTerrainResource>();
-        foreach (IVirtualTerrainResource resource in __result) {
-            if (resource.Product.Id != IdsCore.Products.VirtualCrudeOil) {
-                continue;
-            }
-
-            // Guards against this postfix ever running more than once for the same result -
-            // for example, if the patched method is invoked more than once for the same map
-            // during a single session, an unguarded postfix would append a second gas deposit
-            // at the same position each time, silently doubling every gas deposit on the map.
-            bool alreadyHasGas = __result.AsEnumerable().Any(r => r.Product.Id == NaturalGasProto.Id && r.Position == resource.Position)
-                || additions.Any(r => r.Position == resource.Position);
-            if (alreadyHasGas) {
-                continue;
-            }
-
-            var gasQuantity = new Quantity((int)(resource.ConfiguredCapacity.Value * GAS_CAPACITY_FRACTION));
-            additions.Add(new SimpleVirtualResource(NaturalGasProto, gasQuantity, resource.Position, resource.MaxRadius));
-        }
-
+        List<IVirtualTerrainResource> additions = planAssociatedGas(__result.AsEnumerable().ToList(), NaturalGasProto);
         if (additions.Count > 0) {
             __result = __result.AddRange(additions);
         }
     }
 
     /// <summary>
-    /// Postfix for <see cref="VirtualResourceFeatureGenerator.GenerateResources"/> - covers
-    /// map-editor-placed deposits and custom/downloaded maps.
+    /// A feature generator produces the deposit of one map-editor placement. The gas goes at the
+    /// configured position with height 0 and the configured capacity and radius, as up to 1.6.0.
     /// </summary>
     private static void GeneratorPostfix(VirtualResourceFeatureGenerator __instance, ref ImmutableArray<IVirtualTerrainResource> __result) {
         if (NaturalGasProto == null) {
             return;
         }
-
         VirtualResourceFeatureGenerator.Configuration config = __instance.ConfigMutable;
         if (config.VirtualResource == null || config.VirtualResource.Id != IdsCore.Products.VirtualCrudeOil) {
             return;
         }
 
+        // The configured deposit goes first, so it is planned before any oil in the result: only
+        // gas already in the result can block it, as up to 1.6.0. Only that one is added.
         Tile3i gasPosition = config.Position.Tile2iRounded.ExtendZ(0);
+        var deposits = new List<AssociatedGasPlanner.Deposit<Tile3i>> {
+            new(gasPosition, isCrudeOil: true, isNaturalGas: false, config.ConfiguredCapacity.Value),
+        };
+        deposits.AddRange(__result.AsEnumerable().Select(asDeposit));
 
-        // Same guard as MapPostfix above: without this check, this postfix running more than
-        // once for the same feature generator instance would append a duplicate gas deposit at
-        // the same position each time.
-        bool alreadyHasGas = __result.AsEnumerable().Any(r => r.Product.Id == NaturalGasProto.Id && r.Position == gasPosition);
-        if (alreadyHasGas) {
-            return;
+        foreach (AssociatedGasPlanner.PlannedGas<Tile3i> gas in AssociatedGasPlanner.Plan(deposits)) {
+            if (gas.OilDepositIndex == 0) {
+                __result = __result.Add(new SimpleVirtualResource(NaturalGasProto, new Quantity(gas.GasCapacity), gasPosition, config.MaxRadius));
+            }
         }
-
-        var gasQuantity = new Quantity((int)(config.ConfiguredCapacity.Value * GAS_CAPACITY_FRACTION));
-        var gasResource = new SimpleVirtualResource(NaturalGasProto, gasQuantity, gasPosition, config.MaxRadius);
-        __result = __result.Add(gasResource);
     }
 
-    /// <summary>
-    /// Adds a co-located Natural Gas deposit for every crude oil deposit already present in the
-    /// live game world that doesn't already have one at the exact same position - covering
-    /// saves whose map was generated before this mechanism existed. Called once per game
-    /// session from <c>GeologyReservoirEngineeringMod.Initialize</c>. On a brand new game, mod
-    /// initialization can run before the vanilla <c>VirtualResourceManager</c> has populated its
-    /// resource list for the freshly generated map yet, in which case there is nothing to
-    /// retrofit and this method returns immediately - the two generation-time patches above
-    /// already handle a brand new game's deposits directly.
-    /// </summary>
     public static void RetrofitExistingSave(IVirtualResourceManager virtualResourceManager) {
         if (NaturalGasProto == null) {
             return;
         }
+        const string feature = "adding associated natural gas to an existing save";
         if (virtualResourceManager is not VirtualResourceManager manager) {
-            Log.Warning("[Geology & Reservoir Engineering] IVirtualResourceManager is not the expected VirtualResourceManager type; skipping natural gas save retrofit.");
+            Log.Warning($"[Geology & Reservoir Engineering] IVirtualResourceManager is not the expected VirtualResourceManager type; skipping: {feature}.");
             return;
         }
-
-        FieldInfo listField = AccessTools.Field(typeof(VirtualResourceManager), "m_virtualResources");
-        FieldInfo mapField = AccessTools.Field(typeof(VirtualResourceManager), "m_virtualResourcesMap");
+        if (!GameMembers.TryGetField(typeof(VirtualResourceManager), DEPOSITS_LIST_FIELD, typeof(ImmutableArray<IVirtualTerrainResource>), feature, out FieldInfo listField)
+            || !GameMembers.TryGetField(typeof(VirtualResourceManager), DEPOSITS_BY_PRODUCT_FIELD,
+                typeof(Dict<VirtualResourceProductProto, ImmutableArray<IVirtualTerrainResource>>), feature, out FieldInfo mapField)) {
+            return;
+        }
 
         var current = (ImmutableArray<IVirtualTerrainResource>)listField.GetValue(manager);
         if (current.IsNotValid) {
@@ -205,22 +199,7 @@ internal static class NaturalGasMapPatch {
             return;
         }
 
-        var additions = new List<IVirtualTerrainResource>();
-        foreach (IVirtualTerrainResource resource in current) {
-            if (resource.Product.Id != IdsCore.Products.VirtualCrudeOil) {
-                continue;
-            }
-
-            bool alreadyHasGas = current.AsEnumerable().Any(r => r.Product.Id == NaturalGasProto.Id && r.Position == resource.Position)
-                || additions.Any(r => r.Position == resource.Position);
-            if (alreadyHasGas) {
-                continue;
-            }
-
-            var gasQuantity = new Quantity((int)(resource.ConfiguredCapacity.Value * GAS_CAPACITY_FRACTION));
-            additions.Add(new SimpleVirtualResource(NaturalGasProto, gasQuantity, resource.Position, resource.MaxRadius));
-        }
-
+        List<IVirtualTerrainResource> additions = planAssociatedGas(current.AsEnumerable().ToList(), NaturalGasProto);
         if (additions.Count == 0) {
             return;
         }
@@ -236,4 +215,19 @@ internal static class NaturalGasMapPatch {
 
         Log.Info($"[Geology & Reservoir Engineering] Added {additions.Count} natural gas deposit(s) to an already-loaded world.");
     }
+
+    /// <summary>Gas deposits to add to <paramref name="resources"/>, at the oil deposits' own position and radius.</summary>
+    private static List<IVirtualTerrainResource> planAssociatedGas(List<IVirtualTerrainResource> resources, VirtualResourceProductProto naturalGas) {
+        var deposits = resources.Select(asDeposit).ToList();
+        return AssociatedGasPlanner.Plan(deposits)
+            .Select(gas => (IVirtualTerrainResource)new SimpleVirtualResource(
+                naturalGas, new Quantity(gas.GasCapacity), gas.Position, resources[gas.OilDepositIndex].MaxRadius))
+            .ToList();
+    }
+
+    private static AssociatedGasPlanner.Deposit<Tile3i> asDeposit(IVirtualTerrainResource resource) => new(
+        resource.Position,
+        isCrudeOil: resource.Product.Id == IdsCore.Products.VirtualCrudeOil,
+        isNaturalGas: NaturalGasProto != null && resource.Product.Id == NaturalGasProto.Id,
+        resource.ConfiguredCapacity.Value);
 }

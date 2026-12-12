@@ -86,9 +86,9 @@ rules yet.
   *How this mod uses Harmony*.
 - **Check before patching.** Every Harmony patch and every reflective access
   first checks that the target exists with the expected signature and type
-  (method name, parameter types, return type, field type). If it does not
-  match, it logs one warning and leaves the game untouched; it never throws
-  during load. In `manifest.json`, `max_verified_game_version` records the
+  (method name, parameter types, return type, field type), through
+  `Source/Data/GameMembers.cs`. If it does not match, it logs one warning and
+  leaves the game untouched; it never throws during load. In `manifest.json`, `max_verified_game_version` records the
   newest game version the mod was checked against: add or raise it when you
   verify one. Raise `min_game_version` only when the code needs the newer game,
   since it locks out players on older versions.
@@ -335,16 +335,7 @@ meet all of them yet; the gaps are listed here so you know what to expect, and
 each is being closed by its own pull request. Bring a file up to these rules
 when you next change it, and remove the line here when a gap is closed.
 
-- **Harmony patches and reflection without checks** (section 3):
-  `NaturalGasMapPatch.Apply` patches methods found by name without checking
-  they exist, `VanillaCategoryFixupData` and `ShipFuelData` reach private fields
-  without checking them, and the private member names are bare string literals.
-  The README's Harmony section does not list the reflection in
-  `LegacyNaturalGasMigration`.
-- **Confidence levels** (section 4.3) are missing from most class headers.
 - **`docs/`** does not exist yet; features are documented in the README.
-- **Log prefix**: one log line in `GeologyReservoirEngineeringMod` does not use
-  the `[Geology & Reservoir Engineering]` prefix.
 - **Prototype IDs without the mod prefix.** The game (0.8.8) warns that string
   IDs not prefixed with the mod ID (`GeologyReservoirEngineering.`) can collide
   with other mods and stop being translatable in Update 5 (0.9.0), which will

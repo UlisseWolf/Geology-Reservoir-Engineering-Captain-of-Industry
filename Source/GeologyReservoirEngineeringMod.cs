@@ -58,7 +58,7 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
     public GeologyReservoirEngineeringMod(ModManifest manifest) {
         Manifest = manifest;
         JsonConfig = new(this);
-        Log.Info($"{manifest.DisplayName} v{manifest.Version}");
+        Log.Info($"[Geology & Reservoir Engineering] {manifest.DisplayName} v{manifest.Version}");
     }
 
     public void RegisterPrototypes(ProtoRegistrator registrator) {
