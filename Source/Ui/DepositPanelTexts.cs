@@ -74,6 +74,10 @@ internal static class DepositPanelTexts {
         "GeologyReservoirEngineering.DepositNotDepleting", "Not depleting",
         "Estimated depletion when the deposit is not shrinking");
 
+    public static readonly LocStr Depleted = Loc.Str(
+        "GeologyReservoirEngineering.DepositDepleted", "Depleted",
+        "Estimated depletion when the deposit is already empty");
+
     public static readonly LocStr None = Loc.Str(
         "GeologyReservoirEngineering.ListNone", "None",
         "Shown in an empty list of wells or pumps");
@@ -111,6 +115,9 @@ internal static class DepositPanelTexts {
     public static LocStrFormatted Depletion(double? months) {
         if (!months.HasValue) {
             return NotDepleting;
+        }
+        if (months.Value <= 0) {
+            return Depleted;
         }
         (int value, bool isYears) = Logic.DepositBalance.MonthsOrYears(months.Value);
         return (isYears ? s_years : s_months).Format(value.ToString("N0"));

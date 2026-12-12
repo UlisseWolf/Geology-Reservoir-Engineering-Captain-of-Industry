@@ -73,5 +73,6 @@
   ["GeologyReservoirEngineering.PerMonth", "{0} / hó"],
   ["GeologyReservoirEngineering.DurationMonths", "~{0} hónap"],
   ["GeologyReservoirEngineering.DurationYears", "~{0} év"],
-  ["GeologyReservoirEngineering.ListMore", "és még {0}"]
+  ["GeologyReservoirEngineering.ListMore", "és még {0}"],
+  ["GeologyReservoirEngineering.DepositDepleted", "Kimerült"]
 ]

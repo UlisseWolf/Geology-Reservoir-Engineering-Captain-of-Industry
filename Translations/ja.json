@@ -73,5 +73,6 @@
   ["GeologyReservoirEngineering.PerMonth", "{0} / 月"],
   ["GeologyReservoirEngineering.DurationMonths", "約 {0} か月"],
   ["GeologyReservoirEngineering.DurationYears", "約 {0} 年"],
-  ["GeologyReservoirEngineering.ListMore", "他 {0} 件"]
+  ["GeologyReservoirEngineering.ListMore", "他 {0} 件"],
+  ["GeologyReservoirEngineering.DepositDepleted", "枯渇"]
 ]

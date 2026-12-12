@@ -73,5 +73,6 @@
   ["GeologyReservoirEngineering.PerMonth", "{0} / міс."],
   ["GeologyReservoirEngineering.DurationMonths", "~{0} міс."],
   ["GeologyReservoirEngineering.DurationYears", "~{0} р."],
-  ["GeologyReservoirEngineering.ListMore", "і ще {0}"]
+  ["GeologyReservoirEngineering.ListMore", "і ще {0}"],
+  ["GeologyReservoirEngineering.DepositDepleted", "Виснажене"]
 ]

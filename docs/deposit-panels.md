@@ -36,7 +36,7 @@ of them.
 | Extracted by wells | Every well on this deposit, this one included |
 | Recharge | Recharge from injection pumps, see below |
 | Net balance | Recharge minus extraction |
-| Estimated depletion | Reserve divided by the net loss: in months below two years, else in years; *Not depleting* when the balance is zero or positive |
+| Estimated depletion | Reserve divided by the net loss: in months below two years, else in years; *Not depleting* when the balance is zero or positive, *Depleted* when it is empty |
 | Other wells on this deposit | How many other wells extract from it |
 
 **Recharged by**: up to six injection pumps on the deposit with their status,
@@ -51,13 +51,14 @@ serve the other wells.
 
 | Number | Formula | Source |
 |---|---|---|
-| A well's extraction per month | recipe output × recipe multiplier × 600 ÷ recipe duration in ticks, while the well is not paused | `MachineProto.RecipeBindings` (the multiplier scales the output as in the game's `RecipeWrapper`); 600 ticks per month is `Calendar.TICKS_PER_MONTH`. Groundwater pump: 8 every 10 s = 48. Natural gas well: 6 every 10 s = 36, the 36 per 60 s the game's recipe shows |
-| Recharge per month | the deposit's maximum, while at least one injection pump that is not paused stands on it | `RechargeRates`, [recharge.md](recharge.md) |
+| A well's extraction per month | recipe output × recipe multiplier × 600 ÷ recipe duration in ticks, once the well is built, while it is not paused | `MachineProto.RecipeBindings` (the multiplier scales the output as in the game's `RecipeWrapper`); 600 ticks per month is `Calendar.TICKS_PER_MONTH`. Groundwater pump: 8 every 10 s = 48. Natural gas well: 6 every 10 s = 36, the 36 per 60 s the game's recipe shows |
+| Recharge per month | the deposit's maximum, while at least one built injection pump that is not paused stands on it | `RechargeRates`, [recharge.md](recharge.md) |
 | Recharge of a full deposit | at most what the wells take out | a full deposit cannot take more |
 | Net balance | recharge − extraction | |
 | Estimated depletion | reserve ÷ (extraction − recharge) | |
 
-The rates are the planned ones: a well or pump counts while it is not paused,
+The rates are the planned ones: a well or pump counts once it is built and while
+it is not paused,
 whether or not it is working at that moment (waiting for power, output space or
 input), so the balance does not flicker; its status shows what it is doing now.
 A pump on a full deposit counts too, though the game disables it until there is

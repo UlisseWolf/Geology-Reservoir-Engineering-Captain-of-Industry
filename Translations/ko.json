@@ -73,5 +73,6 @@
   ["GeologyReservoirEngineering.PerMonth", "{0} / 월"],
   ["GeologyReservoirEngineering.DurationMonths", "약 {0}개월"],
   ["GeologyReservoirEngineering.DurationYears", "약 {0}년"],
-  ["GeologyReservoirEngineering.ListMore", "외 {0}개"]
+  ["GeologyReservoirEngineering.ListMore", "외 {0}개"],
+  ["GeologyReservoirEngineering.DepositDepleted", "고갈됨"]
 ]

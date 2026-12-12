@@ -73,5 +73,6 @@
   ["GeologyReservoirEngineering.PerMonth", "{0} / kuus"],
   ["GeologyReservoirEngineering.DurationMonths", "~{0} kuud"],
   ["GeologyReservoirEngineering.DurationYears", "~{0} aastat"],
-  ["GeologyReservoirEngineering.ListMore", "ja veel {0}"]
+  ["GeologyReservoirEngineering.ListMore", "ja veel {0}"],
+  ["GeologyReservoirEngineering.DepositDepleted", "Ammendunud"]
 ]

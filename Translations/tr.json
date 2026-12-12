@@ -73,5 +73,6 @@
   ["GeologyReservoirEngineering.PerMonth", "{0} / ay"],
   ["GeologyReservoirEngineering.DurationMonths", "~{0} ay"],
   ["GeologyReservoirEngineering.DurationYears", "~{0} yıl"],
-  ["GeologyReservoirEngineering.ListMore", "ve {0} tane daha"]
+  ["GeologyReservoirEngineering.ListMore", "ve {0} tane daha"],
+  ["GeologyReservoirEngineering.DepositDepleted", "Tükendi"]
 ]

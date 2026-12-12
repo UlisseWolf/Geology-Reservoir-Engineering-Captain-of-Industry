@@ -73,5 +73,6 @@
   ["GeologyReservoirEngineering.PerMonth", "{0} / Monat"],
   ["GeologyReservoirEngineering.DurationMonths", "~{0} Monate"],
   ["GeologyReservoirEngineering.DurationYears", "~{0} Jahre"],
-  ["GeologyReservoirEngineering.ListMore", "und {0} weitere"]
+  ["GeologyReservoirEngineering.ListMore", "und {0} weitere"],
+  ["GeologyReservoirEngineering.DepositDepleted", "Erschöpft"]
 ]

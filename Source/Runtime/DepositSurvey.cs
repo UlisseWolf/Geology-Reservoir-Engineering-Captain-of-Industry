@@ -29,7 +29,8 @@ namespace GeologyReservoirEngineering.Runtime;
 /// with the simulation (<c>Observe(...).DoOnSync</c> in Mafi.Unity), so they are never read
 /// while the simulation changes them. Nothing here is saved.
 ///
-/// Rates are the planned ones: every well and pump counts while it is not paused, whether or not
+/// Rates are the planned ones: every well and pump counts once it is built and while it is not
+/// paused (<see cref="Counts"/>), whether or not
 /// it is working at this moment (waiting for power, output space or input), so the balance does
 /// not flicker. A well's rate is its recipe output of the mined product, times the recipe's
 /// multiplier, at the recipe's duration (<see cref="MachineProto.RecipeBindings"/>, as
@@ -132,8 +133,15 @@ internal sealed class DepositSurvey : IDisposable {
         return pumps;
     }
 
-    /// <summary>The well's planned extraction per month; 0 while the player has paused it.</summary>
-    public static double ExtractionPerMonth(WellPump well) => well.IsPaused ? 0 : NominalPerMonth(well);
+    /// <summary>
+    /// Whether a well or pump enters the balance: built (not just placed, being built or being
+    /// torn down) and not paused by the player. Unlike <c>IsEnabled</c>, it stays true for a pump
+    /// the game disabled because its deposits are full.
+    /// </summary>
+    public static bool Counts(Machine machine) => machine.IsConstructed && !machine.IsPaused;
+
+    /// <summary>The well's planned extraction per month; 0 until it counts (<see cref="Counts"/>).</summary>
+    public static double ExtractionPerMonth(WellPump well) => Counts(well) ? NominalPerMonth(well) : 0;
 
     /// <summary>The planned extraction per month of all these wells.</summary>
     public static double ExtractionPerMonth(List<WellPump> wells) {
@@ -158,8 +166,8 @@ internal sealed class DepositSurvey : IDisposable {
     }
 
     /// <summary>
-    /// The deposit's maximum recharge per month while at least one injection pump that is not
-    /// paused stands on it, else 0. The maximum is per deposit, however many pumps there are.
+    /// The deposit's maximum recharge per month while at least one injection pump that counts
+    /// (<see cref="Counts"/>) stands on it, else 0. The maximum is per deposit, however many pumps there are.
     /// </summary>
     public double RechargePerMonth(IVirtualTerrainResource deposit) {
         RechargeTier? tier = GeologyRegenManager.TierOf(deposit.Product.Id);
@@ -167,7 +175,7 @@ internal sealed class DepositSurvey : IDisposable {
             return 0;
         }
         foreach (InjectionPump pump in PumpsOn(deposit)) {
-            if (!pump.IsPaused) {
+            if (Counts(pump)) {
                 return DepositBalance.RechargePerMonth(RechargeRates.ForTier(tier.Value), TICKS_PER_MONTH);
             }
         }
