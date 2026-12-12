@@ -7,6 +7,9 @@ internal static class MachinePaintTests {
 
     private const double TOLERANCE = 0.002;
 
+    private static readonly PaintProfile PUMP = PaintProfile.GroundwaterPump;
+    private static readonly PaintProfile GENERATOR = PaintProfile.DieselGeneratorT2;
+
     public static void Register(TestRunner runner) {
         runner.Add("colour conversions round-trip", roundTrip);
         runner.Add("paint of the median shade becomes the target colour", medianPaint);
@@ -21,6 +24,7 @@ internal static class MachinePaintTests {
         runner.Add("a transparent icon leaves the dark field", transparentIcon);
         runner.Add("highlights keep their shading with a bright target", brightTarget);
         runner.Add("bluish grey metal is not paint", bluishGrey);
+        runner.Add("the generator's worn paint is repainted, its grey metal is not", generatorProfile);
         runner.Add("wrong pixel arrays are rejected", invalidInputs);
     }
 
@@ -41,16 +45,16 @@ internal static class MachinePaintTests {
     }
 
     private static void medianPaint() {
-        float[] pixel = paintPixel(MachinePaint.REFERENCE_SATURATION, MachinePaint.REFERENCE_VALUE);
-        MachinePaint.RepaintBlue(pixel, 0.8, 0.16, 0.12);  // the high-enthalpy red, #CC281E
+        float[] pixel = paintPixel(PUMP.ReferenceSaturation, PUMP.ReferenceValue);
+        MachinePaint.RepaintBlue(pixel, PUMP, 0.8, 0.16, 0.12);  // the high-enthalpy red, #CC281E
         Assert.Near(0.8, pixel[0], TOLERANCE, "red");
         Assert.Near(0.16, pixel[1], TOLERANCE, "green");
         Assert.Near(0.12, pixel[2], TOLERANCE, "blue");
     }
 
     private static void darkerPaint() {
-        float[] pixel = paintPixel(MachinePaint.REFERENCE_SATURATION, MachinePaint.REFERENCE_VALUE / 2);
-        MachinePaint.RepaintBlue(pixel, 0.8, 0.16, 0.12);
+        float[] pixel = paintPixel(PUMP.ReferenceSaturation, PUMP.ReferenceValue / 2);
+        MachinePaint.RepaintBlue(pixel, PUMP, 0.8, 0.16, 0.12);
         Assert.Near(0.4, pixel[0], TOLERANCE, "half as bright: red");
         Assert.Near(0.08, pixel[1], TOLERANCE, "half as bright: green");
         Assert.Near(0.06, pixel[2], TOLERANCE, "half as bright: blue");
@@ -65,23 +69,23 @@ internal static class MachinePaintTests {
             0.5f, 0.52f, 0.58f, 1,  // bluish grey, under the saturation threshold
         };
         float[] before = (float[])pixels.Clone();
-        MachinePaint.RepaintBlue(pixels, 0.8, 0.16, 0.12);
+        MachinePaint.RepaintBlue(pixels, PUMP, 0.8, 0.16, 0.12);
         for (int i = 0; i < pixels.Length; i++) {
             Assert.Equal(before[i], pixels[i], $"value {i}");
         }
     }
 
     private static void hueEdges() {
-        Assert.Equal(0.0, MachinePaint.PaintWeight(MachinePaint.PAINT_HUE_MIN - MachinePaint.HUE_FEATHER, 0.4), "below the range");
-        Assert.Near(0.5, MachinePaint.PaintWeight(MachinePaint.PAINT_HUE_MIN - MachinePaint.HUE_FEATHER / 2, 0.4), 1e-9, "halfway into the edge");
-        Assert.Equal(1.0, MachinePaint.PaintWeight(210, 0.4), "inside the range");
-        Assert.Equal(0.0, MachinePaint.PaintWeight(MachinePaint.PAINT_HUE_MAX + MachinePaint.HUE_FEATHER, 0.4), "above the range");
-        Assert.Equal(0.0, MachinePaint.PaintWeight(210, MachinePaint.PAINT_SATURATION_MIN), "too grey");
+        Assert.Equal(0.0, MachinePaint.PaintWeight(MachinePaint.PAINT_HUE_MIN - MachinePaint.HUE_FEATHER, 0.4, PUMP), "below the range");
+        Assert.Near(0.5, MachinePaint.PaintWeight(MachinePaint.PAINT_HUE_MIN - MachinePaint.HUE_FEATHER / 2, 0.4, PUMP), 1e-9, "halfway into the edge");
+        Assert.Equal(1.0, MachinePaint.PaintWeight(210, 0.4, PUMP), "inside the range");
+        Assert.Equal(0.0, MachinePaint.PaintWeight(MachinePaint.PAINT_HUE_MAX + MachinePaint.HUE_FEATHER, 0.4, PUMP), "above the range");
+        Assert.Equal(0.0, MachinePaint.PaintWeight(210, PUMP.SaturationMin, PUMP), "too grey");
     }
 
     private static void greyTarget() {
-        float[] pixel = paintPixel(MachinePaint.REFERENCE_SATURATION, MachinePaint.REFERENCE_VALUE);
-        MachinePaint.RepaintBlue(pixel, 0.6, 0.6, 0.6);
+        float[] pixel = paintPixel(PUMP.ReferenceSaturation, PUMP.ReferenceValue);
+        MachinePaint.RepaintBlue(pixel, PUMP, 0.6, 0.6, 0.6);
         Assert.Near(0.6, pixel[0], TOLERANCE, "red");
         Assert.Near(0.6, pixel[1], TOLERANCE, "green");
         Assert.Near(0.6, pixel[2], TOLERANCE, "blue");
@@ -89,7 +93,7 @@ internal static class MachinePaintTests {
 
     private static void keepsAlpha() {
         float[] pixel = paintPixel(0.4, 0.5, alpha: 0.25f);
-        MachinePaint.RepaintBlue(pixel, 0.8, 0.16, 0.12);
+        MachinePaint.RepaintBlue(pixel, PUMP, 0.8, 0.16, 0.12);
         Assert.Equal(0.25f, pixel[3], "alpha");
     }
 
@@ -157,11 +161,11 @@ internal static class MachinePaintTests {
 
     private static void brightTarget() {
         // A highlight brighter than the median stays brighter than the target, without clipping.
-        float[] median = paintPixel(MachinePaint.REFERENCE_SATURATION, MachinePaint.REFERENCE_VALUE);
-        float[] highlight = paintPixel(MachinePaint.REFERENCE_SATURATION, 0.75);
-        float[] brightest = paintPixel(MachinePaint.REFERENCE_SATURATION, 1.0);
+        float[] median = paintPixel(PUMP.ReferenceSaturation, PUMP.ReferenceValue);
+        float[] highlight = paintPixel(PUMP.ReferenceSaturation, 0.75);
+        float[] brightest = paintPixel(PUMP.ReferenceSaturation, 1.0);
         foreach (float[] pixel in new[] { median, highlight, brightest }) {
-            MachinePaint.RepaintBlue(pixel, 0.9, 0.48, 0.08);  // the medium-enthalpy orange, #E67A14
+            MachinePaint.RepaintBlue(pixel, PUMP, 0.9, 0.48, 0.08);  // the medium-enthalpy orange, #E67A14
         }
         MachinePaint.RgbToHsv(median[0], median[1], median[2], out _, out _, out double medianValue);
         MachinePaint.RgbToHsv(highlight[0], highlight[1], highlight[2], out _, out _, out double highlightValue);
@@ -179,14 +183,38 @@ internal static class MachinePaintTests {
         foreach (double saturation in new[] { 0.12, 0.15, 0.17 }) {
             float[] pixel = paintPixel(saturation, 0.5);
             float[] before = (float[])pixel.Clone();
-            MachinePaint.RepaintBlue(pixel, 0.9, 0.74, 0.16);
+            MachinePaint.RepaintBlue(pixel, PUMP, 0.9, 0.74, 0.16);
             Assert.Equal(before[0], pixel[0], $"saturation {saturation}: red");
             Assert.Equal(before[2], pixel[2], $"saturation {saturation}: blue");
         }
     }
 
+    private static void generatorProfile() {
+        float[] worn = paintPixel(0.15, 0.42);
+        MachinePaint.RepaintBlue(worn, GENERATOR, 0.9, 0.48, 0.08);
+        MachinePaint.RgbToHsv(worn[0], worn[1], worn[2], out double wornHue, out _, out _);
+        MachinePaint.RgbToHsv(0.9, 0.48, 0.08, out double targetHue, out _, out _);
+        Assert.Near(targetHue, wornHue, 1, "worn paint takes the target hue");
+
+        float[] median = paintPixel(GENERATOR.ReferenceSaturation, GENERATOR.ReferenceValue);
+        MachinePaint.RepaintBlue(median, GENERATOR, 0.9, 0.48, 0.08);
+        Assert.Near(0.9, median[0], TOLERANCE, "median: red");
+        Assert.Near(0.48, median[1], TOLERANCE, "median: green");
+        Assert.Near(0.08, median[2], TOLERANCE, "median: blue");
+
+        float[] metal = paintPixel(0.08, 0.5);
+        float[] before = (float[])metal.Clone();
+        MachinePaint.RepaintBlue(metal, GENERATOR, 0.9, 0.48, 0.08);
+        Assert.Equal(before[0], metal[0], "grey metal: red");
+        Assert.Equal(before[1], metal[1], "grey metal: green");
+        Assert.Equal(before[2], metal[2], "grey metal: blue");
+
+        // The same worn paint is still grey metal on the pump, whose paint is more saturated.
+        Assert.Equal(0.0, MachinePaint.PaintWeight(210, 0.15, PUMP), "pump: 0.15 is metal");
+    }
+
     private static void invalidInputs() {
-        Assert.Throws<System.ArgumentException>(() => MachinePaint.RepaintBlue(new float[3], 1, 0, 0), "three floats");
+        Assert.Throws<System.ArgumentException>(() => MachinePaint.RepaintBlue(new float[3], PUMP, 1, 0, 0), "three floats");
         Assert.Throws<System.ArgumentException>(() => MachinePaint.DrawSignIcon(new float[16], 2, 3, new float[4], 1, 1), "size mismatch");
         Assert.Throws<System.ArgumentOutOfRangeException>(() => MachinePaint.SignRect(0, 512), "empty texture");
     }

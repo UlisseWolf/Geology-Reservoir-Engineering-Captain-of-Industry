@@ -31,6 +31,10 @@ sets the same version in `manifest.json`.
 
 ### Added
 
+- The Gas generator and the Natural gas generator have their own paint colour
+  instead of the Diesel generator II's blue: the colour of the fuel they burn
+  (Fuel gas, Natural gas). Made in memory from the game's texture, like the
+  pumps' colours; nothing is added to saves.
 - New panels in the machine window, after the game's own panels. An injection
   pump shows each deposit under it (status, maximum recharge, what its wells
   take out, net balance) and the wells on that deposit. A well on a deposit
@@ -61,6 +65,11 @@ sets the same version in `manifest.json`.
   developers, so the game plays the model's own Animator instead. Existing
   saves load unchanged: the game rebuilds animations from the prototype when
   loading.
+- The Gas generator and the Natural gas generator now play the Diesel
+  generator II's animation while working. They used semi-instanced rendering,
+  whose animations need data baked by the game's developers, so they stood
+  still; the game now plays the model's own Animator, as for the pumps.
+  Existing saves load unchanged.
 - The Portuguese translation was never loaded: the game reads `pt_BR.json`,
   not `pt.json`.
 - The reserve-panel texts of the geothermal and natural gas wells were English
@@ -75,6 +84,9 @@ sets the same version in `manifest.json`.
 
 ### For contributors
 
+- Removed `Assets/Geothermal/NaturalGasEngine-512-albedo.png`, an unused
+  recoloured copy of the game's generator texture: game assets are not kept in
+  the repository, and the generators are now repainted while the game runs.
 - Harmony patches are applied once per game run. Before, every game started or
   loaded in the same run applied them again, so each postfix ran once more per
   load; the natural gas map postfixes skip deposits that already have gas, so

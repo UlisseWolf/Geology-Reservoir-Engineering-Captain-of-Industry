@@ -4,7 +4,16 @@
 
 Both reuse the vanilla Diesel generator II model, layout and construction
 cost (`Costs.Machines.DieselGeneratorT2`) and sit with it in the
-"Electric generators" toolbar subcategory.
+"Electric generators" toolbar subcategory. Their blue paint is repainted with
+the colour of the fuel they burn (see [machine-colours.md](machine-colours.md)).
+
+They do not use semi-instanced rendering, unlike the vanilla generator: in that
+mode the game plays animations from data baked in advance, which it looks up
+under the registering mod's folder (`Proto.Gfx.GetGeneratedAnimationsPathRoot`, Mafi.Core:
+"TODO" for a mod), so they stood still. Without it the game plays the model's
+own Animator: the controller `CombustionEngine` has the state `Base Layer.Main`
+with the looping clip `DieselGenerator-T2-withSmoke` (asset bundle
+`combustionenginet2_09d6`).
 
 | Value | Gas generator `GasGenerator` | Natural gas generator `NaturalGasGenerator` | Source |
 |---|---|---|---|
