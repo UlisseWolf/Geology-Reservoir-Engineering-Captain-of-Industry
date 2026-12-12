@@ -157,7 +157,7 @@ internal class MachinesData : IModData {
             Computing.Zero,
             buffersMultiplier: null,
             useAllRecipesAtStartOrAfterUnlock: false,
-            animationParams: ImmutableArray<AnimationParams>.Empty,
+            animationParams: ImmutableArray.Create<AnimationParams>(groundwaterPumpAnimation()),
             graphics: gfx,
             allowedResourceIds: ImmutableArray.Create<Proto.ID>(
                 ModIds.VirtualResources.GeothermalHighEnthalpy,
@@ -250,7 +250,7 @@ internal class MachinesData : IModData {
             Computing.Zero,
             buffersMultiplier: null,
             useAllRecipesAtStartOrAfterUnlock: false,
-            animationParams: ImmutableArray<AnimationParams>.Empty,
+            animationParams: ImmutableArray.Create<AnimationParams>(groundwaterPumpAnimation()),
             graphics: gfx,
             allowedResourceIds: ImmutableArray.Create<Proto.ID>(Mafi.Core.IdsCore.Products.VirtualCrudeOil));
 
@@ -363,7 +363,7 @@ internal class MachinesData : IModData {
             Computing.Zero,
             buffersMultiplier: null,
             useAllRecipesAtStartOrAfterUnlock: false,
-            animationParams: ImmutableArray<AnimationParams>.Empty,
+            animationParams: ImmutableArray.Create<AnimationParams>(groundwaterPumpAnimation()),
             graphics: gfx,
             allowedResourceIds: ImmutableArray.Create<Proto.ID>(ModIds.VirtualResources.NaturalGas));
 
@@ -396,6 +396,16 @@ internal class MachinesData : IModData {
     }
 
     /// <summary>
+    /// The animation of the vanilla Groundwater pump, whose prefab all seven machines reuse: one
+    /// looping animation at normal speed, as <c>WellPumpsData</c> sets it for
+    /// <c>Ids.Machines.LandWaterPump</c> (<c>AnimationParams.Loop(null, false, null)</c>, IL of
+    /// Mafi.Base 0.8.8). Without animation parameters the game never plays the prefab's
+    /// animation, so the machines stood still while working.
+    /// </summary>
+    private static AnimationParams groundwaterPumpAnimation()
+        => AnimationParams.Loop(speed: null, playBackwardsWhenFlipped: false, stateName: null);
+
+    /// <summary>
     /// Registers a single geothermal extraction well bound to one enthalpy tier, along with its
     /// steam-output recipe.
     /// </summary>
@@ -423,6 +433,7 @@ internal class MachinesData : IModData {
                 "   [2][2][2]   ",
                 "   [2][2][2]   ")
             .SetPrefabPath("Assets/Base/Machines/Pump/LandWaterPump.prefab")
+            .SetAnimationParams(groundwaterPumpAnimation())
             .SetCost(EntityCostsTpl.Build.Product(steelCost, Ids.Products.Steel).Workers(workers))
             .SetElectricityConsumption(electricityKw.Kw())
             .SetMinedProduct(minedResource)
@@ -462,6 +473,7 @@ internal class MachinesData : IModData {
                 "   [2][2][2]   ",
                 "   [2][2][2]   ")
             .SetPrefabPath("Assets/Base/Machines/Pump/LandWaterPump.prefab")
+            .SetAnimationParams(groundwaterPumpAnimation())
             .SetCost(EntityCostsTpl.Build.Product(200, Ids.Products.Steel).Workers(2))
             .SetElectricityConsumption(180.Kw())
             .SetMinedProduct(ModIds.VirtualResources.NaturalGas)
