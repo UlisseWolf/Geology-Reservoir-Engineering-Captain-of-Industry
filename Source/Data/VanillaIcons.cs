@@ -16,7 +16,18 @@ namespace GeologyReservoirEngineering.Data;
 /// This mod's buildings therefore use, by path, the generated icon of the vanilla building whose
 /// model they reuse. The icons are in the game's asset bundle <c>layoutentity_848f</c>; nothing is
 /// copied into this repository. The icon shows the vanilla colours, not the colours that
-/// <c>Visuals/MachinePainter</c> gives the buildings.
+/// <c>Visuals/MachinePainter</c> gives the buildings. The same icon is shown wherever the game
+/// shows the building: toolbar, research nodes that unlock it, blueprints and construction menus.
+///
+/// The path is written out rather than read from the vanilla prototype
+/// (<c>Graphics.IconPath</c>) because the game sets a generated icon's path only in
+/// <c>Gfx.Initialize</c>, which runs after every mod has registered its prototypes
+/// (<c>ProtosDb.LockAndInitializeProtos</c>); while this mod registers its own, the vanilla path is
+/// still empty.
+///
+/// If a future game version moves the icons, the game falls back to the "Coming soon" picture
+/// without logging anything (<c>AssetsDb.GetSharedSprite</c> asks for the icon with errors
+/// suppressed).
 ///
 /// Confidence: probable (path format from the IL, files seen in the asset bundle). Not yet tested
 /// in game.

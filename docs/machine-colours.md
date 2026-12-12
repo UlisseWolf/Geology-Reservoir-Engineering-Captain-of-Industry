@@ -50,8 +50,13 @@ mod's buildings now use, by path, the generated icon of the vanilla building
 whose model they reuse (`Data/VanillaIcons`):
 `Assets/Unity/Generated/Icons/LayoutEntity/LandWaterPump.png` for the wells and
 injection pumps, `…/DieselGeneratorT2.png` for the generators (asset bundle
-`layoutentity_848f`). The icons keep the vanilla colours; the buildings in the
-world have the colours above.
+`layoutentity_848f`). The same icon appears in the toolbar, on the research
+nodes that unlock the building, and in the blueprint and construction menus.
+The icons keep the vanilla colours, so the wells and the water injection pump
+share the Groundwater pump's icon and the generators the Diesel generator II's;
+the buildings in the world have the colours above. The path is written out
+because a vanilla building's generated icon path is only set after every mod
+has registered its prototypes (see `Data/VanillaIcons`).
 
 ## How it works
 
@@ -110,6 +115,9 @@ animations from data baked in advance, which a mod cannot have.
 | `WellPumpProto.MinedProduct`, `VirtualResourceProductProto.Graphics`, `ProductProto.Graphics` | Colours and icon paths | Public API |
 | Material with main texture `LandWaterPump-512-albedo` (asset bundle `landwaterpump_55bf`) | The material that is replaced on the pumps | Read from the game's asset bundle |
 | Material `CombustionEngine` with main texture `CombustionEngine-512-albedo` (asset bundle `combustionenginet2_09d6`) | The material that is replaced on the generators | Read from the game's asset bundle |
+| `LayoutEntityProto.Gfx.Initialize`, `Proto.Gfx.GetGeneratedIconPathRoot` | Generated icon path `{root}/LayoutEntity/{id}.png`, root "TODO" for a mod | Probable (IL) |
+| `customIconPath` of `MachineProto.Gfx` and `ElectricityGeneratorFromProductProto.Gfx`, `SetCustomIconPath` of the well builder (`IconIsCustom`) | The vanilla icon set by path; `Initialize` then keeps it | Probable (IL) |
+| `assets/unity/generated/icons/layoutentity/landwaterpump.png` and `dieselgeneratort2.png` (asset bundle `layoutentity_848f`) | The icons used | Read from the game's asset bundle |
 | `IEntity.Prototype` | Which building a model belongs to (the generators are `LayoutEntity`, not `Machine`) | Public API |
 
 If the model has no material with that texture, or an icon is missing, the game
