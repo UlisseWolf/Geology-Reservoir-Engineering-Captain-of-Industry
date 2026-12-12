@@ -45,5 +45,8 @@
   ["GeothermalLowEnthalpy__name", "Bacino geotermico (bassa entalpia)"],
   ["GeothermalLowEnthalpy__desc", "Un bacino geotermico più freddo, che produce solo vapore esausto una volta sfruttato."],
   ["electricGeneratorsCategory__name", "Generatori elettrici"],
-  ["NaturalGasExtractionResearch__desc", "Sblocca il pozzo di gas naturale, la ricetta di trattamento (Gas Naturale in gas combustibile), la combustione diretta in torcia e nella caldaia a gas, il recupero termico avanzato del gas (iniezione di vapore a bassa pressione) e i generatori a gas combustibile e a gas naturale."]
+  ["NaturalGasExtractionResearch__desc", "Sblocca il pozzo di gas naturale, la ricetta di trattamento (Gas Naturale in gas combustibile), la combustione diretta in torcia e nella caldaia a gas, il recupero termico avanzato del gas (iniezione di vapore a bassa pressione) e i generatori a gas combustibile e a gas naturale."],
+  ["GeologyReservoirEngineering.InjectionPumpMaxRate", "{0}: fino a {1} al mese"],
+  ["GeologyReservoirEngineering.InjectionPumpRateNotStacking", "Il massimo vale per giacimento: altre pompe o altre ricette sullo stesso giacimento non lo aumentano."],
+  ["GeologyReservoirEngineering.InjectionPumpNeedsDeposit", "Va costruita sopra un giacimento che può ricaricare: {0}."]
 ]

@@ -8,6 +8,7 @@ using Mafi.Core.Prototypes;
 using Mafi.Core.Simulation;
 using Mafi.Core.Terrain;
 using Mafi.Core.Terrain.Generation;
+using GeologyReservoirEngineering.Logic;
 
 namespace GeologyReservoirEngineering.Runtime;
 
@@ -60,7 +61,7 @@ namespace GeologyReservoirEngineering.Runtime;
 /// every check - cannot be called every tick too: it returns a live view over the engine's own
 /// mutable-during-iteration entity collection, and querying it at very high frequency from the
 /// simulation background thread surfaced a crash in that collection's enumerator bookkeeping
-/// that calling it only once every <see cref="STEPS_BETWEEN_CHECKS"/> ticks, as the previous
+/// that calling it only once every 30 ticks, as an earlier
 /// version of this manager did, did not. Instead, this manager maintains its own plain
 /// <see cref="List{Machine}"/> of the three pump types, seeded once at construction via a single
 /// <c>GetAllEntitiesOfType</c> call and kept up to date incrementally afterward through
@@ -74,28 +75,10 @@ namespace GeologyReservoirEngineering.Runtime;
 /// own saved managers, but this class is a plain unsaved service, so a saveable subscription
 /// makes every save fail with "Failed to create generic serializer for 'GeologyRegenManager'".
 ///
-/// Three separate recharge rates are used, reflecting three different real-world pacing
-/// categories - expressed here as a per-tick fraction of the same rates this manager used before
-/// switching to per-tick accumulation, so the maximum achievable long-run rate for each tier is
-/// unchanged, only how reliably a given pump count reaches it:
-/// <list type="bullet">
-/// <item>Geothermal (the three enthalpy tiers this mod introduces) recharges fastest
-/// (<see cref="GEOTHERMAL_REGEN_PER_CHECK"/> every <see cref="STEPS_BETWEEN_CHECKS"/> ticks,
-/// worth of accumulation) - reinjection is an immediate, intentional part of geothermal
-/// operation, maintaining reservoir pressure for continued heat extraction.</item>
-/// <item>Groundwater recharges at a distinctly slower rate
-/// (<see cref="GROUNDWATER_REGEN_PER_CHECK"/> every <c>STEPS_BETWEEN_CHECKS *
-/// GROUNDWATER_CHECK_MULTIPLIER</c> ticks, worth of accumulation) - real aquifer recharge,
-/// natural or managed, happens over much longer timescales than geothermal reinjection.</item>
-/// <item>Crude oil and Natural Gas recharge slowest of all
-/// (<see cref="SLOW_REGEN_PER_CHECK"/> every <c>STEPS_BETWEEN_CHECKS * SLOW_CHECK_MULTIPLIER</c>
-/// ticks, worth of accumulation) - enhanced oil recovery, hydraulic fracturing, thermal EOR,
-/// acid stimulation, and underground gas storage each improve how much of a field's resource is
-/// ultimately recoverable/available by a modest, bounded amount, not an indefinite refill. Oil
-/// and gas share this same rate rather than each having their own, since both represent the
-/// same category of "geological, not indefinitely replenishable" resource in this mod's model.
-/// </item>
-/// </list>
+/// Three separate recharge rates are used, one per <see cref="RechargeTier"/>, defined with
+/// their reasons in <see cref="RechargeRates"/>: geothermal (1200 units per game month),
+/// Groundwater (133.3 per month) and crude oil / Natural Gas (30 per month). These are maximum
+/// rates per deposit, reached by one pump that works continuously.
 ///
 /// Recipe duration is still not part of any of this pacing, despite its name suggesting
 /// otherwise: a machine is in <c>State.Working</c> - and therefore <c>WorkedThisTick</c> is true
@@ -109,16 +92,24 @@ namespace GeologyReservoirEngineering.Runtime;
 /// means multiple pumps can be built at different positions and all resolve to the same
 /// underlying deposit. Without this cap, each working pump targeting that deposit would credit
 /// its own fraction in the same tick, so accumulation would scale linearly, and uncapped, with
-/// the number of pumps built around a single deposit. <see cref="OnSimUpdate"/> tracks which
-/// deposits (by position) have already been credited this tick and skips any further pump
-/// targeting the same one, so building more pumps around a deposit improves the odds that at
-/// least one of them is working on any given tick, without letting several simultaneously-
-/// working pumps compound each other's contribution on the same tick.
+/// the number of pumps built around a single deposit. <see cref="RechargeLedger{TKey}"/> tracks
+/// which deposits have already been credited this tick and skips any further pump targeting the
+/// same one, so building more pumps around a deposit improves the odds that at least one of them
+/// is working on any given tick, without letting several simultaneously-working pumps compound
+/// each other's contribution on the same tick. The same holds for recipes: every recipe of a
+/// pump recharges at its deposit's tier rate, so switching or mixing recipes never raises it.
+///
+/// A deposit is identified by its position <b>and</b> its resource type. Up to 1.5.x it was
+/// identified by position alone, and since every associated Natural Gas deposit sits at the same
+/// position as its crude oil deposit (see <c>NaturalGasMapPatch</c>), an oil injection pump and
+/// a natural gas injection pump working in the same tick competed for one credit: whichever the
+/// loop reached first was recharged, and the other was not. The fractional progress was shared
+/// in the same way. Both now have their own key.
 ///
 /// The manager also periodically calls <see cref="Entity.UpdateIsEnabled"/> on each pump, since
 /// the engine only re-evaluates a machine's enabled state at discrete trigger points
 /// (construction, pause toggling, maintenance events), not on every simulation tick. This check
-/// stays on the coarser <see cref="STEPS_BETWEEN_CHECKS"/> cadence, since the auto-stop-when-full
+/// stays on the coarser <see cref="TICKS_BETWEEN_ENABLED_CHECKS"/> cadence, since the auto-stop-when-full
 /// behavior it supports (implemented in <c>InjectionPump.IsEnabledNow</c>) doesn't need
 /// per-tick precision the way accumulation does.
 ///
@@ -127,37 +118,11 @@ namespace GeologyReservoirEngineering.Runtime;
 /// </summary>
 public sealed class GeologyRegenManager : IDisposable {
 
-    /// <summary>Quantity restored to a geothermal deposit over <see cref="STEPS_BETWEEN_CHECKS"/> ticks of continuous work.</summary>
-    private const int GEOTHERMAL_REGEN_PER_CHECK = 60;
-
     /// <summary>
-    /// Quantity restored to the Groundwater deposit over <c>STEPS_BETWEEN_CHECKS *
-    /// GROUNDWATER_CHECK_MULTIPLIER</c> ticks of continuous work - substantially lower than
-    /// <see cref="GEOTHERMAL_REGEN_PER_CHECK"/>'s equivalent rate, since real aquifer recharge
-    /// is much slower than geothermal reinjection.
+    /// How often, in ticks, each pump's enabled state is re-evaluated so the auto-stop when its
+    /// deposits are full takes effect. Recharge itself is accumulated every tick.
     /// </summary>
-    private const int GROUNDWATER_REGEN_PER_CHECK = 20;
-
-    /// <summary>
-    /// Quantity restored to a crude oil or Natural Gas deposit over <c>STEPS_BETWEEN_CHECKS *
-    /// SLOW_CHECK_MULTIPLIER</c> ticks of continuous work - substantially lower than either tier
-    /// above, since EOR/fracturing/gas storage represent a modest recovery/storage improvement
-    /// in reality, not an indefinite refill.
-    /// </summary>
-    private const int SLOW_REGEN_PER_CHECK = 6;
-
-    /// <summary>Reference tick window the geothermal rate above is expressed over.</summary>
-    private const int STEPS_BETWEEN_CHECKS = 30;
-
-    /// <summary>How many <see cref="STEPS_BETWEEN_CHECKS"/> windows the Groundwater rate is expressed over.</summary>
-    private const int GROUNDWATER_CHECK_MULTIPLIER = 3;
-
-    /// <summary>How many <see cref="STEPS_BETWEEN_CHECKS"/> windows the oil/gas rate is expressed over.</summary>
-    private const int SLOW_CHECK_MULTIPLIER = 4;
-
-    private static readonly Fix32 GEOTHERMAL_REGEN_PER_TICK = Fix32.FromFraction(GEOTHERMAL_REGEN_PER_CHECK, STEPS_BETWEEN_CHECKS);
-    private static readonly Fix32 GROUNDWATER_REGEN_PER_TICK = Fix32.FromFraction(GROUNDWATER_REGEN_PER_CHECK, STEPS_BETWEEN_CHECKS * GROUNDWATER_CHECK_MULTIPLIER);
-    private static readonly Fix32 SLOW_REGEN_PER_TICK = Fix32.FromFraction(SLOW_REGEN_PER_CHECK, STEPS_BETWEEN_CHECKS * SLOW_CHECK_MULTIPLIER);
+    private const int TICKS_BETWEEN_ENABLED_CHECKS = 30;
 
     private readonly IEntitiesManager m_entitiesManager;
     private readonly IVirtualResourceManager m_virtualResourceManager;
@@ -173,13 +138,19 @@ public sealed class GeologyRegenManager : IDisposable {
     private readonly List<Machine> m_pumps = new();
 
     /// <summary>
-    /// Fractional recharge accumulated so far for each deposit position, not yet large enough
-    /// to flush a whole unit to <see cref="IVirtualTerrainResource.AddAsMuchAs"/>. Not saved -
-    /// losing at most a few ticks' worth of partial progress on load is immaterial, and avoiding
-    /// serialization keeps this manager a plain, unsaved service (see
-    /// <see cref="GeologyReservoirEngineeringMod.Initialize"/>).
+    /// Each pump's last computed <see cref="InjectionPumpStatus"/>, refreshed every
+    /// <see cref="TICKS_BETWEEN_ENABLED_CHECKS"/> ticks - see <see cref="InjectionPump"/>.
+    /// Not saved: rebuilt on load.
     /// </summary>
-    private readonly Dictionary<Tile3i, Fix32> m_pendingRecharge = new();
+    private readonly Dictionary<InjectionPump, InjectionPumpStatus> m_statusByPump = new();
+
+    /// <summary>
+    /// Fractional recharge progress and the once-per-tick credit check, per deposit (position
+    /// and resource type). Not saved: losing at most a few ticks' worth of partial progress on
+    /// load is immaterial, and avoiding serialization keeps this manager a plain, unsaved
+    /// service (see <see cref="GeologyReservoirEngineeringMod.Initialize"/>).
+    /// </summary>
+    private readonly RechargeLedger<(Tile3i Position, Proto.ID Resource)> m_ledger = new();
 
     public GeologyRegenManager(
         IEntitiesManager entitiesManager,
@@ -197,6 +168,7 @@ public sealed class GeologyRegenManager : IDisposable {
                 m_pumps.Add(machine);
             }
         }
+        logPumpsWithoutDeposit();
 
         m_entitiesManager.EntityAdded.AddNonSaveable(this, onEntityAdded);
         m_entitiesManager.EntityRemoved.AddNonSaveable(this, onEntityRemoved);
@@ -218,6 +190,9 @@ public sealed class GeologyRegenManager : IDisposable {
     private void onEntityRemoved(IEntity entity) {
         if (entity is Machine machine && isInjectionPump(machine)) {
             m_pumps.Remove(machine);
+            if (machine is InjectionPump pump) {
+                m_statusByPump.Remove(pump);
+            }
         }
     }
 
@@ -230,18 +205,16 @@ public sealed class GeologyRegenManager : IDisposable {
 
     private void OnSimUpdate() {
         m_ticksSinceLastEnabledCheck++;
-        bool refreshEnabledStateThisTick = m_ticksSinceLastEnabledCheck >= STEPS_BETWEEN_CHECKS;
+        bool refreshEnabledStateThisTick = m_ticksSinceLastEnabledCheck >= TICKS_BETWEEN_ENABLED_CHECKS;
         if (refreshEnabledStateThisTick) {
             m_ticksSinceLastEnabledCheck = 0;
         }
 
-        // Tracks deposits already credited this tick, by position, so a deposit reachable by
-        // several pumps is only credited once per tick regardless of how many of them are
-        // working - see the class-level remarks on per-deposit vs. per-pump capping.
-        var creditedPositionsThisTick = new HashSet<Tile3i>();
+        m_ledger.BeginTick();
 
         foreach (Machine machine in m_pumps) {
             if (refreshEnabledStateThisTick) {
+                // UpdateIsEnabled reads IsEnabledNow, which refreshes the cached status.
                 machine.UpdateIsEnabled();
             }
 
@@ -257,54 +230,67 @@ public sealed class GeologyRegenManager : IDisposable {
                     continue;
                 }
 
-                Fix32? regenPerTick = regenPerTickFor(resource);
-                if (!regenPerTick.HasValue) {
+                RechargeTier? tier = TierOf(resource.Product.Id);
+                if (!tier.HasValue) {
                     continue;
                 }
 
-                if (!creditedPositionsThisTick.Add(resource.Position)) {
-                    continue;
+                int wholeUnits = m_ledger.Credit((resource.Position, resource.Product.Id), RechargeRates.ForTier(tier.Value));
+                if (wholeUnits > 0) {
+                    resource.AddAsMuchAs(new Quantity(wholeUnits));
                 }
+            }
+        }
+    }
 
-                accumulate(resource, regenPerTick.Value);
+    /// <summary>The pump's cached status, computed now if it has none yet (a new pump).</summary>
+    internal static InjectionPumpStatus StatusOf(InjectionPump pump) {
+        GeologyRegenManager? manager = GeologyReservoirEngineeringMod.RegenManager;
+        if (manager == null) {
+            return pump.ComputeStatus();
+        }
+        return manager.m_statusByPump.TryGetValue(pump, out InjectionPumpStatus status) ? status : RefreshStatus(pump);
+    }
+
+    /// <summary>Recomputes the pump's status and caches it.</summary>
+    internal static InjectionPumpStatus RefreshStatus(InjectionPump pump) {
+        InjectionPumpStatus status = pump.ComputeStatus();
+        GeologyRegenManager? manager = GeologyReservoirEngineeringMod.RegenManager;
+        if (manager != null) {
+            manager.m_statusByPump[pump] = status;
+        }
+        return status;
+    }
+
+    /// <summary>
+    /// Pumps built before 1.6.0 may stand where they have nothing to recharge; they now show
+    /// "Invalid placement". Logged once on load, so a player's log explains it.
+    /// </summary>
+    private void logPumpsWithoutDeposit() {
+        foreach (Machine machine in m_pumps) {
+            if (machine is InjectionPump pump && pump.ComputeStatus() == InjectionPumpStatus.NoCompatibleDeposit) {
+                Log.Warning($"[Geology & Reservoir Engineering] {pump.Prototype.Id} at {pump.Position2f.Tile2i} has no deposit it can " +
+                    "recharge under it; it will not run until moved over one.");
             }
         }
     }
 
     /// <summary>
-    /// Adds this tick's fractional credit for the given deposit, flushing whole units to the
-    /// deposit itself once the running total reaches at least 1.
+    /// The recharge tier of a deposit type, or null if this mod does not recharge it. Crude oil,
+    /// Natural Gas, and Groundwater each use a distinctly different rate from geothermal - see
+    /// the class-level remarks and <see cref="RechargeRates"/>.
     /// </summary>
-    private void accumulate(IVirtualTerrainResource resource, Fix32 regenPerTick) {
-        Fix32 pending = m_pendingRecharge.TryGetValue(resource.Position, out Fix32 existing) ? existing : Fix32.Zero;
-        pending += regenPerTick;
-
-        int wholeUnits = pending.ToIntFloored();
-        if (wholeUnits > 0) {
-            resource.AddAsMuchAs(new Quantity(wholeUnits));
-            pending -= wholeUnits;
+    internal static RechargeTier? TierOf(Proto.ID depositId) {
+        if (depositId == Mafi.Core.IdsCore.Products.VirtualCrudeOil || depositId == ModIds.VirtualResources.NaturalGas) {
+            return RechargeTier.OilAndGas;
         }
-
-        m_pendingRecharge[resource.Position] = pending;
-    }
-
-    /// <summary>
-    /// The per-tick fraction to accumulate for the given resource, or null if this mod does not
-    /// recognize it. Crude oil, Natural Gas, and Groundwater each use a distinctly different
-    /// rate from geothermal - see the class-level remarks.
-    /// </summary>
-    private static Fix32? regenPerTickFor(IVirtualTerrainResource resource) {
-        var id = resource.Product.Id;
-        if (id == Mafi.Core.IdsCore.Products.VirtualCrudeOil || id == ModIds.VirtualResources.NaturalGas) {
-            return SLOW_REGEN_PER_TICK;
+        if (depositId == Mafi.Core.IdsCore.Products.Groundwater) {
+            return RechargeTier.Groundwater;
         }
-        if (id == Mafi.Core.IdsCore.Products.Groundwater) {
-            return GROUNDWATER_REGEN_PER_TICK;
-        }
-        if (id == ModIds.VirtualResources.GeothermalHighEnthalpy
-            || id == ModIds.VirtualResources.GeothermalMediumEnthalpy
-            || id == ModIds.VirtualResources.GeothermalLowEnthalpy) {
-            return GEOTHERMAL_REGEN_PER_TICK;
+        if (depositId == ModIds.VirtualResources.GeothermalHighEnthalpy
+            || depositId == ModIds.VirtualResources.GeothermalMediumEnthalpy
+            || depositId == ModIds.VirtualResources.GeothermalLowEnthalpy) {
+            return RechargeTier.Geothermal;
         }
         return null;
     }

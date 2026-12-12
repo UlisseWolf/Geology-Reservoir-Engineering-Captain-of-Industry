@@ -203,9 +203,9 @@ internal class MachinesData : IModData {
     /// logistics cost (how much input the pump consumes per unit of real time), not a pacing
     /// control. <c>GeologyRegenManager</c> only checks whether the pump is actively working
     /// (<c>Machine.WorkedThisTick</c>), which is true for every tick a recipe is in progress
-    /// regardless of its length; the actual recharge rate is entirely governed by the manager's
-    /// own constants (<c>SLOW_REGEN_PER_CHECK</c> / <c>SLOW_CHECK_MULTIPLIER</c>), independent
-    /// of recipe duration.
+    /// regardless of its length; the actual recharge rate is entirely governed by
+    /// <c>RechargeRates.OilAndGas</c> in <c>Source/Logic/RechargeRates.cs</c>, independent of
+    /// recipe duration.
     /// </summary>
     private static void registerOilInjectionPump(ProtoRegistrator registrator) {
         EntityLayout layout = registrator.LayoutParser.ParseLayoutOrThrow(

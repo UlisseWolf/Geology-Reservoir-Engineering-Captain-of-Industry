@@ -45,5 +45,8 @@
   ["GeothermalLowEnthalpy__name", "Geothermisches Reservoir (niedrige Enthalpie)"],
   ["GeothermalLowEnthalpy__desc", "Ein kühleres geothermisches Reservoir, das bei Erschließung nur erschöpften Dampf liefert."],
   ["electricGeneratorsCategory__name", "Stromgeneratoren"],
-  ["NaturalGasExtractionResearch__desc", "Schaltet die Erdgasbohrung, das Aufbereitungsrezept (Erdgas zu Brenngas), die direkte Verbrennung in der Fackel und im Gaskessel, die thermisch verbesserte Gasförderung (Niederdruckdampf-Injektion) sowie die Brenngas- und Erdgasgeneratoren frei."]
+  ["NaturalGasExtractionResearch__desc", "Schaltet die Erdgasbohrung, das Aufbereitungsrezept (Erdgas zu Brenngas), die direkte Verbrennung in der Fackel und im Gaskessel, die thermisch verbesserte Gasförderung (Niederdruckdampf-Injektion) sowie die Brenngas- und Erdgasgeneratoren frei."],
+  ["GeologyReservoirEngineering.InjectionPumpMaxRate", "{0}: bis zu {1} pro Monat"],
+  ["GeologyReservoirEngineering.InjectionPumpRateNotStacking", "Das Maximum gilt pro Lagerstätte: weitere Pumpen oder andere Rezepte auf derselben Lagerstätte erhöhen es nicht."],
+  ["GeologyReservoirEngineering.InjectionPumpNeedsDeposit", "Muss über einer Lagerstätte gebaut werden, die sie auffüllen kann: {0}."]
 ]

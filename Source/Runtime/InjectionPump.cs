@@ -16,6 +16,7 @@ using Mafi.Core.Terrain.Generation;
 using Mafi.Core.Vehicles;
 using Mafi.Localization;
 using Mafi.Serialization;
+using GeologyReservoirEngineering.Logic;
 
 namespace GeologyReservoirEngineering.Runtime;
 
@@ -36,10 +37,27 @@ namespace GeologyReservoirEngineering.Runtime;
 /// sum across every resource found, so the panel reflects the pump's full recharge
 /// responsibility rather than an arbitrary single pick; <see cref="ProductToMine"/> reports
 /// whichever resource has the lowest fill percentage, surfacing the one most in need of
-/// attention for its icon/name. <see cref="IsEnabledNow"/> similarly stays enabled as long as
-/// any recognized resource still has room, rather than only checking one. None of this affects
-/// which deposits actually get recharged - <c>GeologyRegenManager</c> already iterates every
-/// resource at a pump's tile independently of what this class reports for display.
+/// attention for its icon/name. None of this affects which deposits actually get recharged -
+/// <c>GeologyRegenManager</c> already iterates every resource at a pump's tile independently of
+/// what this class reports for display.
+///
+/// What the pump may do is decided by <see cref="InjectionPumpStatusLogic.Evaluate"/>:
+/// <list type="bullet">
+/// <item>No compatible deposit under the pump: <see cref="TryGetNewWork"/> returns
+/// <c>State.InvalidPlacement</c> before the base class starts a recipe, so the pump consumes
+/// nothing and the game shows "Invalid placement". Up to 1.5.x such a pump kept running its
+/// recipe and consuming its input while recharging nothing. New pumps cannot be placed there at
+/// all (see <see cref="InjectionPumpAdditionValidator"/>); this covers pumps built before 1.6.0
+/// and deposits that disappear.</item>
+/// <item>Every compatible deposit full: <see cref="IsEnabledNow"/> returns false, which disables
+/// the pump until a deposit has room again (unchanged from earlier versions).
+/// <see cref="TryGetNewWork"/> also returns <c>State.OutputFull</c> in this case, so a pump does
+/// not start one more recipe in the up to 30 ticks before the next enabled-state check.</item>
+/// </list>
+///
+/// <see cref="Description"/>, shown in the reserve panel, lists the maximum recharge rate of each
+/// deposit type the pump can recharge and says that the limit is per deposit: several pumps or
+/// recipes on the same deposit do not add up.
 ///
 /// This entity stores no instance field of its own at all - in particular, no reference to
 /// <c>IVirtualResourceManager</c>. <see cref="FindAllRechargeableResources"/> reads
@@ -146,7 +164,34 @@ public sealed class InjectionPump : Machine, IVirtualResourceMiningEntity {
         "Status of the underground reservoir this pump is recharging.",
         "Description of the reserve status panel shown on an injection pump");
 
-    public string Description => s_reserveDescription.TranslatedString;
+    private static readonly LocStr2 s_maxRateLine = Loc.Str2(
+        "GeologyReservoirEngineering.InjectionPumpMaxRate",
+        "{0}: up to {1} per month",
+        "One line of the injection pump's reserve panel: {0} is a deposit type, {1} its maximum recharge per game month");
+
+    private static readonly LocStr s_notStackingNote = Loc.Str(
+        "GeologyReservoirEngineering.InjectionPumpRateNotStacking",
+        "The maximum is per deposit: more pumps or other recipes on the same deposit do not raise it.",
+        "Note under the maximum recharge rates in the injection pump's reserve panel");
+
+    /// <summary>Ticks in one game month (<c>Mafi.Core.Simulation.Calendar.TICKS_PER_MONTH</c>).</summary>
+    private const int TICKS_PER_MONTH = 600;
+
+    public string Description {
+        get {
+            var text = new System.Text.StringBuilder(s_reserveDescription.TranslatedString);
+            foreach (Proto.ID depositId in ((InjectionPumpProto)Prototype).AllowedResourceIds) {
+                RechargeTier? tier = GeologyRegenManager.TierOf(depositId);
+                if (!tier.HasValue || !Context.ProtosDb.TryGetProto(depositId, out Proto deposit)) {
+                    continue;
+                }
+                long perMonth = RechargeRates.ForTier(tier.Value).WholeUnitsPer(TICKS_PER_MONTH);
+                text.Append('\n').Append(s_maxRateLine.Format(deposit.Strings.Name.TranslatedString, perMonth.ToString()).Value);
+            }
+            text.Append('\n').Append(s_notStackingNote.TranslatedString);
+            return text.ToString();
+        }
+    }
 
     /// <summary>
     /// The interface declares a non-nullable return type. This can legitimately be null when no
@@ -197,23 +242,59 @@ public sealed class InjectionPump : Machine, IVirtualResourceMiningEntity {
     /// </summary>
     public bool NotifyOnLowReserve => false;
 
+    /// <summary>
+    /// What the pump can do at its current position - see the class-level remarks. This scans
+    /// every deposit on the map (the game's <c>RetrieveAllResourcesAt</c> filters the full
+    /// list), so the simulation reads <see cref="CachedStatus"/> instead, which
+    /// <see cref="GeologyRegenManager"/> refreshes every 30 ticks.
+    /// </summary>
+    internal InjectionPumpStatus ComputeStatus() {
+        List<IVirtualTerrainResource> resources = FindAllRechargeableResources();
+        int withRoom = 0;
+        foreach (IVirtualTerrainResource resource in resources) {
+            if (resource.Quantity < resource.Capacity) {
+                withRoom++;
+            }
+        }
+        return InjectionPumpStatusLogic.Evaluate(resources.Count, withRoom);
+    }
+
+    /// <summary>
+    /// The status last computed by <see cref="GeologyRegenManager"/>, at most 30 ticks old.
+    /// <see cref="TryGetNewWork"/> runs on every tick the pump has no recipe in progress, so it
+    /// must not scan the map each time. Being up to 30 ticks late is the same delay the
+    /// auto-stop when full has always had.
+    /// </summary>
+    private InjectionPumpStatus CachedStatus() => GeologyRegenManager.StatusOf(this);
+
+    /// <summary>
+    /// Disables the pump while every compatible deposit is full. A pump with no compatible
+    /// deposit stays enabled, so that <see cref="TryGetNewWork"/> can report
+    /// "Invalid placement" instead of the pump looking merely switched off.
+    /// </summary>
     protected override bool IsEnabledNow {
         get {
             if (!base.IsEnabledNow) {
                 return false;
             }
+            return GeologyRegenManager.RefreshStatus(this) != InjectionPumpStatus.AllDepositsFull;
+        }
+    }
 
-            List<IVirtualTerrainResource> resources = FindAllRechargeableResources();
-            if (resources.Count == 0) {
-                return true;
-            }
-
-            foreach (IVirtualTerrainResource resource in resources) {
-                if (resource.Quantity < resource.Capacity) {
-                    return true;
-                }
-            }
-            return false;
+    /// <summary>
+    /// Refuses to start a recipe unless a compatible deposit with room lies under the pump, so
+    /// input is only consumed when something is actually recharged.
+    /// </summary>
+    protected override State TryGetNewWork(out Percent machineUtilization) {
+        switch (CachedStatus()) {
+            case InjectionPumpStatus.NoCompatibleDeposit:
+                machineUtilization = Percent.Zero;
+                return State.InvalidPlacement;
+            case InjectionPumpStatus.AllDepositsFull:
+                machineUtilization = Percent.Zero;
+                return State.OutputFull;
+            default:
+                return base.TryGetNewWork(out machineUtilization);
         }
     }
 }

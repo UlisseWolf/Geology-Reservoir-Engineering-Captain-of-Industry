@@ -42,6 +42,33 @@ Natural Gas — those have their own dedicated pumps, below.
 The vanilla Groundwater Pump is also moved alongside it, into a new "Groundwater" subcategory of
 the "Water" menu (Harmony).
 
+### How recharge works
+
+All three injection pumps follow the same rules.
+
+| Deposit | Maximum recharge per deposit |
+|---|---|
+| Geothermal reservoir (any enthalpy tier) | 1200 per month |
+| Groundwater | 133 per month (1600 per year) |
+| Crude oil | 30 per month |
+| Natural gas | 30 per month |
+
+- **The maximum is per deposit.** One pump that works continuously reaches it. More pumps on
+  the same deposit only make it more likely that one of them is working at any moment; they
+  never raise the maximum. Different recipes of the same pump do not add up either: every recipe
+  recharges at the deposit's rate and differs only in what it consumes.
+- **Pumps recharge while they work.** A pump that works a third of the time recharges a third
+  of the maximum. Recipe length does not matter, only how much of the time the pump is working.
+- **Crude oil and its associated Natural gas are separate deposits** that happen to share a
+  position. An oil injection pump and a natural gas injection pump on the same site each recharge
+  their own deposit at its full rate.
+- **A pump must be built over a deposit it can recharge.** Placing one elsewhere is refused. A
+  pump that already stands where there is no such deposit (built before 1.6.0) shows
+  **Invalid placement** and does not run its recipe, so it consumes nothing.
+- **A pump stops when every deposit it can recharge is full**, and starts again once one has
+  room.
+- The pump's reserve panel shows these maximum rates and the per-deposit rule.
+
 ### Oil recovery
 
 A second pump offers five recovery techniques directly on the vanilla crude oil deposit:
@@ -191,9 +218,12 @@ Source/
     PowerGeneratorsData.cs            Fuel Gas / Natural Gas electricity generators
     ResearchData.cs                   Research tree nodes
   Runtime/
-    GeologyRegenManager.cs            Deposit recharge logic
+    GeologyRegenManager.cs            Connects the recharge logic to the game's pumps and deposits
+    InjectionPumpAdditionValidator.cs Refuses to place a pump with nothing to recharge
     InjectionPumpProto.cs             Custom machine prototype
     InjectionPump.cs                  Custom machine entity
+  Logic/                              Game-independent rules (rates, ledger, pump status), tested
+tests/LogicTests/                     Tests for Source/Logic: `dotnet run --project tests/LogicTests`
 Translations/
   it.json, fr.json, es.json, de.json, pt.json
 Assets/Geothermal/
@@ -235,7 +265,8 @@ The mod uses the game's native mod translation system (Captain of Industry 0.8.8
 [official guide](https://coigame.com/Modding/Translations)). The English text is written in the
 source code; `Translations/<lang>.json` holds a JSON array of `["<stringId>", "<text>"]` pairs. A
 proto's name and description use the IDs `<protoId>__name` and `<protoId>__desc` (e.g.
-`UndergroundInjectionPump__name`); the injection pump's reserve-panel text is the prefixed
+`UndergroundInjectionPump__name`). Other texts, such as the injection pump's reserve panel and
+placement error, use IDs prefixed with the mod ID, e.g.
 `GeologyReservoirEngineering.InjectionPumpReserveDescription`.
 
 To add a language, or to find the IDs of strings not translated yet (such as the wells'
@@ -256,15 +287,22 @@ with every string ID of the mod. Copy it to `<language-code>.json` and translate
   refill.
 - **Recipe duration does not affect recharge pace.** A machine is "working" on every tick a
   recipe is in progress, not just when it completes, so a 240-second recipe recharges a deposit
-  just as reliably as a 10-second one provided its input never runs out. Only
-  `GeologyRegenManager`'s own rate constants control pacing.
+  just as reliably as a 10-second one provided its input never runs out. Only the rates in
+  `Source/Logic/RechargeRates.cs` control pacing.
 - **Recharge accumulates every tick**, crediting a small fraction of each tier's rate on any
   tick a qualifying pump is working, rather than sampling activity at infrequent periodic
   checks — so one continuously-working pump reliably reaches a tier's maximum rate, instead of
   needing several redundant pumps to make it likely at least one is active at a sampled instant.
 - **Recharge is capped once per deposit per tick, not once per pump** — multiple pumps on the
   same deposit improve the odds one is working on a given tick, without compounding each other's
-  contribution.
+  contribution. A deposit is identified by its position and its resource type. Up to 1.5.x it
+  was identified by position alone, so an oil injection pump and a natural gas injection pump on
+  a co-located site competed for one credit per tick, and the one processed second was never
+  recharged.
+- **Recharge uses exact fractions.** Up to 1.5.x the per-tick rates used the game's `Fix32`
+  type, which rounded them to 1/1024 and gave 1603 instead of 1600 Groundwater units and 358
+  instead of 360 oil or gas units per game year. The game-independent logic in `Source/Logic`
+  now keeps exact fractions, and `tests/LogicTests` checks the yearly totals.
 - **`GeologyRegenManager` tracks its own pump list incrementally** (via entity add/remove
   events), rather than re-querying the engine's entity collection every tick, which caused a
   crash under the frequent per-tick accumulation above. Its event subscriptions all use the
