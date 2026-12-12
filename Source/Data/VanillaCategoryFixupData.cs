@@ -1,6 +1,4 @@
-using System.Linq;
 using System.Reflection;
-using HarmonyLib;
 using Mafi.Base;
 using Mafi.Collections.ImmutableCollections;
 using Mafi.Core.Entities.Static.Layout;
@@ -26,7 +24,7 @@ namespace GeologyReservoirEngineering.Data;
 /// A machine's toolbar categories are stored in <c>LayoutEntityProto.Gfx.Categories</c>, a
 /// get-only property assigned once when the prototype is constructed by the base game. There is
 /// no supported API to change it afterward, so this class locates the property's backing field
-/// by type using Harmony's <see cref="AccessTools"/> and overwrites it directly. This is
+/// by type using Harmony's <c>AccessTools</c> and overwrites it directly. This is
 /// reflection only - it does not patch any method, unlike the genuine method patches in
 /// <see cref="NaturalGasMapPatch"/>.
 ///
@@ -42,24 +40,32 @@ namespace GeologyReservoirEngineering.Data;
 ///
 /// Must run after <see cref="ToolbarCategoriesData"/>, since it depends on the "Groundwater",
 /// "Oil wells", and "Electric generators" subcategories already being registered.
+///
+/// The backing field's name is compiler-generated, so it is found as the only instance field of
+/// type <c>ImmutableArray&lt;ToolbarEntryData&gt;</c> declared on <c>LayoutEntityProto.Gfx</c>
+/// (<see cref="GameMembers.TryGetOnlyFieldOfType"/>). If the game no longer has exactly one such
+/// field, the reassignment is skipped with a warning and the machines keep their vanilla
+/// categories.
+///
+/// Confidence: probable. Field read from the IL of Mafi.Core 0.8.8; not yet tested in game since
+/// the check was added.
 /// </summary>
 internal class VanillaCategoryFixupData : IModData {
 
     public void RegisterData(ProtoRegistrator registrator) {
-        reassignCategory(registrator, Ids.Machines.LandWaterPump, ModIds.ToolbarCategories.Groundwater);
-        reassignCategory(registrator, Ids.Machines.OilPump, ModIds.ToolbarCategories.OilWells);
-        reassignCategory(registrator, Ids.Machines.DieselGenerator, ModIds.ToolbarCategories.ElectricGenerators);
-        reassignCategory(registrator, Ids.Machines.DieselGeneratorT2, ModIds.ToolbarCategories.ElectricGenerators);
+        if (!GameMembers.TryGetOnlyFieldOfType(typeof(LayoutEntityProto.Gfx), typeof(ImmutableArray<ToolbarEntryData>),
+                "moving vanilla machines into this mod's toolbar subcategories", out FieldInfo categoriesField)) {
+            return;
+        }
+        reassignCategory(registrator, categoriesField, Ids.Machines.LandWaterPump, ModIds.ToolbarCategories.Groundwater);
+        reassignCategory(registrator, categoriesField, Ids.Machines.OilPump, ModIds.ToolbarCategories.OilWells);
+        reassignCategory(registrator, categoriesField, Ids.Machines.DieselGenerator, ModIds.ToolbarCategories.ElectricGenerators);
+        reassignCategory(registrator, categoriesField, Ids.Machines.DieselGeneratorT2, ModIds.ToolbarCategories.ElectricGenerators);
     }
 
-    private static void reassignCategory(ProtoRegistrator registrator, MachineProto.ID machineId, params ToolbarCategoryProto.ID[] newCategoryIds) {
+    private static void reassignCategory(ProtoRegistrator registrator, FieldInfo categoriesField, MachineProto.ID machineId, params ToolbarCategoryProto.ID[] newCategoryIds) {
         LayoutEntityProto entity = registrator.PrototypesDb.GetOrThrow<LayoutEntityProto>(machineId);
-
         ImmutableArray<ToolbarEntryData> newCategories = registrator.GetCategoriesProtos(newCategoryIds);
-
-        FieldInfo categoriesField = AccessTools.GetDeclaredFields(typeof(LayoutEntityProto.Gfx))
-            .First(field => !field.IsStatic && field.FieldType == typeof(ImmutableArray<ToolbarEntryData>));
-
         categoriesField.SetValue(entity.Graphics, newCategories);
     }
 }

@@ -32,11 +32,18 @@ namespace GeologyReservoirEngineering.Data;
 /// mod while Community Products 0.1.6 was also enabled), both resolve to the same product; the
 /// game keeps the first slim-ID slot and logs a warning for the second, and the load continues.
 ///
-/// This relies on a private field, so it may need updating after a game update; if the field is
-/// missing it logs a warning and does nothing, rather than failing the load.
+/// This relies on a private field, so it may need updating after a game update; the field is
+/// checked first (<see cref="GameMembers.TryGetField"/>), and if it is missing or changed the
+/// migration logs a warning and does nothing, rather than failing the load.
+///
+/// Confidence: verified. A save written with the game's own <c>BlobWriter</c> and the old ID was
+/// read back with <c>BlobReader</c> and resolved to the Community Products product (Mafi.Core
+/// 0.8.8, offline test described in PR #17), and the in-game checklist of PR #17 was ticked by
+/// the maintainer before merging.
 /// </summary>
 internal static class LegacyNaturalGasMigration {
 
+    /// <summary>Private ID lookup table of <c>ProtosDb</c> (IL, Mafi.Core 0.8.8).</summary>
     private const string PROTO_BY_ID_FIELD = "m_protoById";
 
     private static Dict<Proto.ID, Proto>? s_aliasedTable;
@@ -55,9 +62,13 @@ internal static class LegacyNaturalGasMigration {
             return;
         }
 
-        FieldInfo? field = typeof(ProtosDb).GetField(PROTO_BY_ID_FIELD, BindingFlags.Instance | BindingFlags.NonPublic);
-        if (field?.GetValue(protosDb) is not Dict<Proto.ID, Proto> table) {
-            Log.Warning($"[Geology & Reservoir Engineering] ProtosDb.{PROTO_BY_ID_FIELD} not found; " +
+        if (!GameMembers.TryGetField(typeof(ProtosDb), PROTO_BY_ID_FIELD, typeof(Dict<Proto.ID, Proto>),
+                $"loading '{ModIds.Products.LegacyNaturalGas}' from 1.5.x saves as '{ModIds.Products.NaturalGas}'", out FieldInfo field)
+            ) {
+            return;
+        }
+        if (field.GetValue(protosDb) is not Dict<Proto.ID, Proto> table) {
+            Log.Warning($"[Geology & Reservoir Engineering] ProtosDb.{PROTO_BY_ID_FIELD} is empty; " +
                 $"saves referencing '{ModIds.Products.LegacyNaturalGas}' cannot be migrated.");
             return;
         }

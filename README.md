@@ -28,7 +28,7 @@ Harmony — see [How this mod uses Harmony](#how-this-mod-uses-harmony).
 | Natural Gas Rig on the World Map | Released in 1.5.0 |
 | Fuel Gas and Natural Gas as cargo ship fuel | Released in 1.5.0 |
 | Fuel Gas and Natural Gas generators | Released in 1.5.0 |
-| Natural Gas from Community Products, 1.5.x save migration | Not yet tested in game |
+| Natural Gas from Community Products, 1.5.x save migration | Checked in game by the maintainer (PR #17 checklist) |
 | Oil and gas recharge on the same site, exact recharge totals | Not yet tested in game |
 | Injection pump placement check and "Invalid placement" state | Not yet tested in game |
 | Maximum recharge shown in the reserve panel | Not yet tested in game |
@@ -171,7 +171,7 @@ changed in Community Products.
 
 ## How this mod uses Harmony
 
-Five independent uses:
+Six independent uses of Harmony or reflection:
 
 1. **Toolbar category reassignment** (reflection only, no method patch) — the vanilla Groundwater
    Pump, Oil Pump, and Diesel Generator (both tiers) are moved into this mod's own subcategories.
@@ -190,9 +190,18 @@ Five independent uses:
 5. **Translated well reserve texts** (reflection only) — `WellPumpProto.ReserveDescription` is a
    read-only string set at registration, before the game merges mod translations, so the four
    wells' texts are set again once translations are available.
+6. **Natural Gas migration from 1.5.x saves** (reflection only) — while a save loads, the old
+   product ID `NaturalGasProduct` is added as an alias to the prototype database's private ID
+   table, so the save resolves it to Community Products' Natural gas (see
+   [Migrating from 1.5.x](#migrating-from-15x)).
 
 Because these reach into internal implementation details rather than documented APIs, they're
-more likely than the rest of the mod to break on a game update.
+more likely than the rest of the mod to break on a game update. Each one first checks that the
+method or field it needs still exists with the expected signature (`Source/Data/GameMembers.cs`).
+If the game changed it, that feature alone is skipped and the game log has a line starting with
+`[Geology & Reservoir Engineering]` that names the member, so a game update degrades one feature
+instead of stopping the mod from loading. On load the log also says how many of the six built-in
+maps were patched.
 
 ## Requirements
 

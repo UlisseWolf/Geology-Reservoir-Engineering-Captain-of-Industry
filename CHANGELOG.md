@@ -35,7 +35,17 @@ sets the same version in `manifest.json`.
 - An oil injection pump and a natural gas injection pump on the same site
   competed for one recharge, so one of the two deposits was never recharged.
 
+- If a game update changes one of the game's internal methods or fields this
+  mod relies on, only the feature that needs it is skipped, with a line in the
+  game log, instead of the mod failing to load.
+
 ### For contributors
+
+- Every Harmony patch and reflective access checks its target first
+  (`Source/Data/GameMembers.cs`); a game update that changes one skips that
+  feature with a log line instead of stopping the mod from loading.
+- The associated-gas placement rule moved to `Source/Logic/AssociatedGasPlanner.cs`
+  and is tested, including a differential test against the 1.5 code.
 
 - `AGENTS.md` sets the rules for contributors and coding agents; pull requests
   use `.github/pull_request_template.md` and are checked by the `Tests` and

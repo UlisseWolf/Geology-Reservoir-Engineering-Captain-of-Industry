@@ -51,10 +51,8 @@ internal static class WellReserveTexts {
         "Reserve panel of the natural gas well");
 
     public static void Apply(ProtosDb protosDb) {
-        FieldInfo? field = typeof(WellPumpProto).GetField(RESERVE_DESCRIPTION_FIELD, BindingFlags.Instance | BindingFlags.Public);
-        if (field == null || field.FieldType != typeof(string)) {
-            Log.Warning($"[Geology & Reservoir Engineering] WellPumpProto.{RESERVE_DESCRIPTION_FIELD} is missing or changed; " +
-                "the wells' reserve-panel texts stay in the language they were registered with.");
+        if (!GameMembers.TryGetField(typeof(WellPumpProto), RESERVE_DESCRIPTION_FIELD, typeof(string),
+                "translating the wells' reserve-panel texts (they stay as registered)", out FieldInfo field)) {
             return;
         }
 
