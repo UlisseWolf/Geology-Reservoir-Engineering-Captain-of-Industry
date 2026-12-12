@@ -18,30 +18,6 @@ Harmony — see [How this mod uses Harmony](#how-this-mod-uses-harmony).
 
 The numbers behind each feature, with where each value comes from, are in [docs/](docs/README.md).
 
-### Feature status
-
-| Feature | Status |
-|---|---|
-| Geothermal deposits and wells | Released in 1.5.0 |
-| Water injection pump (geothermal, groundwater) | Released in 1.5.0 |
-| Oil injection pump (EOR, fracturing, thermal EOR, acid) | Released in 1.5.0 |
-| Natural gas deposits, well, treatment, Flare, Boiler | Released in 1.5.0 |
-| Underground gas storage pump | Released in 1.5.0 |
-| Natural Gas Rig on the World Map | Released in 1.5.0 |
-| Fuel Gas and Natural Gas as cargo ship fuel | Released in 1.5.0 |
-| Fuel Gas and Natural Gas generators | Released in 1.5.0 |
-| Natural Gas from Community Products, 1.5.x save migration | Checked in game by the maintainer (PR #17 checklist) |
-| Oil and gas recharge on the same site, exact recharge totals | Not yet tested in game |
-| Injection pump placement check and "Invalid placement" state | Not yet tested in game |
-| Maximum recharge shown in the reserve panel | Not yet tested in game |
-| All 22 game languages, translated well reserve texts | Not yet tested in game |
-| Deposit panels in the injection pump and well windows | Not yet tested in game |
-| Rain refills the geothermal deposits | Not yet tested in game |
-| Machine colours and sign icons | Not yet tested in game |
-| Gas generators: animation and colour | Not yet tested in game |
-| Toolbar icons of the wells, injection pumps and gas generators | Not yet tested in game |
-
-
 ### Geothermal energy
 
 Three deposit tiers — High, Medium, and Low enthalpy — each with a dedicated extraction well and
