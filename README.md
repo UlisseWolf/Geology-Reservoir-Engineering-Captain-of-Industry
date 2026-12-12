@@ -16,6 +16,8 @@ Harmony — see [How this mod uses Harmony](#how-this-mod-uses-harmony).
 
 ## Features
 
+The numbers behind each feature, with where each value comes from, are in [docs/](docs/README.md).
+
 ### Feature status
 
 | Feature | Status |
