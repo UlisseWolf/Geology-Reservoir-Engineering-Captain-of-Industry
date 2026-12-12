@@ -108,7 +108,8 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
         depBuilder.RegisterDependency<InjectionPumpAdditionValidator>().AsAllInterfaces();
 
         // Gives the mod's machines their own colour and sign icon (see Visuals/MachinePainter).
-        // Guarded: a game update that changes the rendering types must not stop the mod loading.
+        // The try catches a rendering type that a game update removed; it cannot catch a
+        // failure later, when the game builds its services.
         try {
             registerMachinePainter(depBuilder);
         }

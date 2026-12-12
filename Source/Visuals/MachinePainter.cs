@@ -29,8 +29,9 @@ namespace GeologyReservoirEngineering.Visuals;
 /// (<see cref="INJECTED_FLUIDS"/>).</item>
 /// </list>
 ///
-/// <b>How the game is reached.</b> The game builds the model of every machine it draws with
-/// <c>MbBasedEntitiesRenderer.AddEntityOnSync</c> (Mafi.Unity 0.8.8): it creates the model, then
+/// <b>How the game is reached.</b> The game draws these seven machines with
+/// <c>MbBasedEntitiesRenderer</c>, because they do not use (semi-)instanced rendering (see
+/// <c>Data/MachinesData</c>). Its <c>AddEntityOnSync</c> (Mafi.Unity 0.8.8) creates the model, then
 /// calls <see cref="IEntityMbInitializer.InitIfNeeded"/> on every registered implementation (the
 /// game's own <c>ColorizableMaterialsInitializer</c> colours its machines there), and only after
 /// that, while the building is a blueprint, swaps in the blueprint material. The blueprint code
@@ -46,8 +47,11 @@ namespace GeologyReservoirEngineering.Visuals;
 /// vanilla texture is not readable from code, so it is drawn into a temporary render texture and
 /// read back from there, as Recipes++ does for its machines. One material is made per machine
 /// type, the first time one is drawn, and shared by every building of that type. The vanilla
-/// pump, its material and its texture are never modified. Nothing is saved: the copies live in
-/// memory until the game closes.
+/// pump, its material and its texture are never modified. Nothing is saved: the copies are
+/// destroyed when the game session ends (the game disposes the services it built).
+///
+/// Only the buildings are repainted. The placement preview and the toolbar picture, which the
+/// game builds elsewhere, keep the Groundwater pump's look.
 ///
 /// A failure is logged once and turns the painting off until the game restarts; the machines
 /// then keep the vanilla look.
@@ -56,7 +60,7 @@ namespace GeologyReservoirEngineering.Visuals;
 /// IL of Mafi.Unity 0.8.8; the texture, material and sign position from the game's asset bundle
 /// <c>landwaterpump_55bf</c>. Not yet tested in game.
 /// </summary>
-public sealed class MachinePainter : IEntityMbInitializer {
+public sealed class MachinePainter : IEntityMbInitializer, IDisposable {
 
     private const string FEATURE = "machine colours";
 
@@ -93,6 +97,17 @@ public sealed class MachinePainter : IEntityMbInitializer {
     public MachinePainter(AssetsDb assetsDb, ProtosDb protosDb) {
         m_assetsDb = assetsDb;
         m_protosDb = protosDb;
+    }
+
+    /// <summary>Destroys the painted textures and materials when the game session ends.</summary>
+    public void Dispose() {
+        foreach (Material? material in m_materials.Values) {
+            if (material != null) {
+                UnityEngine.Object.Destroy(material.mainTexture);
+                UnityEngine.Object.Destroy(material);
+            }
+        }
+        m_materials.Clear();
     }
 
     public void InitIfNeeded(EntityMb entityMb) {
@@ -220,18 +235,21 @@ public sealed class MachinePainter : IEntityMbInitializer {
         return TexturePixels.Write(pixels, width, height, vanilla, $"{VANILLA_TEXTURE_NAME} ({machineName})");
     }
 
+    /// <summary>
+    /// The product icon's pixels. <c>AssetsDb.TryGetSharedAsset</c> is the lookup the game's own
+    /// <c>GetSharedSprite</c> makes first (IL, Mafi.Unity 0.8.8); unlike <c>GetSharedSprite</c>,
+    /// which falls back to a "Coming soon" picture, it reports a missing icon.
+    /// </summary>
     private bool tryReadIcon(string iconPath, out float[] pixels, out int width, out int height) {
-        Sprite? sprite = string.IsNullOrEmpty(iconPath) ? null : m_assetsDb.GetSharedSprite(iconPath, null);
-        if (sprite == null || sprite.texture == null) {
+        Texture2D? icon = null;
+        if (string.IsNullOrEmpty(iconPath)
+            || !m_assetsDb.TryGetSharedAsset(iconPath, out icon, suppressErrors: true, doNotCache: false)
+            || icon == null) {
             pixels = Array.Empty<float>();
             width = height = 0;
             return false;
         }
-        Rect rect = sprite.textureRect;
-        pixels = TexturePixels.Read(sprite.texture, out int textureWidth, out _);
-        pixels = MachinePaint.Crop(pixels, textureWidth, (int)rect.x, (int)rect.y, (int)rect.width, (int)rect.height);
-        width = (int)rect.width;
-        height = (int)rect.height;
-        return width > 0 && height > 0;
+        pixels = TexturePixels.Read(icon, out width, out height);
+        return true;
     }
 }

@@ -6,7 +6,7 @@ namespace GeologyReservoirEngineering.Logic;
 /// The colours of the mod's seven machines, worked out on plain pixel arrays so that they can be
 /// tested without the game. All seven reuse the vanilla Groundwater Pump model, whose single
 /// texture (<c>LandWaterPump-512-albedo</c>, game 0.8.8) has blue paint and a sign with a water
-/// drop on top of the tower. <c>Visuals/MachinePaint</c> copies that texture while the game runs,
+/// drop on top of the tower. <c>Visuals/MachinePainter</c> copies that texture while the game runs,
 /// passes its pixels here, and gives each machine its own copy:
 /// <list type="bullet">
 /// <item><see cref="RepaintBlue"/> turns the blue paint into another colour, keeping its
@@ -23,9 +23,12 @@ internal static class MachinePaint {
 
     // ---- The blue paint ---------------------------------------------------------------------
     // Measured on LandWaterPump-512-albedo (game 0.8.8): among pixels with a saturation above
-    // 0.15, the paint is the large group of hues between 190° and 230° (55,000 of 262,144
+    // 0.15, the paint is the large group of hues between 190° and 230° (57,561 of 262,144
     // pixels); the next colours are the green motor (about 120°) and the yellow and rust parts
-    // (10° to 50°). Its median saturation is 0.39 and its median brightness 0.50.
+    // (10° to 50°). Its median saturation is 0.39 and its median brightness 0.50. In that hue
+    // range the saturations form two groups: grey metal with a slight blue cast, up to about
+    // 0.15 (the texture's compression adds it in small blocks), and paint, from about 0.26
+    // up; few pixels lie between.
 
     /// <summary>Lowest hue of the blue paint, in degrees.</summary>
     public const double PAINT_HUE_MIN = 190;
@@ -36,11 +39,11 @@ internal static class MachinePaint {
     /// <summary>Width of the soft edge on each side of the hue range, in degrees.</summary>
     public const double HUE_FEATHER = 5;
 
-    /// <summary>Below this saturation a pixel is grey metal, not paint.</summary>
-    public const double PAINT_SATURATION_MIN = 0.10;
+    /// <summary>Up to this saturation a pixel is grey metal, not paint.</summary>
+    public const double PAINT_SATURATION_MIN = 0.18;
 
     /// <summary>From this saturation up, a blue pixel is fully paint.</summary>
-    public const double PAINT_SATURATION_FULL = 0.18;
+    public const double PAINT_SATURATION_FULL = 0.26;
 
     /// <summary>Median saturation of the paint: a pixel this saturated gets the target's saturation.</summary>
     public const double REFERENCE_SATURATION = 0.39;
@@ -51,10 +54,11 @@ internal static class MachinePaint {
     /// <summary>
     /// Repaints the blue paint of <paramref name="rgba"/> with the colour
     /// (<paramref name="red"/>, <paramref name="green"/>, <paramref name="blue"/>), in place.
-    /// A paint pixel of the median saturation and brightness becomes exactly the target colour;
-    /// lighter, darker, duller or brighter paint keeps the same ratio to it, so scratches,
-    /// shadows and highlights stay. Pixels near the edges of the paint's range are blended, and
-    /// alpha is never changed.
+    /// A paint pixel of the median saturation and brightness becomes exactly the target colour.
+    /// Below the median, saturation and brightness keep their ratio to it; above it, the rest of
+    /// the range up to 1 is shared out evenly (<see cref="MapAround"/>), so a bright target colour
+    /// does not flatten the highlights into one solid colour. Scratches, shadows and highlights
+    /// stay. Pixels near the edges of the paint's range are blended, and alpha is never changed.
     /// </summary>
     public static void RepaintBlue(float[] rgba, double red, double green, double blue) {
         checkPixels(rgba);
@@ -67,13 +71,25 @@ internal static class MachinePaint {
             }
             HsvToRgb(
                 targetHue,
-                Math.Min(1, targetSaturation * saturation / REFERENCE_SATURATION),
-                Math.Min(1, targetValue * value / REFERENCE_VALUE),
+                MapAround(saturation, REFERENCE_SATURATION, targetSaturation),
+                MapAround(value, REFERENCE_VALUE, targetValue),
                 out double r, out double g, out double b);
             rgba[i] = lerp(rgba[i], r, weight);
             rgba[i + 1] = lerp(rgba[i + 1], g, weight);
             rgba[i + 2] = lerp(rgba[i + 2], b, weight);
         }
+    }
+
+    /// <summary>
+    /// Moves <paramref name="x"/> (0 to 1) so that <paramref name="reference"/> lands on
+    /// <paramref name="target"/>: 0 stays 0, 1 stays 1, and both sides of the reference are
+    /// stretched or squeezed in a straight line.
+    /// </summary>
+    public static double MapAround(double x, double reference, double target) {
+        if (x <= reference) {
+            return target * x / reference;
+        }
+        return target + (1 - target) * (x - reference) / (1 - reference);
     }
 
     /// <summary>
@@ -94,9 +110,9 @@ internal static class MachinePaint {
     public const int REFERENCE_SIZE = 512;
 
     public const int SIGN_X = 193;
-    public const int SIGN_Y = 168;
+    public const int SIGN_Y = 167;
     public const int SIGN_WIDTH = 23;
-    public const int SIGN_HEIGHT = 29;
+    public const int SIGN_HEIGHT = 30;
 
     /// <summary>Free pixels between the icon and the edge of the sign's field.</summary>
     public const int ICON_MARGIN = 1;
@@ -176,23 +192,6 @@ internal static class MachinePaint {
         green = (float)(g / count);
         blue = (float)(b / count);
         alpha = (float)(a / count);
-    }
-
-    /// <summary>
-    /// The pixels of a rectangle of a texture <paramref name="width"/> pixels wide, such as one
-    /// icon inside a sheet of icons; rectangles count from the bottom-left corner, like the rows.
-    /// </summary>
-    public static float[] Crop(float[] rgba, int width, int x, int y, int cropWidth, int cropHeight) {
-        checkPixels(rgba);
-        int height = width > 0 ? rgba.Length / 4 / width : 0;
-        if (width <= 0 || x < 0 || y < 0 || cropWidth <= 0 || cropHeight <= 0 || x + cropWidth > width || y + cropHeight > height) {
-            throw new ArgumentOutOfRangeException(nameof(x), "the rectangle is not inside the texture");
-        }
-        var crop = new float[cropWidth * cropHeight * 4];
-        for (int row = 0; row < cropHeight; row++) {
-            Array.Copy(rgba, ((y + row) * width + x) * 4, crop, row * cropWidth * 4, cropWidth * 4);
-        }
-        return crop;
     }
 
     // ---- Colour helpers -------------------------------------------------------------------------

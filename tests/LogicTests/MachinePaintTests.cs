@@ -19,7 +19,8 @@ internal static class MachinePaintTests {
         runner.Add("the sign gets a dark field and the icon", signIcon);
         runner.Add("pixels outside the sign are not touched", outsideSign);
         runner.Add("a transparent icon leaves the dark field", transparentIcon);
-        runner.Add("cropping one icon out of a sheet", crop);
+        runner.Add("highlights keep their shading with a bright target", brightTarget);
+        runner.Add("bluish grey metal is not paint", bluishGrey);
         runner.Add("wrong pixel arrays are rejected", invalidInputs);
     }
 
@@ -41,7 +42,7 @@ internal static class MachinePaintTests {
 
     private static void medianPaint() {
         float[] pixel = paintPixel(MachinePaint.REFERENCE_SATURATION, MachinePaint.REFERENCE_VALUE);
-        MachinePaint.RepaintBlue(pixel, 0.8, 0.16, 0.12);  // the high-enthalpy red, #CC291E
+        MachinePaint.RepaintBlue(pixel, 0.8, 0.16, 0.12);  // the high-enthalpy red, #CC281E
         Assert.Near(0.8, pixel[0], TOLERANCE, "red");
         Assert.Near(0.16, pixel[1], TOLERANCE, "green");
         Assert.Near(0.12, pixel[2], TOLERANCE, "blue");
@@ -61,7 +62,7 @@ internal static class MachinePaintTests {
             0.8f, 0.7f, 0.1f, 1,    // yellow ladder
             0.3f, 0.5f, 0.35f, 1,   // green motor
             0.6f, 0.3f, 0.2f, 1,    // rust
-            0.52f, 0.5f, 0.55f, 1,  // bluish grey, under the saturation threshold
+            0.5f, 0.52f, 0.58f, 1,  // bluish grey, under the saturation threshold
         };
         float[] before = (float[])pixels.Clone();
         MachinePaint.RepaintBlue(pixels, 0.8, 0.16, 0.12);
@@ -154,19 +155,34 @@ internal static class MachinePaintTests {
         Assert.Near(MachinePaint.SIGN_BACKGROUND, centre[0], 1e-6, "centre");
     }
 
-    private static void crop() {
-        // A 3 × 2 sheet whose red value is the pixel's index: row 0 is 0 1 2, row 1 is 3 4 5.
-        var sheet = new float[3 * 2 * 4];
-        for (int i = 0; i < 6; i++) {
-            sheet[4 * i] = i;
+    private static void brightTarget() {
+        // A highlight brighter than the median stays brighter than the target, without clipping.
+        float[] median = paintPixel(MachinePaint.REFERENCE_SATURATION, MachinePaint.REFERENCE_VALUE);
+        float[] highlight = paintPixel(MachinePaint.REFERENCE_SATURATION, 0.75);
+        float[] brightest = paintPixel(MachinePaint.REFERENCE_SATURATION, 1.0);
+        foreach (float[] pixel in new[] { median, highlight, brightest }) {
+            MachinePaint.RepaintBlue(pixel, 0.9, 0.48, 0.08);  // the medium-enthalpy orange, #E67A14
         }
-        float[] cut = MachinePaint.Crop(sheet, 3, 1, 0, 2, 2);
-        Assert.Equal(16, cut.Length, "2 × 2 pixels");
-        Assert.Equal(1f, cut[0], "bottom left");
-        Assert.Equal(2f, cut[4], "bottom right");
-        Assert.Equal(4f, cut[8], "top left");
-        Assert.Equal(5f, cut[12], "top right");
-        Assert.Throws<System.ArgumentOutOfRangeException>(() => MachinePaint.Crop(sheet, 3, 2, 0, 2, 1), "past the right edge");
+        MachinePaint.RgbToHsv(median[0], median[1], median[2], out _, out _, out double medianValue);
+        MachinePaint.RgbToHsv(highlight[0], highlight[1], highlight[2], out _, out _, out double highlightValue);
+        MachinePaint.RgbToHsv(brightest[0], brightest[1], brightest[2], out _, out _, out double brightestValue);
+        Assert.Near(0.9, medianValue, TOLERANCE, "median: the target's brightness");
+        Assert.Near(0.95, highlightValue, TOLERANCE, "highlight: halfway to white");
+        Assert.Near(1.0, brightestValue, TOLERANCE, "brightest: full brightness");
+        Assert.Equal(0.5, MachinePaint.MapAround(0.25, 0.5, 1.0), "below the reference: same ratio");
+        Assert.Equal(0.0, MachinePaint.MapAround(0, 0.4, 0.9), "0 stays 0");
+        Assert.Equal(1.0, MachinePaint.MapAround(1, 0.4, 0.9), "1 stays 1");
+    }
+
+    private static void bluishGrey() {
+        // Grey metal with a blue cast from the texture's compression, saturation 0.12 to 0.17.
+        foreach (double saturation in new[] { 0.12, 0.15, 0.17 }) {
+            float[] pixel = paintPixel(saturation, 0.5);
+            float[] before = (float[])pixel.Clone();
+            MachinePaint.RepaintBlue(pixel, 0.9, 0.74, 0.16);
+            Assert.Equal(before[0], pixel[0], $"saturation {saturation}: red");
+            Assert.Equal(before[2], pixel[2], $"saturation {saturation}: blue");
+        }
     }
 
     private static void invalidInputs() {
