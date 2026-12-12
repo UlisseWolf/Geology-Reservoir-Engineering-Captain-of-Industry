@@ -158,8 +158,8 @@ new "Electric generators" subcategory alongside the vanilla Diesel Generator, al
 | Underground gas storage        | The natural gas injection pump + one recipe | Natural gas extraction |
 
 The nodes sit on the vanilla research grid, clear of vanilla research, and the research screen
-is laid out by [Procedural Research Tree](https://coigame.com/Mod/1209/Procedural-Research-Tree),
-a required dependency. See [docs/research-tree.md](docs/research-tree.md).
+can be laid out by [Procedural Research Tree](https://coigame.com/Mod/1209/Procedural-Research-Tree),
+an optional, recommended dependency. See [docs/research-tree.md](docs/research-tree.md).
 
 ### Languages
 
@@ -222,8 +222,8 @@ maps were patched.
 - [Community Products](https://github.com/Kayser1444/CoI_CommunityProducts) 0.1.6 or later,
   which provides the Natural Gas product. It is a required manifest dependency.
 - [Procedural Research Tree](https://coigame.com/Mod/1209/Procedural-Research-Tree) 1.1.2 or
-  later, which lays out the research screen. It is a required manifest dependency, chosen by
-  the maintainer; the mod calls none of its code.
+  later (optional, recommended), which lays out the research screen. The mod calls none of
+  its code and works without it.
 - .NET Framework 4.8 SDK (for building from source).
 
 [Harmony](https://github.com/pardeike/Harmony) (`0Harmony.dll`) is bundled in `Libs/`; no
@@ -410,9 +410,9 @@ To list every string ID of the mod, start a game with the mod enabled and run
 ## Compatibility
 
 This mod depends on [Community Products](https://github.com/Kayser1444/CoI_CommunityProducts)
-(`CommunityProducts >= 0.1.6`) for the Natural Gas product and on
+(`CommunityProducts >= 0.1.6`) for the Natural Gas product, and optionally on
 [Procedural Research Tree](https://coigame.com/Mod/1209/Procedural-Research-Tree)
-(`procedural-research-tree >= 1.1.2`) for the research screen layout. It's intended to be declared as a
+(`procedural-research-tree`, 1.1.2 or later) for the research screen layout. It's intended to be declared as a
 `mod_dependencies` entry by mods that build on its deposits, machines, or research nodes —
 prototype IDs are in `Source/ModIds.cs`. Mods that only need the Natural Gas product can depend
 on Community Products alone.

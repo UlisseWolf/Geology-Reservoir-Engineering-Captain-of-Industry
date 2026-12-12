@@ -42,7 +42,7 @@ a collision with them.
 ## Procedural Research Tree
 
 [Procedural Research Tree](https://coigame.com/Mod/1209/Procedural-Research-Tree)
-(mod ID `procedural-research-tree`, 1.1.2 or later) is a required dependency.
+(mod ID `procedural-research-tree`, 1.1.2 or later) is an optional dependency.
 It handles what the rules above cannot: its default layout, *Overlap
 Correction 1*, keeps branches that do not collide where their mod put them and
 moves the branches that do (readme of 1.1.2). Its changelog for 0.1.0b says the
@@ -52,11 +52,20 @@ can be removed from a save. The player can pick another layout (*Vanilla*,
 *Grid 1*, *Grid 2* or a custom one); then nodes go where that layout puts them. Its *Vanilla (Original)* layout shows the positions in the table above.
 
 This mod does not call any Procedural Research Tree code; it has no public API.
-The dependency is declared only in `manifest.json`, so the game makes players
-install it. It is required, not optional, because the maintainer asked for it;
-the nodes' positions already clear vanilla research without it, so moving it to
-`optional_mod_dependencies` would not break anything in this mod. With the default layout, a node of this mod moves only if another
-mod puts research where this mod's nodes are.
+The dependency is declared in `optional_mod_dependencies` in `manifest.json`:
+when Procedural Research Tree is installed, the game loads this mod after it;
+without it, the nodes keep the positions in the table above, which already
+clear vanilla research. With the default layout, a node of this mod moves only
+if another mod puts research where this mod's nodes are.
+
+**Why optional.** It was first declared required, at the maintainer's request.
+That broke existing saves: when a save is loaded, the game selects the mods the
+save was made with, and the mod selection (`ModUiContextExtensions.IsModValid`,
+Mafi.Unity 0.8.8) marks a mod whose required dependency is not selected as
+invalid ("Missing: …") and leaves it out. A save made without Procedural
+Research Tree then loaded without this mod and stopped with
+`CorruptedSaveException: Failed cast loaded proto '__PHANTOM__FAILED_TO_LOAD__NaturalGasRig'`.
+An optional dependency does not take part in that check.
 
 Confidence: the vanilla positions and the rules are checked against the game
 DLLs; how Procedural Research Tree lays out the nodes is taken from its
