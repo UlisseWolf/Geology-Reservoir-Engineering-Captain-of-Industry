@@ -26,6 +26,7 @@ internal static class MachinePaintTests {
         runner.Add("bluish grey metal is not paint", bluishGrey);
         runner.Add("the generator's worn paint is repainted, its grey metal is not", generatorProfile);
         runner.Add("icon profiles repaint lit paint and leave lit metal alone", iconProfiles);
+        runner.Add("a grey target keeps saturated paint grey", greyTargetSaturatedPaint);
         runner.Add("wrong pixel arrays are rejected", invalidInputs);
     }
 
@@ -228,6 +229,17 @@ internal static class MachinePaintTests {
             Assert.Equal(before[0], metal[0], "lit metal: red");
             Assert.Equal(before[2], metal[2], "lit metal: blue");
         }
+    }
+
+    private static void greyTargetSaturatedPaint() {
+        // Carbon dioxide is #CCCCCC: no saturation, so no hue. Paint above the median must not
+        // turn red.
+        float[] pixel = paintPixel(0.8, 0.5);
+        MachinePaint.RepaintBlue(pixel, PUMP, 0.8, 0.8, 0.8);
+        Assert.Near(pixel[0], pixel[1], 1e-6, "red equals green");
+        Assert.Near(pixel[0], pixel[2], 1e-6, "red equals blue");
+        Assert.Near(0.85, MachinePaint.MapSaturation(0.39, 0.39, 0.85), 1e-9, "the median gets the target");
+        Assert.Equal(1.0, MachinePaint.MapSaturation(1, 0.39, 1), "a fully saturated target reaches 1");
     }
 
     private static void invalidInputs() {

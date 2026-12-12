@@ -37,19 +37,20 @@ internal static class TexturePixels {
     }
 
     /// <summary>
-    /// A new sRGB texture from <paramref name="rgba"/>, sampled like <paramref name="like"/>, with
-    /// mipmaps for a model's texture and without them for a picture shown at its own size in the
-    /// interface. It is made unreadable once uploaded, which frees its copy in main memory.
+    /// A new sRGB texture with mipmaps from <paramref name="rgba"/>, sampled like
+    /// <paramref name="like"/>. Icons need mipmaps too: the vanilla ones have them, and the
+    /// interface draws them well below their size. It is made unreadable once uploaded, which
+    /// frees its copy in main memory.
     /// </summary>
-    public static Texture2D Write(float[] rgba, int width, int height, Texture like, string name, bool mipmaps = true) {
-        var texture = new Texture2D(width, height, TextureFormat.RGBA32, mipChain: mipmaps, linear: false) {
+    public static Texture2D Write(float[] rgba, int width, int height, Texture like, string name) {
+        var texture = new Texture2D(width, height, TextureFormat.RGBA32, mipChain: true, linear: false) {
             name = name,
             wrapMode = like.wrapMode,
             filterMode = like.filterMode,
             anisoLevel = like.anisoLevel,
         };
         texture.SetPixels(toColors(rgba));
-        texture.Apply(updateMipmaps: mipmaps, makeNoLongerReadable: true);
+        texture.Apply(updateMipmaps: true, makeNoLongerReadable: true);
         return texture;
     }
 

@@ -57,7 +57,7 @@ internal static class MachinePaint {
             }
             HsvToRgb(
                 targetHue,
-                MapAround(saturation, paint.ReferenceSaturation, targetSaturation),
+                MapSaturation(saturation, paint.ReferenceSaturation, targetSaturation),
                 MapAround(value, paint.ReferenceValue, targetValue),
                 out double r, out double g, out double b);
             rgba[i] = lerp(rgba[i], r, weight);
@@ -76,6 +76,19 @@ internal static class MachinePaint {
             return target * x / reference;
         }
         return target + (1 - target) * (x - reference) / (1 - reference);
+    }
+
+    /// <summary>
+    /// The new saturation of a paint pixel. Like <see cref="MapAround"/>, but the part above the
+    /// reference is scaled by the target's own saturation: a grey target (saturation 0, which
+    /// has no hue and would otherwise read as red) stays grey everywhere, and a vivid target
+    /// behaves almost like <see cref="MapAround"/>.
+    /// </summary>
+    public static double MapSaturation(double saturation, double reference, double target) {
+        if (saturation <= reference) {
+            return target * saturation / reference;
+        }
+        return target + (1 - target) * target * (saturation - reference) / (1 - reference);
     }
 
     /// <summary>
@@ -284,9 +297,11 @@ internal readonly struct PaintProfile {
     /// The Diesel Generator II's toolbar icon (<c>DieselGeneratorT2.png</c>, same bundle): 3,515
     /// paint pixels, median saturation 0.33 and brightness 0.36. The grey radiator reaches about
     /// 0.10 under the render's light, so lower thresholds colour it too; the engine block's worn
-    /// paint is repainted only where it is above 0.12, which looks worn like the model itself.
+    /// paint is repainted from 0.14 and fully from 0.22, which looks worn like the model itself.
+    /// A few compression-noise specks on the radiator are still above that (about 220 of its
+    /// 7,166 visible pixels).
     /// </summary>
-    public static readonly PaintProfile DieselGeneratorT2Icon = new(0.12, 0.20, 0.33, 0.36);
+    public static readonly PaintProfile DieselGeneratorT2Icon = new(0.14, 0.22, 0.33, 0.36);
 
     /// <summary>Up to this saturation a pixel is grey metal, not paint.</summary>
     public readonly double SaturationMin;

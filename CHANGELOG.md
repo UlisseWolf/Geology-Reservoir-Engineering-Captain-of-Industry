@@ -72,6 +72,9 @@ sets the same version in `manifest.json`.
   a folder that does not exist for mods. Each now has its own icon, made while
   the game runs from the icon of the vanilla building whose model it reuses
   (Groundwater pump, Diesel generator II), repainted in the building's colours.
+- The oil injection pump, painted in Carbon dioxide's grey (`#CCCCCC`), got
+  pink-red highlights: a grey colour has no hue, and the repaint treated it as
+  red. Grey targets now stay grey.
 - The Gas generator and the Natural gas generator now play the Diesel
   generator II's animation while working. They used semi-instanced rendering,
   whose animations need data baked by the game's developers, so they stood

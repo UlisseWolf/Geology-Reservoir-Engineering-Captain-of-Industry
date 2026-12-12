@@ -62,10 +62,16 @@ Each building now has its own icon in its own colours (`Visuals/MachineIcons`):
    research nodes that unlock the building, the blueprints and the construction
    menus show the repainted icon.
 
-The icons are made once per game run and kept, because the game caches the
-sprites it builds from them. If a building's colour is not found, its icon is
-the vanilla one; if the vanilla icon is missing, the game shows "Coming soon".
-Both are logged.
+The icons are rebuilt for each game session, with that session's colours: the
+game clears its sprite cache at every scene change but keeps the runtime
+overrides. An icon whose colour has not changed is reused. If a building's
+colour is not found, its icon is the vanilla one; if the vanilla icon is
+missing, the game shows "Coming soon". Both are logged.
+
+Two differences from the buildings in the world: the water drop on the pump
+icon's sign is too small for a product icon, so it simply takes the paint
+colour; and the generator icon's grey radiator keeps a few specks of colour
+(compression noise, about 220 of its 7,166 visible pixels).
 
 ## How it works
 
@@ -106,14 +112,14 @@ animations from data baked in advance, which a mod cannot have.
 |---|---|---|
 | Hue range of the blue paint | 190° to 230°, 5° soft edges | Measured on `LandWaterPump-512-albedo` (game 0.8.8): 57,561 of the texture's 262,144 pixels; the other saturated colours are the green motor (about 120°) and the yellow and rust parts (10° to 50°) |
 | Saturation of paint, pump | none up to 0.18, full from 0.26 | Same texture: in the paint's hue range, grey metal with a slight blue cast from the texture compression reaches about 0.15, and paint starts at about 0.26 |
-| Reference saturation and brightness, pump | 0.39 and 0.50 | Median of the paint pixels: a pixel this shade becomes exactly the target colour. Darker or duller pixels keep their ratio to it; brighter ones share out the rest of the range up to full, so highlights are not flattened |
+| Reference saturation and brightness, pump | 0.39 and 0.50 | Median of the paint pixels: a pixel this shade becomes exactly the target colour. Darker or duller pixels keep their ratio to it; brighter ones share out the rest of the range up to full, so highlights are not flattened. Above the median, saturation rises in proportion to the target's own saturation, so a grey target (Carbon dioxide, `#CCCCCC`) stays grey instead of turning red |
 | Hue range, generator | 190° to 230°, 5° soft edges | Measured on `CombustionEngine-512-albedo` (game 0.8.8): the blue paint is in this range too; the other saturated colours are rust (0° to 30°), yellow (30° to 60°) and red paint (340° to 360°), plus compression noise in the dark background around 300° |
 | Saturation of paint, generator | none up to 0.09, full from 0.22 | Same texture: the paint is worn, and on the large blue panels its palest pixels reach about 0.09; three grey metal areas measured stay below about 0.10 (three quarters below 0.07 to 0.10). Full from 0.22 rather than 0.15 so the step from worn to full paint is soft |
 | Reference saturation and brightness, generator | 0.31 and 0.42 | Median of the paint pixels with a saturation of 0.15 or more (35,265 pixels) |
 | Sign field | x 193, y 167, 23 × 30 pixels from the bottom-left corner | Same texture: the white field inside the blue frame, scaled if the game loads the texture at another size |
 | Sign background | 12 % grey | Design: dark, like the game's own icon backgrounds |
 | Icon paint, pump | none up to 0.12, full from 0.22; reference 0.46 and 0.48 | Measured on the Groundwater pump's icon (`LandWaterPump.png`, 256 × 256): a lit render, more saturated than the texture; 6,165 paint pixels |
-| Icon paint, generator | none up to 0.12, full from 0.20; reference 0.33 and 0.36 | Measured on the Diesel generator II's icon: 3,515 paint pixels; the grey radiator reaches about 0.10 under the light, so lower thresholds colour it too |
+| Icon paint, generator | none up to 0.14, full from 0.22; reference 0.33 and 0.36 | Measured on the Diesel generator II's icon: 3,515 paint pixels; the grey radiator reaches about 0.10 under the light, so lower thresholds colour it too |
 
 ## Game code it relies on
 
@@ -127,7 +133,7 @@ animations from data baked in advance, which a mod cannot have.
 | Material with main texture `LandWaterPump-512-albedo` (asset bundle `landwaterpump_55bf`) | The material that is replaced on the pumps | Read from the game's asset bundle |
 | Material `CombustionEngine` with main texture `CombustionEngine-512-albedo` (asset bundle `combustionenginet2_09d6`) | The material that is replaced on the generators | Read from the game's asset bundle |
 | `LayoutEntityProto.Gfx.Initialize`, `Proto.Gfx.GetGeneratedIconPathRoot` | Generated icon path `{root}/LayoutEntity/{id}.png`, root "TODO" for a mod | Probable (IL) |
-| `customIconPath` of `MachineProto.Gfx` and `ElectricityGeneratorFromProductProto.Gfx`, `SetCustomIconPath` of the well builder (`IconIsCustom`) | The vanilla icon set by path; `Initialize` then keeps it | Probable (IL) |
+| `customIconPath` of `MachineProto.Gfx` and `ElectricityGeneratorFromProductProto.Gfx`, `SetCustomIconPath` of the well builder (`IconIsCustom`) | Each building's own icon path; `Initialize` then keeps it | Probable (IL) |
 | `assets/unity/generated/icons/layoutentity/landwaterpump.png` and `dieselgeneratort2.png` (asset bundle `layoutentity_848f`) | The icons used | Read from the game's asset bundle |
 | `AssetsDb.SetRuntimeOverride`, `TryGetSharedAsset` (overrides first), `GetSharedSprite` (sprite cache by path) | The repainted icons, under the buildings' own paths | Probable (IL) |
 | `GameBuilder.initializeGame`: `InitializeModsOrThrow` before `InstantiateAllAndLock` | The icons are registered before the interface asks for them | Probable (IL) |
