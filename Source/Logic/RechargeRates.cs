@@ -19,7 +19,7 @@ public enum RechargeTier {
 /// <summary>
 /// A recharge rate as an exact fraction: <see cref="UnitsPerWindow"/> units over
 /// <see cref="TicksPerWindow"/> simulation ticks of continuous work. Kept as a fraction so the
-/// long-run total is exact; the game's <c>Fix32</c>, used before 1.6.0, rounded 20/90 and
+/// long-run total is exact; the game's <c>Fix32</c>, used before 2.0.0, rounded 20/90 and
 /// 6/120 to the nearest 1/1024 and drifted from the documented totals (1603 instead of 1600
 /// groundwater units and 358 instead of 360 oil/gas units per game year).
 /// </summary>

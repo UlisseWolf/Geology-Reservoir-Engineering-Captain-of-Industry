@@ -9,7 +9,7 @@ namespace GeologyReservoirEngineering.Logic;
 ///
 /// <typeparamref name="TKey"/> identifies one deposit. The game side uses the deposit's position
 /// together with its resource type, because a crude oil deposit and its associated Natural Gas
-/// deposit share the same position: keyed by position alone (as before 1.6.0) the two competed
+/// deposit share the same position: keyed by position alone (as before 2.0.0) the two competed
 /// for a single credit per tick, and the pump processed second never recharged anything.
 ///
 /// Call <see cref="BeginTick"/> once per simulation tick, then <see cref="Credit"/> once for each

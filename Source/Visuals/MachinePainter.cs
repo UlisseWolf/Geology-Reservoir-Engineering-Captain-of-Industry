@@ -3,10 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using GeologyReservoirEngineering.Logic;
 using Mafi;
-using Mafi.Base;
 using Mafi.Core.Entities;
-using Mafi.Core.Factory.WellPumps;
-using Mafi.Core.Products;
 using Mafi.Core.Prototypes;
 using Mafi.Unity;
 using Mafi.Unity.Entities;
@@ -17,20 +14,9 @@ namespace GeologyReservoirEngineering.Visuals;
 /// <summary>
 /// Gives the mod's buildings that reuse a vanilla model their own colour, and those on the
 /// Groundwater Pump model also their own sign icon. Without this they look exactly like the
-/// vanilla building whose model they borrow.
-/// <list type="bullet">
-/// <item>The four extraction wells (Groundwater Pump model,
-/// <c>Assets/Base/Machines/Pump/LandWaterPump.prefab</c>) take the colour their deposit has on the
-/// map and in the resource list (<see cref="VirtualResourceProductProto.Gfx.ResourcesVizColor"/>,
-/// set in <c>Data/ProductsData</c>), and the icon of the product the deposit yields.</item>
-/// <item>The three injection pumps (same model) take the colour and icon of the fluid they inject
-/// (<see cref="ProductProto.Gfx.Color"/>): Water, Fuel gas, and for the oil pump, which injects
-/// four fluids, Carbon dioxide, the fluid of the research that unlocks it.</item>
-/// <item>The two gas generators (Diesel Generator II model,
-/// <c>Assets/Base/Machines/PowerPlant/CombustionEngineT2.prefab</c>) take the colour of the fuel
-/// they burn: Fuel gas and Natural gas. That model has no sign.</item>
-/// </list>
-/// The buildings and what they take are listed in <see cref="LOOKS"/>.
+/// vanilla building whose model they borrow. Which buildings, which model and which colour are
+/// listed in <see cref="MachineLooks"/>; their toolbar icons are repainted by
+/// <see cref="MachineIcons"/>.
 ///
 /// <b>How the game is reached.</b> The game draws these buildings with
 /// <c>MbBasedEntitiesRenderer</c>, because they do not use (semi-)instanced rendering (see
@@ -45,7 +31,7 @@ namespace GeologyReservoirEngineering.Visuals;
 /// <c>RegisterDependencies</c>: no Harmony patch and no reflection.
 ///
 /// <b>What it changes.</b> The model's material whose main texture is the vanilla one (see
-/// <see cref="VanillaModel"/>) is replaced, on this mod's buildings only, by a copy whose main
+/// <see cref="MachineLooks.VanillaModel"/>) is replaced, on this mod's buildings only, by a copy whose main
 /// texture is a repainted copy of the vanilla one: <see cref="MachinePaint"/> does the pixel
 /// work. The vanilla texture is not readable from code, so it is drawn into a temporary render
 /// texture and read back from there, as Recipes++ does for its machines. One material is made per
@@ -66,61 +52,6 @@ namespace GeologyReservoirEngineering.Visuals;
 public sealed class MachinePainter : IEntityMbInitializer, IDisposable {
 
     private const string FEATURE = "machine colours";
-
-    /// <summary>A vanilla model this mod reuses: the main texture of its material, and its paint.</summary>
-    private sealed class VanillaModel {
-
-        public readonly string TextureName;
-        public readonly PaintProfile Paint;
-
-        /// <summary>Whether the texture has the Groundwater Pump's sign, which gets an icon.</summary>
-        public readonly bool HasSign;
-
-        public VanillaModel(string textureName, PaintProfile paint, bool hasSign) {
-            TextureName = textureName;
-            Paint = paint;
-            HasSign = hasSign;
-        }
-    }
-
-    /// <summary>Groundwater Pump: material <c>LandWaterPump</c>, asset bundle landwaterpump_55bf (game 0.8.8).</summary>
-    private static readonly VanillaModel GROUNDWATER_PUMP = new("LandWaterPump-512-albedo", PaintProfile.GroundwaterPump, hasSign: true);
-
-    /// <summary>Diesel Generator II: material <c>CombustionEngine</c>, asset bundle combustionenginet2_09d6 (game 0.8.8).</summary>
-    private static readonly VanillaModel DIESEL_GENERATOR_T2 = new("CombustionEngine-512-albedo", PaintProfile.DieselGeneratorT2, hasSign: false);
-
-    /// <summary>
-    /// What a building's colour (and icon) comes from: its deposit when <see cref="Product"/> is
-    /// null (the extraction wells), otherwise that product.
-    /// </summary>
-    private sealed class Look {
-
-        public readonly VanillaModel Model;
-        public readonly ProductProto.ID? Product;
-
-        public Look(VanillaModel model, ProductProto.ID? product) {
-            Model = model;
-            Product = product;
-        }
-    }
-
-    /// <summary>
-    /// Every building this class repaints. The oil injection pump injects carbon dioxide,
-    /// seawater, steam or acid; it shows carbon dioxide, the fluid of "Enhanced oil recovery", the
-    /// research that unlocks it (see <c>Data/ResearchData</c>). The generators show the fuel they
-    /// burn (see <c>Data/PowerGeneratorsData</c>).
-    /// </summary>
-    private static readonly Dictionary<Proto.ID, Look> LOOKS = new() {
-        [ModIds.Machines.WellHighEnthalpy] = new(GROUNDWATER_PUMP, null),
-        [ModIds.Machines.WellMediumEnthalpy] = new(GROUNDWATER_PUMP, null),
-        [ModIds.Machines.WellLowEnthalpy] = new(GROUNDWATER_PUMP, null),
-        [ModIds.Machines.NaturalGasWell] = new(GROUNDWATER_PUMP, null),
-        [ModIds.Machines.WaterInjectionPump] = new(GROUNDWATER_PUMP, Ids.Products.Water),
-        [ModIds.Machines.OilInjectionPump] = new(GROUNDWATER_PUMP, Ids.Products.CarbonDioxide),
-        [ModIds.Machines.NaturalGasInjectionPump] = new(GROUNDWATER_PUMP, Ids.Products.FuelGas),
-        [ModIds.Machines.GasGenerator] = new(DIESEL_GENERATOR_T2, Ids.Products.FuelGas),
-        [ModIds.Machines.NaturalGasGenerator] = new(DIESEL_GENERATOR_T2, ModIds.Products.NaturalGas),
-    };
 
     private static bool s_failed;
 
@@ -169,7 +100,7 @@ public sealed class MachinePainter : IEntityMbInitializer, IDisposable {
             return;
         }
         Proto proto = entity.Prototype;
-        if (!LOOKS.TryGetValue(proto.Id, out Look look)) {
+        if (!MachineLooks.All.TryGetValue(proto.Id, out MachineLooks.Look look)) {
             return;
         }
         if (!m_materials.TryGetValue(proto.Id, out Material? painted)) {
@@ -183,36 +114,17 @@ public sealed class MachinePainter : IEntityMbInitializer, IDisposable {
 
     // ---- The building's look ----------------------------------------------------------------------
 
-    /// <summary>The colour and the icon of a building, from its deposit or its product.</summary>
-    private bool tryGetColor(Proto proto, Look look, out ColorRgba color, out string iconPath) {
-        if (look.Product is ProductProto.ID productId) {
-            if (m_protosDb.TryGetProto(productId, out ProductProto product)) {
-                color = product.Graphics.Color;
-                iconPath = product.Graphics.IconPath;
-                return true;
-            }
-        }
-        else if (proto is WellPumpProto well) {
-            color = well.MinedProduct.Graphics.ResourcesVizColor;
-            iconPath = well.MinedProduct.Product.Graphics.IconPath;
-            return true;
-        }
-        color = default;
-        iconPath = "";
-        return false;
-    }
-
     /// <summary>
     /// A copy of the vanilla material with the repainted texture, or null (logged) when the
     /// model or the look is not what this class expects.
     /// </summary>
-    private Material? createMaterial(Proto proto, Look look, GameObject model) {
+    private Material? createMaterial(Proto proto, MachineLooks.Look look, GameObject model) {
         Material? vanilla = findVanillaMaterial(model, look.Model);
         if (vanilla == null) {
             Log.Warning($"[Geology & Reservoir Engineering] {proto.Id}: no material with texture {look.Model.TextureName} on its model. Skipping: {FEATURE}.");
             return null;
         }
-        if (!tryGetColor(proto, look, out ColorRgba color, out string iconPath)) {
+        if (!MachineLooks.TryGetColor(m_protosDb, proto, look, out ColorRgba color, out string iconPath)) {
             Log.Warning($"[Geology & Reservoir Engineering] {proto.Id}: its deposit or product was not found. Skipping: {FEATURE}.");
             return null;
         }
@@ -226,7 +138,7 @@ public sealed class MachinePainter : IEntityMbInitializer, IDisposable {
         return material;
     }
 
-    private static Material? findVanillaMaterial(GameObject model, VanillaModel vanillaModel) {
+    private static Material? findVanillaMaterial(GameObject model, MachineLooks.VanillaModel vanillaModel) {
         foreach (Renderer renderer in model.GetComponentsInChildren<Renderer>(includeInactive: true)) {
             foreach (Material material in renderer.sharedMaterials) {
                 if (isVanilla(material, vanillaModel)) {
@@ -237,14 +149,14 @@ public sealed class MachinePainter : IEntityMbInitializer, IDisposable {
         return null;
     }
 
-    private static bool isVanilla(Material? material, VanillaModel vanillaModel)
+    private static bool isVanilla(Material? material, MachineLooks.VanillaModel vanillaModel)
         => material != null && material.mainTexture != null && material.mainTexture.name == vanillaModel.TextureName;
 
     /// <summary>
     /// Puts the painted material in place of the vanilla one on every renderer of the model.
     /// A model the game reuses from its pool already has it, and is left as it is.
     /// </summary>
-    private static void replaceVanillaMaterial(GameObject model, VanillaModel vanillaModel, Material painted) {
+    private static void replaceVanillaMaterial(GameObject model, MachineLooks.VanillaModel vanillaModel, Material painted) {
         foreach (Renderer renderer in model.GetComponentsInChildren<Renderer>(includeInactive: true)) {
             Material[] materials = renderer.sharedMaterials;
             bool changed = false;
@@ -263,7 +175,7 @@ public sealed class MachinePainter : IEntityMbInitializer, IDisposable {
     // ---- Pixels -----------------------------------------------------------------------------------
 
     /// <summary>The vanilla texture with the paint, and the sign where the model has one.</summary>
-    private Texture2D paintTexture(Texture vanilla, VanillaModel model, ColorRgba color, string iconPath, string machineName) {
+    private Texture2D paintTexture(Texture vanilla, MachineLooks.VanillaModel model, ColorRgba color, string iconPath, string machineName) {
         float[] pixels = TexturePixels.Read(vanilla, out int width, out int height);
         MachinePaint.RepaintBlue(pixels, model.Paint, color.R / 255.0, color.G / 255.0, color.B / 255.0);
         if (model.HasSign) {

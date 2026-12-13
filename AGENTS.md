@@ -175,8 +175,8 @@ its header comment how certain the reconstruction is:
   measured;
 - **hypothesis**: inferred; tell your human and say what would confirm it.
 
-A feature that has not been tested in the game is marked *Not yet tested in
-game* in the README *Feature status* table.
+A feature that has not been tested in the game says so (*Not yet tested in
+game*) in its class header comments and its page in `docs/`.
 
 ### 4.4 Differential test
 
@@ -271,7 +271,7 @@ When a change adds or alters a feature, update in the same PR:
 
 - `CHANGELOG.md`, under *Unreleased*; the maintainer sets `manifest.json`
   `version` and dates the entry at release, so parallel PRs do not conflict;
-- the *Feature status* table in `README.md`;
+- the feature's description in `README.md`, when players see it;
 - the feature's page in `docs/`, or a new one.
 
 ## 7. Pull requests
@@ -340,7 +340,7 @@ type: it may already be used, patched or documented.
 
 ## 10. Current state and known gaps
 
-These rules were adopted in version 1.6.0. Code written before them does not
+These rules were adopted in version 2.0.0. Code written before them does not
 meet all of them yet; the gaps are listed here so you know what to expect, and
 each is being closed by its own pull request. Bring a file up to these rules
 when you next change it, and remove the line here when a gap is closed.

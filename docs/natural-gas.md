@@ -2,14 +2,14 @@
 
 The product is `CommunityProducts.CP_NaturalGas` from
 [Community Products](https://github.com/Kayser1444/CoI_CommunityProducts), a
-required dependency since 1.6.0. This mod adds the deposit and everything that
+required dependency since 2.0.0. This mod adds the deposit and everything that
 produces or uses the gas.
 
 ## Deposit and associated gas
 
 | Value | Amount | Source |
 |---|---|---|
-| Deposit `NaturalGasDeposit` map colour | `#40BBE5` | No recorded reason in the current code (history: sampled from the pre-1.6.0 mod icon, commit 09e5935) |
+| Deposit `NaturalGasDeposit` map colour | `#40BBE5` | No recorded reason in the current code (history: sampled from the pre-2.0.0 mod icon, commit 09e5935) |
 | Thickness | 7 tiles | No recorded reason |
 | Associated gas at every crude oil deposit | 40% of the oil deposit's configured capacity, rounded down, at the same position and with the same radius (on custom and editor maps: the placement's configured position at height 0) | Design (`AssociatedGasPlanner`): most producing oil fields hold associated gas; the 40% itself has no recorded reason |
 

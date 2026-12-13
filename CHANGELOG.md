@@ -4,7 +4,7 @@ Changes on `staging` that are not released yet are listed under *Unreleased*.
 The maintainer gives the section its version number and date at release and
 sets the same version in `manifest.json`.
 
-## Unreleased (1.6.0)
+## Unreleased (2.0.0)
 
 ### Changed
 
@@ -65,6 +65,16 @@ sets the same version in `manifest.json`.
   developers, so the game plays the model's own Animator instead. Existing
   saves load unchanged: the game rebuilds animations from the prototype when
   loading.
+- The toolbar, the research screen, the blueprints and the construction menus
+  showed the game's "Coming soon" picture instead of an icon for the
+  geothermal wells, the natural gas well, the three injection pumps and the
+  two gas generators. The game looks up a mod building's generated icon in
+  a folder that does not exist for mods. Each now has its own icon, made while
+  the game runs from the icon of the vanilla building whose model it reuses
+  (Groundwater pump, Diesel generator II), repainted in the building's colours.
+- The oil injection pump, painted in Carbon dioxide's grey (`#CCCCCC`), got
+  pink-red highlights: a grey colour has no hue, and the repaint treated it as
+  red. Grey targets now stay grey.
 - The Gas generator and the Natural gas generator now play the Diesel
   generator II's animation while working. They used semi-instanced rendering,
   whose animations need data baked by the game's developers, so they stood

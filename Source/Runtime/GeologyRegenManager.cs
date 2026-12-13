@@ -118,7 +118,7 @@ namespace GeologyReservoirEngineering.Runtime;
 ///
 /// Confidence: probable. The engine events, <c>Machine.WorkedThisTick</c> and
 /// <c>IVirtualTerrainResource.AddAsMuchAs</c> were read from the IL of Mafi.Core 0.8.8; the
-/// recharge rules are tested in <c>tests/LogicTests</c>. Not yet tested in game since 1.6.0.
+/// recharge rules are tested in <c>tests/LogicTests</c>. Not yet tested in game since 2.0.0.
 /// </summary>
 public sealed class GeologyRegenManager : IDisposable {
 
@@ -267,7 +267,7 @@ public sealed class GeologyRegenManager : IDisposable {
     }
 
     /// <summary>
-    /// Pumps built before 1.6.0 may stand where they have nothing to recharge; they now show
+    /// Pumps built before 2.0.0 may stand where they have nothing to recharge; they now show
     /// "Invalid placement". Logged once on load, so a player's log explains it.
     /// </summary>
     private void logPumpsWithoutDeposit() {

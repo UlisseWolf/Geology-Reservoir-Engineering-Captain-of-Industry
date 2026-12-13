@@ -47,7 +47,7 @@ namespace GeologyReservoirEngineering.Runtime;
 /// <c>State.InvalidPlacement</c> before the base class starts a recipe, so the pump consumes
 /// nothing and the game shows "Invalid placement". Up to 1.5.x such a pump kept running its
 /// recipe and consuming its input while recharging nothing. New pumps cannot be placed there at
-/// all (see <see cref="InjectionPumpAdditionValidator"/>); this covers pumps built before 1.6.0
+/// all (see <see cref="InjectionPumpAdditionValidator"/>); this covers pumps built before 2.0.0
 /// and deposits that disappear.</item>
 /// <item>Every compatible deposit full: <see cref="IsEnabledNow"/> returns false, which disables
 /// the pump until a deposit has room again (unchanged from earlier versions).
@@ -81,7 +81,7 @@ namespace GeologyReservoirEngineering.Runtime;
 ///
 /// Confidence: probable. <c>Machine.TryGetNewWork</c>, <c>IsEnabledNow</c> and the serialization
 /// boilerplate follow the vanilla <c>WellPump</c> as read from the IL of Mafi.Core 0.8.8. Not yet
-/// tested in game since 1.6.0.
+/// tested in game since 2.0.0.
 /// </summary>
 public sealed class InjectionPump : Machine, IVirtualResourceMiningEntity {
 

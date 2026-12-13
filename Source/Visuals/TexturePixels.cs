@@ -38,8 +38,9 @@ internal static class TexturePixels {
 
     /// <summary>
     /// A new sRGB texture with mipmaps from <paramref name="rgba"/>, sampled like
-    /// <paramref name="like"/>. It is made unreadable once uploaded, which frees its copy in
-    /// main memory.
+    /// <paramref name="like"/>. Icons need mipmaps too: the vanilla ones have them, and the
+    /// interface draws them well below their size. It is made unreadable once uploaded, which
+    /// frees its copy in main memory.
     /// </summary>
     public static Texture2D Write(float[] rgba, int width, int height, Texture like, string name) {
         var texture = new Texture2D(width, height, TextureFormat.RGBA32, mipChain: true, linear: false) {
