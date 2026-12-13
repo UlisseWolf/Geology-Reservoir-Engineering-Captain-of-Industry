@@ -14,6 +14,9 @@ Nearly everything is built on the game's public modding API (`ProtoRegistrator`,
 lifecycle hooks, dependency injection). A few specific features have no supported API and use
 Harmony — see [How this mod uses Harmony](#how-this-mod-uses-harmony).
 
+Version 2.0.0 was tested in game by the maintainer on Captain of Industry 0.8.8d, including
+loading a save made with 1.5.0 (see [Migrating from 1.5.x](#migrating-from-15x)).
+
 ## Features
 
 The numbers behind each feature, with where each value comes from, are in [docs/](docs/README.md).
@@ -298,16 +301,35 @@ required), put the built bundle in `AssetBundles/` with its name listed in
 Up to 1.5.x this mod registered its own Natural Gas product as `NaturalGasProduct`. From 2.0.0 it
 uses `CommunityProducts.CP_NaturalGas` instead.
 
-1. Install Community Products 0.1.6 or later.
-2. Open the save's **Mods & DLCs** screen, enable Community Products, and load the save.
-3. Save the game. Keep Community Products enabled from then on.
+**Back up your save before loading it with this version.**
+
+From 2.0.0 this mod also requires Community Products 0.1.6 or later and Procedural Research Tree
+1.1.2 or later. A save made without either of them does not list it, and the game unticks this
+mod in the save's **Mods & DLCs** screen because a dependency is not selected; this mod's box is
+then locked (its manifest does not allow removing it from a save), so it cannot be ticked again
+there. Loading the save without this mod fails (`CorruptedSaveException …
+__PHANTOM__FAILED_TO_LOAD__…`). Once the dependencies are loaded in the game session, the mod
+screen keeps this mod ticked, so load them once first:
+
+1. Install Community Products 0.1.6 or later and Procedural Research Tree 1.1.2 or later.
+2. Start a new game with Geology & Reservoir Engineering, Community Products and Procedural
+   Research Tree enabled, and wait until it has loaded.
+3. Without closing the game, return to the main menu and load the old save. In its
+   **Mods & DLCs** screen, check that Geology & Reservoir Engineering, Community Products and
+   Procedural Research Tree are all ticked, and tick any dependency that is not.
+4. Save the game. The save now lists both dependencies and loads normally from then on, also
+   after restarting the game.
+
+The maintainer tested these steps in game (0.8.8d) with a 1.5.0 save that already had Community
+Products and lacked Procedural Research Tree: the dependency was already ticked in step 3, and the
+saved game loaded normally after a restart. For a save that also lacks Community Products the
+same steps follow from the game's code (`ModTile`, Mafi.Unity 0.8.8), not yet tested in game.
 
 While a save loads, the mod temporarily redirects the old ID to the Community Products product,
 so gas already in pipes, tanks, machine buffers, and ship fuel settings carries over (see
 `Source/Data/LegacyNaturalGasMigration.cs`). The game has no supported way to rename a product,
 so this reaches into a private field of the prototype database, like the other mechanisms in
-[How this mod uses Harmony](#how-this-mod-uses-harmony). **Back up your save before loading it
-with this version.** Mods that referenced `NaturalGasProduct` directly should switch to
+[How this mod uses Harmony](#how-this-mod-uses-harmony). Mods that referenced `NaturalGasProduct` directly should switch to
 `CommunityProducts.CP_NaturalGas`.
 
 ## Localization

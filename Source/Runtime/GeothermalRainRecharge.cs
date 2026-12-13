@@ -28,8 +28,8 @@ namespace GeologyReservoirEngineering.Runtime;
 /// registered (none in 0.8.8). Nothing here is saved: the subscription is non-saveable, and a
 /// reload loses at most one unit per deposit.
 ///
-/// Confidence: probable. The game's refill was read from the IL; the public members used here
-/// come from the game's metadata. Not yet tested in game.
+/// Confidence: verified (2.0.0 tested in game by the maintainer, game 0.8.8d, December 2026). The
+/// game's refill was read from the IL; the public members used here come from the game's metadata.
 /// </summary>
 internal sealed class GeothermalRainRecharge : IDisposable {
 

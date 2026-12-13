@@ -25,9 +25,9 @@ namespace GeologyReservoirEngineering.Runtime;
 /// <c>[GlobalDependency(RegistrationMode.AsAllInterfaces)]</c>; it does not carry that attribute
 /// itself, so it cannot end up registered twice.
 ///
-/// Confidence: probable. The interface, priority and result types are the ones the vanilla
-/// <c>WellPumpAdditionValidator</c> uses (read from Mafi.Core 0.8.8 IL); it has not yet been
-/// tested in game.
+/// Confidence: verified (2.0.0 tested in game by the maintainer, game 0.8.8d, December 2026). The
+/// interface, priority and result types are the ones the vanilla <c>WellPumpAdditionValidator</c>
+/// uses (read from Mafi.Core 0.8.8 IL).
 /// </summary>
 public sealed class InjectionPumpAdditionValidator : IEntityAdditionValidator<LayoutEntityAddRequest> {
 

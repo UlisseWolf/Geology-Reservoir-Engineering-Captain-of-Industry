@@ -59,8 +59,8 @@ namespace GeologyReservoirEngineering.Data;
 /// reflection after checking its type (<see cref="GameMembers.TryGetField"/>). If it changed,
 /// the gas fuels are skipped with a warning and ships keep their vanilla fuels.
 ///
-/// Confidence: probable. Field read from the IL of Mafi.Core 0.8.8; not yet tested in game since
-/// the check was added.
+/// Confidence: verified (2.0.0 tested in game by the maintainer, game 0.8.8d, December 2026). Field
+/// read from the IL of Mafi.Core 0.8.8.
 /// </summary>
 internal class ShipFuelData : IModData {
 

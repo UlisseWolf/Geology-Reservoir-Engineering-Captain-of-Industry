@@ -53,11 +53,19 @@ can be removed from a save. The player can pick another layout (*Vanilla*,
 
 This mod does not call any Procedural Research Tree code; it has no public API.
 The dependency is declared only in `manifest.json`, so the game makes players
-install it. It is required, not optional, because the maintainer asked for it;
+install it.
+
+For saves made without it, the game's mod screen unticks this mod (`ModTile`
+in Mafi.Unity 0.8.8 removes a mod whose required dependency is neither loaded
+nor selected), and this mod's box is locked because the manifest does not
+allow removing it from a save. Once the dependency is loaded in the game
+session, the screen keeps this mod ticked; the README, *Migrating from 1.5.x*,
+has the steps, tested in game by the maintainer. It is required, not optional, because the maintainer asked for it;
 the nodes' positions already clear vanilla research without it, so moving it to
 `optional_mod_dependencies` would not break anything in this mod. With the default layout, a node of this mod moves only if another
 mod puts research where this mod's nodes are.
 
 Confidence: the vanilla positions and the rules are checked against the game
-DLLs; how Procedural Research Tree lays out the nodes is taken from its
-description and changelog and was not tested in game.
+DLLs; in game (0.8.8d, December 2026) the maintainer saw the nodes laid out
+with Procedural Research Tree's default layout alongside the research of the
+other mods installed.

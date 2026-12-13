@@ -54,8 +54,8 @@ namespace GeologyReservoirEngineering.Runtime;
 /// A well's deposit is looked up again rather than read from the well's private field, which
 /// the constructor fills from the same lookup.
 ///
-/// Confidence: probable. The members were read from the IL of Mafi.Core 0.8.8; not yet tested
-/// in game.
+/// Confidence: verified (2.0.0 tested in game by the maintainer, game 0.8.8d, December 2026). The
+/// members were read from the IL of Mafi.Core 0.8.8.
 /// </summary>
 internal sealed class DepositSurvey : IDisposable {
 

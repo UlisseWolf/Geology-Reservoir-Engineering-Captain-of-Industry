@@ -22,8 +22,8 @@ namespace GeologyReservoirEngineering.Data;
 /// keep the text they were registered with. Like the vanilla wells, the text does not follow a
 /// language change made while a game is running.
 ///
-/// Confidence: probable. Merge order and field read from the IL of Mafi.Core 0.8.8; not yet tested
-/// in game.
+/// Confidence: verified (2.0.0 tested in game by the maintainer, game 0.8.8d, December 2026). Merge
+/// order and field read from the IL of Mafi.Core 0.8.8.
 /// </summary>
 internal static class WellReserveTexts {
 

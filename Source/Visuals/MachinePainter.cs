@@ -45,9 +45,10 @@ namespace GeologyReservoirEngineering.Visuals;
 /// A failure is logged once and turns the painting off until the game restarts; the buildings
 /// then keep the vanilla look.
 ///
-/// Confidence: probable. The call order and the blueprint material handling were read from the
-/// IL of Mafi.Unity 0.8.8; the textures, materials and sign position from the game's asset
-/// bundles <c>landwaterpump_55bf</c> and <c>combustionenginet2_09d6</c>. Not yet tested in game.
+/// Confidence: verified (2.0.0 tested in game by the maintainer, game 0.8.8d, December 2026). The
+/// call order and the blueprint material handling were read from the IL of Mafi.Unity 0.8.8; the
+/// textures, materials and sign position from the game's asset bundles <c>landwaterpump_55bf</c>
+/// and <c>combustionenginet2_09d6</c>.
 /// </summary>
 public sealed class MachinePainter : IEntityMbInitializer, IDisposable {
 
