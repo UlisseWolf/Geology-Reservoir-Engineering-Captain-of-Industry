@@ -43,6 +43,8 @@ Six built-in maps are patched. The game also contains a seventh map class,
 
 ## Migration from 1.5.x
 
+To load a 1.5.x save, follow the steps in the README, *Migrating from 1.5.x*.
+
 Up to 1.5.x the mod had its own product `NaturalGasProduct`. While a save
 loads, that ID is aliased to the Community Products product
 (`Source/Data/LegacyNaturalGasMigration.cs`); without it the game rejects the

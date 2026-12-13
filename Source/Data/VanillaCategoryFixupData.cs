@@ -47,8 +47,8 @@ namespace GeologyReservoirEngineering.Data;
 /// field, the reassignment is skipped with a warning and the machines keep their vanilla
 /// categories.
 ///
-/// Confidence: verified: tested in game by the maintainer (game 0.8.8d, December 2026). Field read from
-/// the IL of Mafi.Core 0.8.8.
+/// Confidence: verified (2.0.0 tested in game by the maintainer, game 0.8.8d, December 2026). Field
+/// read from the IL of Mafi.Core 0.8.8.
 /// </summary>
 internal class VanillaCategoryFixupData : IModData {
 

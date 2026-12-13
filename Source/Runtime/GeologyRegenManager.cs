@@ -116,9 +116,10 @@ namespace GeologyReservoirEngineering.Runtime;
 /// This class is wired through <see cref="GeologyReservoirEngineeringMod.Initialize"/> using
 /// standard dependency injection and public engine interfaces. No Harmony patching is involved.
 ///
-/// Confidence: verified: tested in game by the maintainer (game 0.8.8d, December 2026). The engine
-/// events, <c>Machine.WorkedThisTick</c> and <c>IVirtualTerrainResource.AddAsMuchAs</c> were read
-/// from the IL of Mafi.Core 0.8.8; the recharge rules are also tested in <c>tests/LogicTests</c>.
+/// Confidence: verified (2.0.0 tested in game by the maintainer, game 0.8.8d, December 2026). The
+/// engine events, <c>Machine.WorkedThisTick</c> and <c>IVirtualTerrainResource.AddAsMuchAs</c> were
+/// read from the IL of Mafi.Core 0.8.8; the recharge rules are also tested in
+/// <c>tests/LogicTests</c>.
 /// </summary>
 public sealed class GeologyRegenManager : IDisposable {
 

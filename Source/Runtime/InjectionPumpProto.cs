@@ -30,8 +30,9 @@ namespace GeologyReservoirEngineering.Runtime;
 /// (crude oil), and the natural gas injection pump (Natural Gas only) all use this same
 /// proto/entity pair, differing only in which resource IDs they're constructed with.
 ///
-/// Confidence: verified: tested in game by the maintainer (game 0.8.8d, December 2026). Same pattern as
-/// the vanilla <c>WellPumpProto</c> (IL, Mafi.Core 0.8.8); part of every release since 1.0.0.
+/// Confidence: verified (2.0.0 tested in game by the maintainer, game 0.8.8d, December 2026). Same
+/// pattern as the vanilla <c>WellPumpProto</c> (IL, Mafi.Core 0.8.8); part of every release since
+/// 1.0.0.
 /// </summary>
 public sealed class InjectionPumpProto : MachineProto {
 

@@ -86,8 +86,8 @@ namespace GeologyReservoirEngineering.Data;
 /// field is checked first (<see cref="GameMembers"/>): if the game changed it, that one
 /// mechanism logs a warning and is skipped, and the rest of the mod still loads.
 ///
-/// Confidence: verified: tested in game by the maintainer (game 0.8.8d, December 2026). The patched
-/// methods and private fields were read from the IL of Mafi.Base and Mafi.Core 0.8.8; the
+/// Confidence: verified (2.0.0 tested in game by the maintainer, game 0.8.8d, December 2026). The
+/// patched methods and private fields were read from the IL of Mafi.Base and Mafi.Core 0.8.8; the
 /// placement rule is also checked by a differential test against the 1.5 code.
 /// </summary>
 internal static class NaturalGasMapPatch {

@@ -42,9 +42,9 @@ namespace GeologyReservoirEngineering.Visuals;
 /// not changed. A replaced icon is destroyed: the sprite built from it was dropped with the
 /// cache. Nine 256 × 256 pictures with mipmaps; nothing is saved or written to disk.
 ///
-/// Confidence: verified: tested in game by the maintainer (game 0.8.8d, December 2026). Read from the
-/// IL of Mafi.Unity and Mafi.Core 0.8.8; icons and their paint measured on the game's asset
-/// bundle layoutentity_848f.
+/// Confidence: verified (2.0.0 tested in game by the maintainer, game 0.8.8d, December 2026). Read
+/// from the IL of Mafi.Unity and Mafi.Core 0.8.8; icons and their paint measured on the game's
+/// asset bundle layoutentity_848f.
 /// </summary>
 internal static class MachineIcons {
 

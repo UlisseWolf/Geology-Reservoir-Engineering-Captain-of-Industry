@@ -50,10 +50,10 @@ namespace GeologyReservoirEngineering.Ui;
 /// A failure while building or updating the panels is logged once and turns them off until the
 /// game is restarted: it must never break the game's machine window.
 ///
-/// Confidence: verified: tested in game by the maintainer (game 0.8.8d, December 2026). The types and
-/// members were read from the IL and metadata of Mafi.Unity 0.8.8; the patch target was checked
-/// against the real assembly. Boost++ 1.4.1 adds its panel to the same window in the same way
-/// (its assembly references <c>AddPanelWithHeader</c> and a constructor postfix).
+/// Confidence: verified (2.0.0 tested in game by the maintainer, game 0.8.8d, December 2026). The
+/// types and members were read from the IL and metadata of Mafi.Unity 0.8.8; the patch target was
+/// checked against the real assembly. Boost++ 1.4.1 adds its panel to the same window in the same
+/// way (its assembly references <c>AddPanelWithHeader</c> and a constructor postfix).
 /// </summary>
 internal static class DepositPanels {
 
