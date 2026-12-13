@@ -117,9 +117,9 @@ window.
 The mod ships no image for these panels: icons come from the products'
 prototypes, and frames, colors and fonts from the game's own components.
 
-Confidence: probable. The patch target was checked against the real
+Confidence: verified. The patch target was checked against the real
 Mafi.Unity 0.8.8 assembly with a throwaway program (type found, base class
 `BaseInspector<Machine>`, one constructor; every method of the built mod
 compiled by the runtime against the game's assemblies; described in the pull
-request). How the panels look and update was read from the IL; not tested in
-game.
+request), and the panels were tested in game by the maintainer (game 0.8.8d,
+December 2026).

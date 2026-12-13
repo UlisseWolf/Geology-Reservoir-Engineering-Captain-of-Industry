@@ -19,7 +19,10 @@ sets the same version in `manifest.json`.
   explains that more pumps or recipes on the same deposit do not raise it.
 - Procedural Research Tree (`procedural-research-tree >= 1.1.2`) is a new
   required dependency. With its default layout it moves research branches that
-  collide, including collisions with research of other mods.
+  collide, including collisions with research of other mods. Saves made
+  without it or without Community Products load after the steps in the README,
+  *Migrating from 1.5.x*: load both dependencies in a new game first, then the
+  old save.
 - Five research nodes moved onto the vanilla research grid and out of the way
   of Kayser's Pre-Industrial Era: Underground water injection (28, 29) to
   (32, 29), Geothermal extraction (82, 33) to (84, 33), Acid stimulation

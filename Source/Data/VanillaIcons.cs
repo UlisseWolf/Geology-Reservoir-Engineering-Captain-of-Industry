@@ -27,8 +27,8 @@ namespace GeologyReservoirEngineering.Data;
 /// If a future game version moves the icons, <c>Visuals/MachineIcons</c> logs that the vanilla
 /// icon was not found, and the game shows its "Coming soon" picture.
 ///
-/// Confidence: probable (path format from the IL, files seen in the asset bundle). Not yet tested
-/// in game.
+/// Confidence: verified: tested in game by the maintainer (game 0.8.8d, December 2026). Path format
+/// from the IL, files seen in the asset bundle.
 /// </summary>
 internal static class VanillaIcons {
 

@@ -55,6 +55,6 @@ per year); they are exact since 2.0.0.
 `GetAllEntitiesOfType` (subscribed with `AddNonSaveable`),
 `IVirtualResourceManager.RetrieveAllResourcesAt`,
 `IVirtualTerrainResource.AddAsMuchAs`, `IEntityAdditionValidator<LayoutEntityAddRequest>`.
-All public or protected; no Harmony. Confidence: probable (read from the IL of
-Mafi.Core 0.8.8, not yet tested in game since 2.0.0). See
+All public or protected; no Harmony. Confidence: verified (read from the IL of
+Mafi.Core 0.8.8, tested in game by the maintainer, December 2026). See
 [game-members.md](game-members.md).

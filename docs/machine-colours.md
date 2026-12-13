@@ -125,18 +125,18 @@ animations from data baked in advance, which a mod cannot have.
 
 | Member | Use | Confidence |
 |---|---|---|
-| `Mafi.Unity.Entities.IEntityMbInitializer.InitIfNeeded(EntityMb)` | Called for every new model | Probable (IL) |
-| `MbBasedEntitiesRenderer.AddEntityOnSync` | Calls the initializers before `updateBlueprintVisual` | Probable (IL) |
-| `StaticEntityMb.EnsureBlueprintMaterial` / `EnsureDefaultMaterial` | Save and restore the model's materials around construction | Probable (IL) |
-| `AssetsDb.TryGetSharedAsset<Texture2D>(string, out, bool, bool)` | Loads a product icon by its path; false when it is missing (the lookup `GetSharedSprite` makes before falling back to a "Coming soon" picture) | Probable (IL) |
+| `Mafi.Unity.Entities.IEntityMbInitializer.InitIfNeeded(EntityMb)` | Called for every new model | Verified in game (read from the IL) |
+| `MbBasedEntitiesRenderer.AddEntityOnSync` | Calls the initializers before `updateBlueprintVisual` | Verified in game (read from the IL) |
+| `StaticEntityMb.EnsureBlueprintMaterial` / `EnsureDefaultMaterial` | Save and restore the model's materials around construction | Verified in game (read from the IL) |
+| `AssetsDb.TryGetSharedAsset<Texture2D>(string, out, bool, bool)` | Loads a product icon by its path; false when it is missing (the lookup `GetSharedSprite` makes before falling back to a "Coming soon" picture) | Verified in game (read from the IL) |
 | `WellPumpProto.MinedProduct`, `VirtualResourceProductProto.Graphics`, `ProductProto.Graphics` | Colours and icon paths | Public API |
 | Material with main texture `LandWaterPump-512-albedo` (asset bundle `landwaterpump_55bf`) | The material that is replaced on the pumps | Read from the game's asset bundle |
 | Material `CombustionEngine` with main texture `CombustionEngine-512-albedo` (asset bundle `combustionenginet2_09d6`) | The material that is replaced on the generators | Read from the game's asset bundle |
-| `LayoutEntityProto.Gfx.Initialize`, `Proto.Gfx.GetGeneratedIconPathRoot` | Generated icon path `{root}/LayoutEntity/{id}.png`, root "TODO" for a mod | Probable (IL) |
-| `customIconPath` of `MachineProto.Gfx` and `ElectricityGeneratorFromProductProto.Gfx`, `SetCustomIconPath` of the well builder (`IconIsCustom`) | Each building's own icon path; `Initialize` then keeps it | Probable (IL) |
+| `LayoutEntityProto.Gfx.Initialize`, `Proto.Gfx.GetGeneratedIconPathRoot` | Generated icon path `{root}/LayoutEntity/{id}.png`, root "TODO" for a mod | Verified in game (read from the IL) |
+| `customIconPath` of `MachineProto.Gfx` and `ElectricityGeneratorFromProductProto.Gfx`, `SetCustomIconPath` of the well builder (`IconIsCustom`) | Each building's own icon path; `Initialize` then keeps it | Verified in game (read from the IL) |
 | `assets/unity/generated/icons/layoutentity/landwaterpump.png` and `dieselgeneratort2.png` (asset bundle `layoutentity_848f`) | The icons used | Read from the game's asset bundle |
-| `AssetsDb.SetRuntimeOverride`, `TryGetSharedAsset` (overrides first), `GetSharedSprite` (sprite cache by path) | The repainted icons, under the buildings' own paths | Probable (IL) |
-| `GameBuilder.initializeGame`: `InitializeModsOrThrow` before `InstantiateAllAndLock` | The icons are registered before the interface asks for them | Probable (IL) |
+| `AssetsDb.SetRuntimeOverride`, `TryGetSharedAsset` (overrides first), `GetSharedSprite` (sprite cache by path) | The repainted icons, under the buildings' own paths | Verified in game (read from the IL) |
+| `GameBuilder.initializeGame`: `InitializeModsOrThrow` before `InstantiateAllAndLock` | The icons are registered before the interface asks for them | Verified in game (read from the IL) |
 | `IEntity.Prototype` | Which building a model belongs to (the generators are `LayoutEntity`, not `Machine`) | Public API |
 
 If the model has no material with that texture, or an icon is missing, the game

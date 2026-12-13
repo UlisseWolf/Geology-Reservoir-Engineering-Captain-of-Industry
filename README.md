@@ -14,6 +14,9 @@ Nearly everything is built on the game's public modding API (`ProtoRegistrator`,
 lifecycle hooks, dependency injection). A few specific features have no supported API and use
 Harmony — see [How this mod uses Harmony](#how-this-mod-uses-harmony).
 
+Version 2.0.0 was tested in game by the maintainer on Captain of Industry 0.8.8d, including
+loading saves made with 1.5.x (see [Migrating from 1.5.x](#migrating-from-15x)).
+
 ## Features
 
 The numbers behind each feature, with where each value comes from, are in [docs/](docs/README.md).
@@ -298,9 +301,21 @@ required), put the built bundle in `AssetBundles/` with its name listed in
 Up to 1.5.x this mod registered its own Natural Gas product as `NaturalGasProduct`. From 2.0.0 it
 uses `CommunityProducts.CP_NaturalGas` instead.
 
-1. Install Community Products 0.1.6 or later.
-2. Open the save's **Mods & DLCs** screen, enable Community Products, and load the save.
-3. Save the game. Keep Community Products enabled from then on.
+From 2.0.0 this mod also requires Community Products 0.1.6 or later and Procedural Research Tree
+1.1.2 or later. A save made without them does not list them, and the game unticks this mod in
+the save's **Mods & DLCs** screen because its dependencies are not selected; its box is then
+locked, so it cannot be ticked again there. Loading the save without this mod fails
+(`CorruptedSaveException … __PHANTOM__FAILED_TO_LOAD__…`). The game counts a dependency as
+present when it is already loaded in the session, so load them once first:
+
+1. Install Community Products 0.1.6 or later and Procedural Research Tree 1.1.2 or later.
+2. Start a new game with Geology & Reservoir Engineering, Community Products and Procedural
+   Research Tree enabled, and wait until it has loaded.
+3. Without closing the game, return to the main menu and load the old save. In its
+   **Mods & DLCs** screen, check that Geology & Reservoir Engineering is ticked; do not untick it.
+4. Save the game. The save now lists both dependencies and loads normally from then on.
+
+These steps were tested in game by the maintainer.
 
 While a save loads, the mod temporarily redirects the old ID to the Community Products product,
 so gas already in pipes, tanks, machine buffers, and ship fuel settings carries over (see
