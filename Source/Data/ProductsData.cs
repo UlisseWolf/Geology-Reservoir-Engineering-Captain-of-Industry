@@ -80,50 +80,33 @@ internal class ProductsData : IModData {
     }
 
     /// <summary>
-    /// Registers raw Natural Gas as a new, storable fluid product (distinct from vanilla Fuel
-    /// Gas - see <c>ModIds.Products.NaturalGas</c>), and a matching deposit type. The deposit is
-    /// placed two ways, independent of each other: automatically available in the map editor
-    /// (a consequence of being registered as a standard <see cref="VirtualResourceProductProto"/>,
-    /// same as every other deposit in this mod), and co-located with existing crude oil deposits
-    /// on the game's built-in maps via <see cref="NaturalGasMapPatch"/>, which reads the
-    /// resource ID registered here.
+    /// Registers the Natural Gas deposit type, yielding the shared Natural Gas product from the
+    /// Community Products library (<c>ModIds.Products.NaturalGas</c>, a storable fluid distinct
+    /// from vanilla Fuel Gas). This mod no longer registers a Natural Gas product of its own or
+    /// ships its icon: the product, its icon, and its translated name and description all come
+    /// from Community Products, which this mod's manifest declares as a dependency so it is
+    /// always registered first. Saves made with the old, mod-owned product are migrated by
+    /// <see cref="LegacyNaturalGasMigration"/>.
     ///
-    /// Uses a custom icon, a recolored variant of the vanilla Fuel Gas icon - same silhouette
-    /// (canister + flame) for visual consistency with the base game, hue-shifted to blue to
-    /// read as clearly distinct at a glance. The UI accent colors on the <c>Gfx</c> below are
-    /// sampled directly from this icon so the product's color, tooltip, and storage bar match
-    /// it exactly.
-    ///
-    /// <c>customIconPath</c> below (<c>Assets/Geothermal/NaturalGas.png</c>) must match, byte
-    /// for byte, the asset path recorded inside the built AssetBundle's own manifest
-    /// (<c>AssetBundles/geothermal_54ee.manifest</c>) - the engine resolves this path against
-    /// the bundle's manifest at load time, not against any file on disk directly. The source
-    /// PNG under <c>Assets/Geothermal/</c> in this repository is kept only for reference/future
-    /// rebuilds; it is the already-built bundle in <c>AssetBundles/</c> that the game actually
-    /// loads. See "Custom assets" in the README for the full asset pipeline.
+    /// The deposit is placed two ways, independent of each other: automatically available in
+    /// the map editor (a consequence of being registered as a standard
+    /// <see cref="VirtualResourceProductProto"/>, same as every other deposit in this mod), and
+    /// co-located with existing crude oil deposits on the game's built-in maps via
+    /// <see cref="NaturalGasMapPatch"/>, which reads the resource ID registered here. The
+    /// deposit keeps its own strings (rather than the product's, as before) since the product
+    /// no longer belongs to this mod; the displayed name is unchanged.
     /// </summary>
     private static void registerNaturalGas(ProtoRegistrator registrator) {
         ProtosDb db = registrator.PrototypesDb;
 
-        ProductProto naturalGas = db.Add(new FluidProductProto(
-            ModIds.Products.NaturalGas,
-            Proto.CreateStr(
-                ModIds.Products.NaturalGas,
-                "Natural Gas",
-                "Raw natural gas as extracted from the ground. Treat it in a Chemical Plant to obtain Fuel Gas."),
-            isStorable: true,
-            canBeDiscarded: true,
-            isWaste: false,
-            graphics: new FluidProductProto.Gfx(
-                prefabPath: Option<string>.None,
-                customIconPath: "Assets/Geothermal/NaturalGas.png",
-                color: new ColorRgba(64, 187, 229, 255),
-                transportColor: new ColorRgba(50, 200, 235, 255),
-                transportAccentColor: new ColorRgba(170, 230, 250, 255))));
+        ProductProto naturalGas = db.GetOrThrow<ProductProto>(ModIds.Products.NaturalGas);
 
         db.Add(new VirtualResourceProductProto(
             ModIds.VirtualResources.NaturalGas,
-            naturalGas.Strings,
+            Proto.CreateStr(
+                ModIds.VirtualResources.NaturalGas,
+                "Natural gas",
+                "An underground natural gas deposit, often found together with crude oil."),
             naturalGas,
             isResourceFinal: true,
             new VirtualResourceProductProto.Gfx(4242405, 7.0.TilesThick())));

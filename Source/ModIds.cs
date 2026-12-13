@@ -39,8 +39,17 @@ public static class ModIds {
         /// Raw natural gas, as extracted from the ground - distinct from the vanilla Fuel Gas
         /// product, which represents refinery/processed gas several steps downstream of crude
         /// oil distillation. A dedicated Chemical Plant recipe converts this into Fuel Gas.
+        /// Registered by the Community Products library (a required manifest dependency), not
+        /// by this mod, so other mods can produce and consume the same product.
         /// </summary>
-        public static readonly ProductProto.ID NaturalGas = new("NaturalGasProduct");
+        public static readonly ProductProto.ID NaturalGas = new("CommunityProducts.CP_NaturalGas");
+
+        /// <summary>
+        /// The ID this mod used for its own Natural Gas product up to version 1.5.x. It is no
+        /// longer registered; saves that still reference it are redirected to
+        /// <see cref="NaturalGas"/> while they load - see <c>Data.LegacyNaturalGasMigration</c>.
+        /// </summary>
+        public static readonly ProductProto.ID LegacyNaturalGas = new("NaturalGasProduct");
     }
 
     public static class Machines {

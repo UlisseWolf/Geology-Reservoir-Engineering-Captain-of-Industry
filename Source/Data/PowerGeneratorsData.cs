@@ -6,6 +6,7 @@ using Mafi.Core;
 using Mafi.Core.Entities;
 using Mafi.Core.Entities.Animations;
 using Mafi.Core.Entities.Static.Layout;
+using Mafi.Core.Factory.Machines;
 using Mafi.Core.Mods;
 using Mafi.Core.Products;
 using Mafi.Core.Prototypes;
@@ -29,14 +30,19 @@ namespace GeologyReservoirEngineering.Data;
 ///
 /// Both generators reuse the vanilla Diesel Generator II's exact layout, construction cost
 /// (<c>Costs.Machines.DieselGeneratorT2</c>), 5000 kW output, and prefab
-/// (<c>Assets/Base/Machines/PowerPlant/CombustionEngineT2.prefab</c>) unmodified - visually
-/// indistinguishable from the vanilla Diesel Generator II in-game. A recolored variant of this
-/// prefab's texture exists as a source asset in this project
-/// (<c>Assets/Geothermal/NaturalGasEngine-512-albedo.png</c>), but using it in-game would
-/// require building and shipping a Unity AssetBundle containing a new prefab/material that
-/// references it - the same asset pipeline already used for the Natural Gas product icon (see
-/// "Custom assets" in the README) - which hasn't been done for this texture, so both generators
-/// currently look identical to the vanilla machine they're built from.
+/// (<c>Assets/Base/Machines/PowerPlant/CombustionEngineT2.prefab</c>), with the vanilla Diesel
+/// Generator II's animation. <c>Visuals/MachinePainter</c> repaints the model's blue paint while
+/// the game runs, with the colour of the fuel each generator burns.
+///
+/// Semi-instanced rendering is off, unlike the vanilla Diesel Generator II. In that mode the game
+/// plays animations from data baked in advance, which it looks up under the registering mod's
+/// generated-animations folder (<c>Proto.Gfx.GetGeneratedAnimationsPathRoot</c>: "TODO" for any mod that
+/// is not the base game or a DLC; <c>Proto.Gfx.GetGeneratedAnimationsPathRoot</c> in Mafi.Core), so a mod's semi-instanced machine stands still. Without it the
+/// game drives the prefab's own Animator (<c>EntitiesAnimationsUpdater</c>, Mafi.Unity 0.8.8:
+/// <c>Animator.Play</c> of the state "Main"); the prefab's controller <c>CombustionEngine</c> has
+/// the state <c>Base Layer.Main</c> with the looping clip <c>DieselGenerator-T2-withSmoke</c>
+/// (asset bundle combustionenginet2_09d6). It also gives each building its own materials, which
+/// the repainting needs. The same was done for the pumps (see <c>Data/MachinesData</c>).
 ///
 /// Both are listed under this mod's own "Electric generators" toolbar subcategory (see
 /// <see cref="ModIds.ToolbarCategories.ElectricGenerators"/>), alongside the vanilla Diesel
@@ -74,14 +80,16 @@ internal class PowerGeneratorsData : IModData {
 
         ImmutableArray<ToolbarEntryData> categories = registrator.GetCategoriesProtos(ModIds.ToolbarCategories.ElectricGenerators);
 
-        var gfx = new ElectricityGeneratorFromProductProto.Gfx(
+        // Each generator has its own icon (see Visuals/MachineIcons), so each needs its own Gfx.
+        ElectricityGeneratorFromProductProto.Gfx gfxWithIcon(MachineProto.ID id) => new(
             "Assets/Base/Machines/PowerPlant/CombustionEngineT2.prefab",
             ImmutableArray<ParticlesParams>.Empty,
             // Sound prefab: obsolete since game 0.8.8 (CombustionEngine_Sound.prefab no longer
             // exists; entity sounds now come from the game's sound bindings).
             default,
             categories,
-            useSemiInstancedRendering: true);
+            customIconPath: ModIcons.Of(id),
+            useSemiInstancedRendering: false);
 
         db.Add(new ElectricityGeneratorFromProductProto(
             ModIds.Machines.GasGenerator,
@@ -100,7 +108,7 @@ internal class PowerGeneratorsData : IModData {
             20.Seconds(),
             DestroyReason.UsedAsFuel,
             ImmutableArray.Create<AnimationParams>(AnimationParams.Loop(150.Percent())),
-            gfx));
+            gfxWithIcon(ModIds.Machines.GasGenerator)));
 
         db.Add(new ElectricityGeneratorFromProductProto(
             ModIds.Machines.NaturalGasGenerator,
@@ -119,6 +127,6 @@ internal class PowerGeneratorsData : IModData {
             20.Seconds(),
             DestroyReason.UsedAsFuel,
             ImmutableArray.Create<AnimationParams>(AnimationParams.Loop(150.Percent())),
-            gfx));
+            gfxWithIcon(ModIds.Machines.NaturalGasGenerator)));
     }
 }

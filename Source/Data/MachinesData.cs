@@ -47,11 +47,13 @@ namespace GeologyReservoirEngineering.Data;
 /// </summary>
 internal class MachinesData : IModData {
 
+    // The wells' reserve-panel texts: see WellReserveTexts for why they are set again later.
+
     public void RegisterData(ProtoRegistrator registrator) {
         registerWell(
             registrator,
             name: "Geothermal well (high enthalpy)",
-            resourceDescription: "Shows the overall status of the high enthalpy geothermal reservoir. Left un-recharged, it will slowly deplete; an injection pump built nearby will recharge it over time.",
+            resourceDescription: WellReserveTexts.HighEnthalpy.TranslatedString,
             machineId: ModIds.Machines.WellHighEnthalpy,
             minedResource: ModIds.VirtualResources.GeothermalHighEnthalpy,
             electricityKw: 220,
@@ -64,7 +66,7 @@ internal class MachinesData : IModData {
         registerWell(
             registrator,
             name: "Geothermal well (medium enthalpy)",
-            resourceDescription: "Shows the overall status of the medium enthalpy geothermal reservoir. Left un-recharged, it will slowly deplete; an injection pump built nearby will recharge it over time.",
+            resourceDescription: WellReserveTexts.MediumEnthalpy.TranslatedString,
             machineId: ModIds.Machines.WellMediumEnthalpy,
             minedResource: ModIds.VirtualResources.GeothermalMediumEnthalpy,
             electricityKw: 160,
@@ -77,7 +79,7 @@ internal class MachinesData : IModData {
         registerWell(
             registrator,
             name: "Geothermal well (low enthalpy)",
-            resourceDescription: "Shows the overall status of the low enthalpy geothermal reservoir. Left un-recharged, it will slowly deplete; an injection pump built nearby will recharge it over time.",
+            resourceDescription: WellReserveTexts.LowEnthalpy.TranslatedString,
             machineId: ModIds.Machines.WellLowEnthalpy,
             minedResource: ModIds.VirtualResources.GeothermalLowEnthalpy,
             electricityKw: 110,
@@ -139,8 +141,9 @@ internal class MachinesData : IModData {
         var gfx = new MachineProto.Gfx(
             "Assets/Base/Machines/Pump/LandWaterPump.prefab",
             categories,
+            customIconPath: ModIcons.Of(ModIds.Machines.WaterInjectionPump),
             machineSoundPrefabPath: default,
-            useSemiInstancedRendering: true,
+            useSemiInstancedRendering: false,
             visualizedLayers: visualizedLayers);
 
         var proto = new InjectionPumpProto(
@@ -155,7 +158,7 @@ internal class MachinesData : IModData {
             Computing.Zero,
             buffersMultiplier: null,
             useAllRecipesAtStartOrAfterUnlock: false,
-            animationParams: ImmutableArray<AnimationParams>.Empty,
+            animationParams: ImmutableArray.Create<AnimationParams>(groundwaterPumpAnimation()),
             graphics: gfx,
             allowedResourceIds: ImmutableArray.Create<Proto.ID>(
                 ModIds.VirtualResources.GeothermalHighEnthalpy,
@@ -203,9 +206,9 @@ internal class MachinesData : IModData {
     /// logistics cost (how much input the pump consumes per unit of real time), not a pacing
     /// control. <c>GeologyRegenManager</c> only checks whether the pump is actively working
     /// (<c>Machine.WorkedThisTick</c>), which is true for every tick a recipe is in progress
-    /// regardless of its length; the actual recharge rate is entirely governed by the manager's
-    /// own constants (<c>SLOW_REGEN_PER_CHECK</c> / <c>SLOW_CHECK_MULTIPLIER</c>), independent
-    /// of recipe duration.
+    /// regardless of its length; the actual recharge rate is entirely governed by
+    /// <c>RechargeRates.OilAndGas</c> in <c>Source/Logic/RechargeRates.cs</c>, independent of
+    /// recipe duration.
     /// </summary>
     private static void registerOilInjectionPump(ProtoRegistrator registrator) {
         EntityLayout layout = registrator.LayoutParser.ParseLayoutOrThrow(
@@ -232,8 +235,9 @@ internal class MachinesData : IModData {
         var gfx = new MachineProto.Gfx(
             "Assets/Base/Machines/Pump/LandWaterPump.prefab",
             categories,
+            customIconPath: ModIcons.Of(ModIds.Machines.OilInjectionPump),
             machineSoundPrefabPath: default,
-            useSemiInstancedRendering: true,
+            useSemiInstancedRendering: false,
             visualizedLayers: visualizedLayers);
 
         var proto = new InjectionPumpProto(
@@ -248,7 +252,7 @@ internal class MachinesData : IModData {
             Computing.Zero,
             buffersMultiplier: null,
             useAllRecipesAtStartOrAfterUnlock: false,
-            animationParams: ImmutableArray<AnimationParams>.Empty,
+            animationParams: ImmutableArray.Create<AnimationParams>(groundwaterPumpAnimation()),
             graphics: gfx,
             allowedResourceIds: ImmutableArray.Create<Proto.ID>(Mafi.Core.IdsCore.Products.VirtualCrudeOil));
 
@@ -345,8 +349,9 @@ internal class MachinesData : IModData {
         var gfx = new MachineProto.Gfx(
             "Assets/Base/Machines/Pump/LandWaterPump.prefab",
             categories,
+            customIconPath: ModIcons.Of(ModIds.Machines.NaturalGasInjectionPump),
             machineSoundPrefabPath: default,
-            useSemiInstancedRendering: true,
+            useSemiInstancedRendering: false,
             visualizedLayers: visualizedLayers);
 
         var proto = new InjectionPumpProto(
@@ -361,7 +366,7 @@ internal class MachinesData : IModData {
             Computing.Zero,
             buffersMultiplier: null,
             useAllRecipesAtStartOrAfterUnlock: false,
-            animationParams: ImmutableArray<AnimationParams>.Empty,
+            animationParams: ImmutableArray.Create<AnimationParams>(groundwaterPumpAnimation()),
             graphics: gfx,
             allowedResourceIds: ImmutableArray.Create<Proto.ID>(ModIds.VirtualResources.NaturalGas));
 
@@ -394,6 +399,26 @@ internal class MachinesData : IModData {
     }
 
     /// <summary>
+    /// The animation of the vanilla Groundwater pump, whose prefab all seven machines reuse: one
+    /// looping animation at normal speed, as <c>WellPumpsData</c> sets it for
+    /// <c>Ids.Machines.LandWaterPump</c> (<c>AnimationParams.Loop(null, false, null)</c>, IL of
+    /// Mafi.Base 0.8.8). Its state name defaults to "Main", which is a state of the prefab's own
+    /// Animator controller (<c>LandWaterPump</c>, state <c>Base Layer.Main</c>).
+    ///
+    /// The seven machines do not use semi-instanced rendering, unlike the vanilla pump. With it,
+    /// the game plays animations from data baked in advance, which it looks up under the
+    /// registering mod's generated-animations folder (<c>Gfx.GetGeneratedAnimationsPathRoot</c>:
+    /// "TODO" for any mod that is not the base game or a DLC), and it removes the prefab's
+    /// Animator. A mod has no baked data there, so the machine would stay still and the log would
+    /// report "Animation data not found". Without semi-instancing the game drives the prefab's
+    /// Animator directly (<c>EntitiesAnimationsUpdater</c>, Mafi.Unity 0.8.8: <c>Animator.Play</c>
+    /// with the state name, speed from the machine's utilization). Each machine is then one
+    /// regular GameObject, as for the vanilla machines that are not semi-instanced.
+    /// </summary>
+    private static AnimationParams groundwaterPumpAnimation()
+        => AnimationParams.Loop(speed: null, playBackwardsWhenFlipped: false, stateName: null);
+
+    /// <summary>
     /// Registers a single geothermal extraction well bound to one enthalpy tier, along with its
     /// steam-output recipe.
     /// </summary>
@@ -421,11 +446,12 @@ internal class MachinesData : IModData {
                 "   [2][2][2]   ",
                 "   [2][2][2]   ")
             .SetPrefabPath("Assets/Base/Machines/Pump/LandWaterPump.prefab")
+            .SetCustomIconPath(ModIcons.Of(machineId))
+            .SetAnimationParams(groundwaterPumpAnimation())
             .SetCost(EntityCostsTpl.Build.Product(steelCost, Ids.Products.Steel).Workers(workers))
             .SetElectricityConsumption(electricityKw.Kw())
             .SetMinedProduct(minedResource)
             .SetCategories(ModIds.ToolbarCategories.Geothermal)
-            .EnableSemiInstancedRendering()
             .BuildAndAdd();
 
         registrator.RecipeProtoBuilder
@@ -449,7 +475,7 @@ internal class MachinesData : IModData {
         WellPumpProto well = registrator.WellPumpProtoBuilder
             .Start(
                 "Natural gas well",
-                "Shows the overall status of the natural gas deposit.",
+                WellReserveTexts.NaturalGas.TranslatedString,
                 ModIds.Machines.NaturalGasWell)
             .Description("Extracts raw natural gas from an underground deposit, whether standalone or associated with a crude oil deposit. Can be built alongside an Oil Pump on the same deposit to extract both simultaneously.")
             .SetLayout(
@@ -460,11 +486,12 @@ internal class MachinesData : IModData {
                 "   [2][2][2]   ",
                 "   [2][2][2]   ")
             .SetPrefabPath("Assets/Base/Machines/Pump/LandWaterPump.prefab")
+            .SetCustomIconPath(ModIcons.Of(ModIds.Machines.NaturalGasWell))
+            .SetAnimationParams(groundwaterPumpAnimation())
             .SetCost(EntityCostsTpl.Build.Product(200, Ids.Products.Steel).Workers(2))
             .SetElectricityConsumption(180.Kw())
             .SetMinedProduct(ModIds.VirtualResources.NaturalGas)
             .SetCategories(ModIds.ToolbarCategories.OilWells)
-            .EnableSemiInstancedRendering()
             .BuildAndAdd();
 
         registrator.RecipeProtoBuilder

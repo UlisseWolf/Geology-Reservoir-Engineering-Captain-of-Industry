@@ -1,3 +1,4 @@
+using System;
 using GeologyReservoirEngineering.Data;
 using GeologyReservoirEngineering.Runtime;
 using HarmonyLib;
@@ -23,7 +24,9 @@ namespace GeologyReservoirEngineering;
 /// co-locating Natural Gas deposits with existing crude oil at map/feature generation time (two
 /// genuine method patches, see <see cref="Data.NaturalGasMapPatch"/>); and retrofitting Natural
 /// Gas into already-loaded saves whose map predates this mechanism (live-state reflection, also
-/// in <see cref="Data.NaturalGasMapPatch"/>).
+/// in <see cref="Data.NaturalGasMapPatch"/>). Separately, and without Harmony, saves made
+/// before Natural Gas moved to Community Products are migrated by reflection on the prototype
+/// database (see <see cref="Data.LegacyNaturalGasMigration"/>).
 /// </summary>
 public sealed class GeologyReservoirEngineeringMod : IMod {
 
@@ -36,6 +39,8 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
     public ModJsonConfig JsonConfig { get; }
 
     private GeologyRegenManager? m_regenManager;
+    private DepositSurvey? m_depositSurvey;
+    private GeothermalRainRecharge? m_geothermalRain;
     private readonly Harmony m_harmony = new("com.geology-reservoir-engineering.mod");
 
     /// <summary>
@@ -47,10 +52,16 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
     /// </summary>
     internal static IVirtualResourceManager? VirtualResourceManager;
 
+    /// <summary>
+    /// Set once per game session in <see cref="Initialize"/>, read by <see cref="InjectionPump"/>
+    /// for its cached status. Static for the same reason as <see cref="VirtualResourceManager"/>.
+    /// </summary>
+    internal static GeologyRegenManager? RegenManager;
+
     public GeologyReservoirEngineeringMod(ModManifest manifest) {
         Manifest = manifest;
         JsonConfig = new(this);
-        Log.Info($"{manifest.DisplayName} v{manifest.Version}");
+        Log.Info($"[Geology & Reservoir Engineering] {manifest.DisplayName} v{manifest.Version}");
     }
 
     public void RegisterPrototypes(ProtoRegistrator registrator) {
@@ -74,9 +85,52 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
         // ProductsData has added the proto to the database.
         NaturalGasMapPatch.NaturalGasProto = registrator.PrototypesDb.GetOrThrow<VirtualResourceProductProto>(ModIds.VirtualResources.NaturalGas);
         NaturalGasMapPatch.Apply(m_harmony);
+
+        // Adds the deposit panels to the game's machine window (see Ui/DepositPanels). Guarded:
+        // a game update that changes the UI types must not stop the mod from loading.
+        try {
+            Ui.DepositPanels.Apply(m_harmony);
+        }
+        catch (Exception e) {
+            Log.Warning($"[Geology & Reservoir Engineering] Deposit panels skipped: {e.GetType().Name}: {e.Message}");
+        }
     }
 
-    public void RegisterDependencies(DependencyResolverBuilder depBuilder, ProtosDb protosDb, bool gameWasLoaded) { }
+    /// <summary>
+    /// Runs after every mod's prototypes are registered and the database is locked, and before
+    /// a save's world state is read. Registers the injection pump placement validator and,
+    /// when loading a save, redirects this mod's old Natural Gas
+    /// product ID to the shared Community Products one for the duration of the load - see
+    /// <see cref="LegacyNaturalGasMigration"/>.
+    /// </summary>
+    public void RegisterDependencies(DependencyResolverBuilder depBuilder, ProtosDb protosDb, bool gameWasLoaded) {
+        // Refuses to place an injection pump where it has nothing to recharge.
+        depBuilder.RegisterDependency<InjectionPumpAdditionValidator>().AsAllInterfaces();
+
+        // Gives the mod's machines their own colour and sign icon (see Visuals/MachinePainter).
+        // The try catches a rendering type that a game update removed; it cannot catch a
+        // failure later, when the game builds its services.
+        try {
+            registerMachinePainter(depBuilder);
+        }
+        catch (Exception e) {
+            Log.Warning($"[Geology & Reservoir Engineering] Machine colours skipped: {e.GetType().Name}: {e.Message}");
+        }
+
+        // Mod translations are merged only now, after every mod's RegisterPrototypes.
+        WellReserveTexts.Apply(protosDb);
+
+        if (gameWasLoaded) {
+            LegacyNaturalGasMigration.BeginLoad(protosDb);
+        }
+    }
+
+    /// <summary>Kept out of line so that a missing rendering type fails inside the caller's try.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void registerMachinePainter(DependencyResolverBuilder depBuilder) {
+        depBuilder.RegisterDependency<Visuals.MachinePainter>().AsAllInterfaces();
+        Log.Info("[Geology & Reservoir Engineering] Machine colours registered.");
+    }
 
     public void EarlyInit(DependencyResolver resolver) { }
 
@@ -87,20 +141,47 @@ public sealed class GeologyReservoirEngineeringMod : IMod {
     /// save) via <see cref="NaturalGasMapPatch.RetrofitExistingSave"/>.
     /// </summary>
     public void Initialize(DependencyResolver resolver, bool gameWasLoaded) {
+        // The save has been fully read by now; drop the temporary old-ID redirect.
+        LegacyNaturalGasMigration.EndLoad();
+
         IEntitiesManager entitiesManager = resolver.Resolve<IEntitiesManager>();
         IVirtualResourceManager virtualResourceManager = resolver.Resolve<IVirtualResourceManager>();
         ISimLoopEvents simLoopEvents = resolver.Resolve<ISimLoopEvents>();
 
         VirtualResourceManager = virtualResourceManager;
         m_regenManager = new GeologyRegenManager(entitiesManager, virtualResourceManager, simLoopEvents);
+        RegenManager = m_regenManager;
+        Mafi.Core.Environment.IWeatherManager weatherManager = resolver.Resolve<Mafi.Core.Environment.IWeatherManager>();
+        m_depositSurvey = new DepositSurvey(entitiesManager, virtualResourceManager, weatherManager);
+        m_geothermalRain = GeothermalRainRecharge.TryStart(resolver.Resolve<Mafi.Core.Simulation.ICalendar>(), weatherManager,
+            virtualResourceManager, resolver.Resolve<Mafi.Core.Prototypes.ProtosDb>());
 
         NaturalGasMapPatch.RetrofitExistingSave(virtualResourceManager);
+
+        // Before the game builds its interface, which asks for the buildings' icons.
+        try {
+            registerMachineIcons(resolver);
+        }
+        catch (Exception e) {
+            Log.Warning($"[Geology & Reservoir Engineering] Machine icons skipped: {e.GetType().Name}: {e.Message}");
+        }
+    }
+
+    /// <summary>Kept out of line so that a missing rendering type fails inside the caller's try.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void registerMachineIcons(DependencyResolver resolver) {
+        Visuals.MachineIcons.Register(resolver.Resolve<Mafi.Unity.AssetsDb>(), resolver.Resolve<Mafi.Core.Prototypes.ProtosDb>());
     }
 
     public void MigrateJsonConfig(VersionSlim savedVersion, Dict<string, object> savedValues) { }
 
     public void Dispose() {
         m_regenManager?.Dispose();
+        m_depositSurvey?.Dispose();
+        m_depositSurvey = null;
+        m_geothermalRain?.Dispose();
+        m_geothermalRain = null;
         m_regenManager = null;
+        RegenManager = null;
     }
 }

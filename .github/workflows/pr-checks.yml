@@ -1,0 +1,41 @@
+name: PR checks
+
+# Checks the rules of AGENTS.md section 7 that a machine can check: the AI
+# disclosure and the adversarial review are filled in, no AI attribution footer
+# or trailer is in the description or in the PR's own commits, and no binary or
+# build output is committed.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-checks:
+    name: PR checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check description, commits and files
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        # Runs the base branch's copy of the script, so a PR cannot relax its own
+        # checks. Only the PR that first adds the script runs its own copy.
+        run: |
+          if git cat-file -e "$BASE_SHA:.github/scripts/pr_checks.py" 2>/dev/null; then
+            git show "$BASE_SHA:.github/scripts/pr_checks.py" > "$RUNNER_TEMP/pr_checks.py"
+          else
+            cp .github/scripts/pr_checks.py "$RUNNER_TEMP/pr_checks.py"
+          fi
+          python3 "$RUNNER_TEMP/pr_checks.py"
