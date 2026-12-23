@@ -4,7 +4,7 @@ Changes on `staging` that are not released yet are listed under *Unreleased*.
 The maintainer gives the section its version number and date at release and
 sets the same version in `manifest.json`.
 
-## Unreleased (2.0.0)
+## Unreleased (2.0.1)
 
 ### Changed
 
@@ -23,6 +23,11 @@ sets the same version in `manifest.json`.
   `max_verified_game_version` in `manifest.json`). It is built and checked
   against the 0.8.9 assemblies, and the vanilla Groundwater pump cost it now
   uses (`Costs.Machines.LandWaterPump`) was not checked on 0.8.8.
+
+## 2.0.0 (2026-12-13)
+
+### Changed
+
 - Natural Gas now comes from the [Community Products](https://github.com/Kayser1444/CoI_CommunityProducts)
   library (`CommunityProducts.CP_NaturalGas`), a new required dependency
   (`CommunityProducts >= 0.1.6`). Saves from 1.5.x are migrated when they load
