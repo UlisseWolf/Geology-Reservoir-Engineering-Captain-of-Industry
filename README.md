@@ -200,7 +200,7 @@ maps were patched.
 
 ## Requirements
 
-- Captain of Industry, version 0.8.8 or later.
+- Captain of Industry, version 0.8.9 or later.
 - [Community Products](https://github.com/Kayser1444/CoI_CommunityProducts) 0.1.6 or later,
   which provides the Natural Gas product. It is a required manifest dependency.
 - [Procedural Research Tree](https://coigame.com/Mod/1209/Procedural-Research-Tree) 1.1.2 or

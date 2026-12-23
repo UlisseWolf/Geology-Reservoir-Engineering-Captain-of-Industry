@@ -19,6 +19,10 @@ sets the same version in `manifest.json`.
   (`EntityMaintenanceProvider`, IL of Mafi.Core 0.8.9), so buildings placed
   before this change should start to use Maintenance I, with full maintenance.
   Not yet tested in game.
+- The mod needs Captain of Industry 0.8.9 or later (`min_game_version` and
+  `max_verified_game_version` in `manifest.json`). It is built and checked
+  against the 0.8.9 assemblies, and the vanilla Groundwater pump cost it now
+  uses (`Costs.Machines.LandWaterPump`) was not checked on 0.8.8.
 - Natural Gas now comes from the [Community Products](https://github.com/Kayser1444/CoI_CommunityProducts)
   library (`CommunityProducts.CP_NaturalGas`), a new required dependency
   (`CommunityProducts >= 0.1.6`). Saves from 1.5.x are migrated when they load
