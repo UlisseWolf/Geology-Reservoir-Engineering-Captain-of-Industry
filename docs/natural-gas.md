@@ -26,7 +26,7 @@ Six built-in maps are patched. The game also contains a seventh map class,
 
 | Item | Values | Source |
 |---|---|---|
-| Natural gas well `NaturalGasWell` | 6 Natural gas every 10 s; 180 kW; 200 Steel, 2 workers | No recorded reason |
+| Natural gas well `NaturalGasWell` | 6 Natural gas every 10 s; 180 kW; 40 Construction parts II, 2 workers, maintenance 4 Maintenance I | Output and power: no recorded reason. Cost: vanilla: Groundwater pump, whose model and layout it uses (`Costs.Machines.LandWaterPump`, read by `WellPumpsData`, Mafi.Base 0.8.9) |
 | Treatment `NaturalGasTreatmentRecipe` (Chemical plant / Chemical plant II) | 12 Natural gas → 10 Fuel gas + 1 Sour water; 20 s / 10 s | No recorded reason |
 | Flaring `NaturalGasFlaringRecipe` (Flare) | 16 Natural gas → 4 Polluted air, 20 s | Vanilla: same quantities as `FlareFuelGas` |
 | Steam `NaturalGasSteamGenerationRecipe` (Boiler (gas)) | 8 Water + 12 Natural gas → 8 Steam (high) + 10 Exhaust, 10 s | Vanilla `SteamGenerationFuelGas` for water, gas, steam and duration. Exhaust instead of its 12 Carbon dioxide: Design (`MachinesData`: untreated gas burns dirtier); the quantity 10: no recorded reason |

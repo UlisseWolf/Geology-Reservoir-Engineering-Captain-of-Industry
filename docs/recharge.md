@@ -41,7 +41,7 @@ per-tick work check are game-side and are in the in-game test plan of PR #18.
 | Crude oil and natural gas rate | 6 units per 120 ticks | Design for the ordering (a modest, bounded improvement, not a refill); the amount: no recorded reason |
 | Enabled-state check interval | 30 ticks | Design (`GeologyRegenManager`): the auto-stop when full does not need per-tick precision; 30 is inherited from the earlier sampling interval |
 | Pump power | 220 kW each | No recorded reason |
-| Pump cost | 200 Steel, 2 workers each | No recorded reason |
+| Pump cost | 40 Construction parts II, 2 workers, maintenance 4 Maintenance I, each | Vanilla: Groundwater pump, whose model and layout it uses (`Costs.Machines.LandWaterPump`, read by `WellPumpsData`, Mafi.Base 0.8.9) |
 | Water injection recipe | 8 Water every 10 s | No recorded reason (it matches the vanilla Groundwater pump's 8 Water every 10 s) |
 
 Before 2.0.0 the rates used the game's `Fix32` and drifted from these fractions
