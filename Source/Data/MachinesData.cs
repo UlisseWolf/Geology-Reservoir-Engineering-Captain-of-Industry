@@ -57,8 +57,6 @@ internal class MachinesData : IModData {
             machineId: ModIds.Machines.WellHighEnthalpy,
             minedResource: ModIds.VirtualResources.GeothermalHighEnthalpy,
             electricityKw: 220,
-            steelCost: 220,
-            workers: 3,
             recipeId: ModIds.Recipes.PumpingHighEnthalpy,
             outputProduct: Ids.Products.SteamHi,
             outputQuantity: 6);
@@ -70,8 +68,6 @@ internal class MachinesData : IModData {
             machineId: ModIds.Machines.WellMediumEnthalpy,
             minedResource: ModIds.VirtualResources.GeothermalMediumEnthalpy,
             electricityKw: 160,
-            steelCost: 180,
-            workers: 2,
             recipeId: ModIds.Recipes.PumpingMediumEnthalpy,
             outputProduct: Ids.Products.SteamLo,
             outputQuantity: 6);
@@ -83,8 +79,6 @@ internal class MachinesData : IModData {
             machineId: ModIds.Machines.WellLowEnthalpy,
             minedResource: ModIds.VirtualResources.GeothermalLowEnthalpy,
             electricityKw: 110,
-            steelCost: 140,
-            workers: 2,
             recipeId: ModIds.Recipes.PumpingLowEnthalpy,
             outputProduct: Ids.Products.SteamDepleted,
             outputQuantity: 6);
@@ -116,10 +110,9 @@ internal class MachinesData : IModData {
             "   [2][2][2]   ",
             "   [2][2][2]   ");
 
-        // EntityCostsTpl.Build.Product(...).Workers(...) returns an EntityCostsTpl.Builder; an
-        // implicit conversion to EntityCostsTpl applies on assignment.
-        EntityCostsTpl costsTpl = EntityCostsTpl.Build.Product(200, Ids.Products.Steel).Workers(2);
-        EntityCosts costs = costsTpl.MapToEntityCosts(registrator);
+        // Same costs as the vanilla Groundwater pump, whose model and layout it uses
+        // (Costs.Machines.LandWaterPump, read by WellPumpsData in Mafi.Base 0.8.9).
+        EntityCosts costs = Costs.Machines.LandWaterPump.MapToEntityCosts(registrator);
 
         ImmutableArray<ToolbarEntryData> categories = registrator.GetCategoriesProtos(ModIds.ToolbarCategories.Groundwater, ModIds.ToolbarCategories.Geothermal);
 
@@ -219,8 +212,8 @@ internal class MachinesData : IModData {
             "   [2][2][2]   ",
             "   [2][2][2]   ");
 
-        EntityCostsTpl costsTpl = EntityCostsTpl.Build.Product(200, Ids.Products.Steel).Workers(2);
-        EntityCosts costs = costsTpl.MapToEntityCosts(registrator);
+        // Same costs as the vanilla Groundwater pump (see registerWaterInjectionPump).
+        EntityCosts costs = Costs.Machines.LandWaterPump.MapToEntityCosts(registrator);
 
         ImmutableArray<ToolbarEntryData> categories = registrator.GetCategoriesProtos(ModIds.ToolbarCategories.OilWells);
 
@@ -333,8 +326,8 @@ internal class MachinesData : IModData {
             "   [2][2][2]   ",
             "   [2][2][2]   ");
 
-        EntityCostsTpl costsTpl = EntityCostsTpl.Build.Product(200, Ids.Products.Steel).Workers(2);
-        EntityCosts costs = costsTpl.MapToEntityCosts(registrator);
+        // Same costs as the vanilla Groundwater pump (see registerWaterInjectionPump).
+        EntityCosts costs = Costs.Machines.LandWaterPump.MapToEntityCosts(registrator);
 
         ImmutableArray<ToolbarEntryData> categories = registrator.GetCategoriesProtos(ModIds.ToolbarCategories.OilWells);
 
@@ -429,8 +422,6 @@ internal class MachinesData : IModData {
         MachineProto.ID machineId,
         Mafi.Core.Products.VirtualResourceProductProto.ID minedResource,
         int electricityKw,
-        int steelCost,
-        int workers,
         Mafi.Core.Factory.Recipes.RecipeProto.ID recipeId,
         Mafi.Core.Products.ProductProto.ID outputProduct,
         int outputQuantity) {
@@ -448,7 +439,7 @@ internal class MachinesData : IModData {
             .SetPrefabPath("Assets/Base/Machines/Pump/LandWaterPump.prefab")
             .SetCustomIconPath(ModIcons.Of(machineId))
             .SetAnimationParams(groundwaterPumpAnimation())
-            .SetCost(EntityCostsTpl.Build.Product(steelCost, Ids.Products.Steel).Workers(workers))
+            .SetCost(Costs.Machines.LandWaterPump)
             .SetElectricityConsumption(electricityKw.Kw())
             .SetMinedProduct(minedResource)
             .SetCategories(ModIds.ToolbarCategories.Geothermal)
@@ -488,7 +479,7 @@ internal class MachinesData : IModData {
             .SetPrefabPath("Assets/Base/Machines/Pump/LandWaterPump.prefab")
             .SetCustomIconPath(ModIcons.Of(ModIds.Machines.NaturalGasWell))
             .SetAnimationParams(groundwaterPumpAnimation())
-            .SetCost(EntityCostsTpl.Build.Product(200, Ids.Products.Steel).Workers(2))
+            .SetCost(Costs.Machines.LandWaterPump)
             .SetElectricityConsumption(180.Kw())
             .SetMinedProduct(ModIds.VirtualResources.NaturalGas)
             .SetCategories(ModIds.ToolbarCategories.OilWells)
