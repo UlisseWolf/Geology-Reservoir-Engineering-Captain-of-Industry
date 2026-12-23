@@ -8,6 +8,13 @@ sets the same version in `manifest.json`.
 
 ### Changed
 
+- The three geothermal wells, the natural gas well and the three injection
+  pumps cost the same as the vanilla Groundwater pump, whose model and layout
+  they use (`Costs.Machines.LandWaterPump`): 40 Construction parts II, 2
+  workers and maintenance of 4 Maintenance I. Before they cost only Steel (140
+  to 220) and needed no maintenance, with no recorded reason. Saves keep
+  loading (costs are prototype data, not saved); whether buildings placed
+  before this change also start to use maintenance is not yet tested in game.
 - Natural Gas now comes from the [Community Products](https://github.com/Kayser1444/CoI_CommunityProducts)
   library (`CommunityProducts.CP_NaturalGas`), a new required dependency
   (`CommunityProducts >= 0.1.6`). Saves from 1.5.x are migrated when they load
